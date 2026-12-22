@@ -1,0 +1,1415 @@
+{
+  "version": 1,
+  "about": "Plain-English explanations for common error messages. Checked in order: the first pattern that matches a line wins, so specific ones come first. Regexes are case-insensitive, kept short and simple (no nested repeats), and tested in tests/test_error_explainer.py against real sample lines. Seriousness: fine = Nothing to worry about, look = Worth a look, attention = Needs attention. hide_in_recent: known-harmless messages left out of Recent problems. Placeholders: {thing} (from the match), {forum}, {drivers_tool}, {distro}.",
+  "patterns": [
+    {
+      "id": "bluetooth_sap",
+      "title": "A Bluetooth extra didn't start",
+      "explanation": "Your Bluetooth service tried to start an old feature for sharing a SIM card with car kits. Almost no computer has the hardware for it, so it stops. Bluetooth itself works normally.",
+      "seriousness": "fine",
+      "steps": [
+        "Nothing to do."
+      ],
+      "match": [
+        "sap-server: Operation not permitted",
+        "sap_server_register\\(\\) Sap driver initialization failed"
+      ],
+      "hide_in_recent": true
+    },
+    {
+      "id": "cpu_feature_quirk",
+      "title": "Your processor reported a known quirk",
+      "explanation": "While starting, Linux noticed a known quirk in your processor or its firmware and worked around it. This is routine.",
+      "seriousness": "fine",
+      "steps": [
+        "Nothing to do. A firmware (BIOS) update from your PC's maker may make it go away."
+      ],
+      "match": [
+        "RDSEED\\d{0,2} is broken",
+        "\\[Firmware Bug\\]",
+        "TSC_DEADLINE disabled due to Errata",
+        "x86/cpu: SGX disabled by BIOS"
+      ],
+      "hide_in_recent": true
+    },
+    {
+      "id": "acpi_bios",
+      "title": "Your PC's firmware (BIOS) has small mistakes",
+      "explanation": "Most PCs' built-in firmware has small mistakes in how it describes the hardware. Linux reports them while starting and carries on. They're almost never a problem.",
+      "seriousness": "fine",
+      "steps": [
+        "Nothing to do.",
+        "If something specific doesn't work (sleep, brightness keys, fans), a BIOS update from your PC's maker can help."
+      ],
+      "match": [
+        "ACPI (BIOS )?Error",
+        "ACPI Warning",
+        "ACPI: \\w{1,20}: .{0,80}failed",
+        "_OSC: .{0,60}failed",
+        "ACPI BIOS Warning"
+      ],
+      "hide_in_recent": true
+    },
+    {
+      "id": "login_keyring",
+      "title": "Your saved passwords weren't unlocked at login",
+      "explanation": "Your login keyring (where apps keep saved Wi-Fi and account passwords) wasn't unlocked automatically. This is normal when you log in automatically or with a fingerprint.",
+      "seriousness": "fine",
+      "steps": [
+        "Nothing to do. If an app asks for your keyring password, type your login password."
+      ],
+      "match": [
+        "gkr-pam: (couldn't|unable to) unlock the login keyring",
+        "gkr-pam: no password is available",
+        "gnome-keyring-daemon.{0,80}(couldn't|failed to unlock)",
+        "Failed to start app-gnome-gnome\\\\x2dkeyring.{0,80}\\.scope"
+      ],
+      "hide_in_recent": true
+    },
+    {
+      "id": "session_startup_scope",
+      "title": "A small helper didn't start at login",
+      "explanation": "When you logged in, your desktop tried to start a small background helper that was already running or wasn't needed. This is routine.",
+      "seriousness": "fine",
+      "steps": [
+        "Nothing to do."
+      ],
+      "match": [
+        "Failed to start app-\\w{1,20}-.{1,100}\\.scope - Application launched by",
+        "Failed to start app-.{1,100}@autostart\\.service"
+      ],
+      "hide_in_recent": true
+    },
+    {
+      "id": "gdm_assertion",
+      "title": "The login screen wrote a developer note",
+      "explanation": "The login screen reported an internal check that didn't pass. It's a note for its developers and doesn't affect you.",
+      "seriousness": "fine",
+      "steps": [
+        "Nothing to do."
+      ],
+      "match": [
+        "Gdm: .{0,100}assertion .{0,100}failed",
+        "gdm3?.{0,40}GLib-GObject.{0,40}CRITICAL"
+      ],
+      "hide_in_recent": true
+    },
+    {
+      "id": "toolkit_warning",
+      "title": "An app wrote a developer warning",
+      "explanation": "An app reported a small internal problem meant for its developers. These appear all the time and the app usually works fine.",
+      "seriousness": "fine",
+      "steps": [
+        "Nothing to do, unless the app is misbehaving. Then close it and open it again."
+      ],
+      "match": [
+        "Gtk-(WARNING|CRITICAL)",
+        "GLib(-GObject|-GIO)?-(WARNING|CRITICAL)",
+        "Gdk-(WARNING|CRITICAL|Message)",
+        "dbind-WARNING",
+        "Qt: Session management error",
+        "qt\\.qpa\\.wayland: .{0,80}(not supported|ignoring)",
+        "GPU process isn't usable",
+        "Passthrough is not supported",
+        "viz_main_impl\\.cc",
+        "gpu_init\\.cc",
+        "Fontconfig (warning|error)"
+      ],
+      "hide_in_recent": true
+    },
+    {
+      "id": "input_keycode",
+      "title": "A keyboard key wasn't recognised",
+      "explanation": "Your keyboard or laptop sent a special key code (often a media or function key) that Linux doesn't know. Normal keys aren't affected.",
+      "seriousness": "fine",
+      "steps": [
+        "Nothing to do, unless a special key doesn't work. Then ask on {forum}."
+      ],
+      "match": [
+        "EVIOCSKEYCODE",
+        "atkbd .{0,60}Unknown key",
+        "Use 'setkeycodes .{1,40}' to make it known",
+        "i2c_hid.{0,40}incomplete report"
+      ],
+      "hide_in_recent": true
+    },
+    {
+      "id": "snap_old_revision",
+      "title": "An old copy of a Snap app was cleaned up",
+      "explanation": "Snap keeps older copies of its apps and removes them later. Linux noted that an old one wasn't there any more when it started. This is harmless.",
+      "seriousness": "fine",
+      "steps": [
+        "Nothing to do."
+      ],
+      "match": [
+        "\\.snap: Can't lookup blockdev",
+        "Failed to mount snap-[\\w-]{1,80}\\.mount",
+        "snap-[\\w-]{1,60}\\.mount: Mount process exited"
+      ],
+      "hide_in_recent": true
+    },
+    {
+      "id": "alsa_probe",
+      "title": "Your sound system checked for speakers you don't have",
+      "explanation": "When an app starts sound, it checks for many kinds of speaker setups (like surround sound). Missing ones are reported, but sound works normally.",
+      "seriousness": "fine",
+      "steps": [
+        "Nothing to do."
+      ],
+      "match": [
+        "Unknown PCM cards\\.pcm\\.(rear|center_lfe|side|surround\\d{0,2}|hdmi|modem|phoneline|iec958)",
+        "ALSA lib pcm_(dmix|route|oss|a52|usb_stream)\\.c"
+      ],
+      "hide_in_recent": true
+    },
+    {
+      "id": "pcie_corrected",
+      "title": "A small hardware hiccup was corrected",
+      "explanation": "A connection inside your PC (PCIe) had a tiny error and fixed it by itself. Occasional ones are normal.",
+      "seriousness": "fine",
+      "steps": [
+        "Nothing to do if it's rare.",
+        "If you see hundreds of these, ask on {forum}: a BIOS setting can quieten them."
+      ],
+      "match": [
+        "AER: Corrected error",
+        "PCIe Bus Error: severity=Corrected",
+        "severity=Corrected"
+      ],
+      "hide_in_recent": true
+    },
+    {
+      "id": "wine_fixme",
+      "title": "Wine wrote a note about something unfinished",
+      "explanation": "Wine (which runs Windows programs) notes every Windows feature it only partly supports. The program usually works anyway.",
+      "seriousness": "fine",
+      "steps": [
+        "Nothing to do, unless the program misbehaves."
+      ],
+      "match": [
+        "^\\s{0,20}[0-9a-f]{0,8}:?fixme:",
+        "\\bfixme:\\w{1,30}:"
+      ],
+      "hide_in_recent": true
+    },
+    {
+      "id": "flatpak_eol",
+      "title": "An app uses an older Flatpak base",
+      "explanation": "A Flatpak app still uses an older shared base (runtime) that no longer gets updates. The app works; it will switch when its makers update it.",
+      "seriousness": "fine",
+      "steps": [
+        "Check for updates now and then. Nothing else to do."
+      ],
+      "match": [
+        "(runtime|extension) .{0,100}(is end-of-life|end of life|is EOL)",
+        "Info: .{0,120} is end-of-life"
+      ],
+      "action": "refresh_software_lists"
+    },
+    {
+      "id": "polkit_cancelled",
+      "title": "A password request was cancelled",
+      "explanation": "Something asked for your password to make a change, and the request was cancelled or refused. Nothing was changed.",
+      "seriousness": "fine",
+      "steps": [
+        "If you meant to make the change, try again and type your password when asked."
+      ],
+      "match": [
+        "Request dismissed",
+        "Error executing command as another user: Not authorized",
+        "polkit.{0,60}(not authorized|Not authorized)",
+        "AuthorizationFailed",
+        "Not authorized to perform operation"
+      ]
+    },
+    {
+      "id": "inotify_limit",
+      "title": "An app hit the limit for watching files",
+      "explanation": "Some apps (code editors, sync tools) watch lots of files for changes. Your system's limit for that was reached. Your disk isn't full, whatever the message says.",
+      "seriousness": "look",
+      "steps": [
+        "Close apps you're not using, especially code editors and sync tools.",
+        "Restart your computer.",
+        "If it keeps happening, use “Copy for a help forum” and ask on {forum}."
+      ],
+      "match": [
+        "inotify watch limit reached",
+        "User limit of inotify (watches|instances) reached",
+        "no space left on device \\(inotify\\)",
+        "ENOSPC: System limit for number of file watchers reached"
+      ]
+    },
+    {
+      "id": "disk_full",
+      "title": "Your disk is full",
+      "explanation": "There's no free space left where the program tried to save something, so it stopped.",
+      "seriousness": "attention",
+      "steps": [
+        "Empty the Trash.",
+        "Use Health → Free up space to remove leftovers safely.",
+        "Move big files (videos, downloads) to another drive."
+      ],
+      "match": [
+        "No space left on device",
+        "\\bENOSPC\\b",
+        "disk (is )?full",
+        "not enough (free )?(disk )?space",
+        "Insufficient (disk )?space",
+        "You don't have enough free space in"
+      ],
+      "action": "empty_trash",
+      "page": "health"
+    },
+    {
+      "id": "apt_lock",
+      "title": "Another update is already running",
+      "explanation": "Only one program can install or update software at a time. Another one (often the automatic updater) was busy, so this one waited or stopped.",
+      "seriousness": "look",
+      "steps": [
+        "Wait a few minutes for the other update to finish, then try again.",
+        "Restart your computer if it still says this after 15 minutes."
+      ],
+      "match": [
+        "Could not get lock /var/lib/(dpkg|apt)",
+        "Unable to acquire the dpkg frontend lock",
+        "Unable to lock (the )?(administration|download) directory",
+        "dpkg frontend lock .{0,40}(held|is locked)",
+        "Waiting for cache lock",
+        "is another process using it\\?"
+      ]
+    },
+    {
+      "id": "dpkg_interrupted",
+      "title": "An update was interrupted",
+      "explanation": "A software update stopped part-way (for example the PC was turned off), so the package system needs to finish it before anything else can be installed.",
+      "seriousness": "attention",
+      "steps": [
+        "Open the update tool and let it finish the update.",
+        "Make sure the PC stays on and plugged in while it runs.",
+        "If it keeps happening, use “Copy for a help forum” and ask on {forum}."
+      ],
+      "match": [
+        "dpkg was interrupted, you must manually run",
+        "dpkg --configure -a",
+        "E: Sub-process /usr/bin/dpkg returned an error code"
+      ],
+      "action": "open_software_updater"
+    },
+    {
+      "id": "broken_packages",
+      "title": "Some software is only partly installed",
+      "explanation": "Your system's software list has pieces that don't fit together, so it won't install or remove anything until that's sorted out.",
+      "seriousness": "attention",
+      "steps": [
+        "Open the update tool and install all updates first.",
+        "If the message names an app you added yourself, removing that app often fixes it.",
+        "If it keeps happening, use “Copy for a help forum” and ask on {forum}."
+      ],
+      "match": [
+        "you have held broken packages",
+        "Broken packages",
+        "E: Unable to correct problems",
+        "The following packages have unmet dependencies"
+      ],
+      "action": "open_software_updater"
+    },
+    {
+      "id": "unmet_deps",
+      "title": "An app needs something that isn't available",
+      "explanation": "The app you tried to install depends on another piece of software that can't be installed right now, often because it's for a different version of your system.",
+      "seriousness": "look",
+      "steps": [
+        "Install all updates first, then try again.",
+        "Look for the app in Install apps instead: Everstead picks a version made for your system."
+      ],
+      "match": [
+        "Unmet dependencies",
+        "Depends: .{1,100} but (it is not going to be installed|it is not installable|.{1,40} is to be installed)"
+      ],
+      "page": "installApps"
+    },
+    {
+      "id": "package_not_found",
+      "title": "That app isn't in your software list",
+      "explanation": "Your system couldn't find a package with that name. It may be spelled differently, come from somewhere else (Flathub, Snap), or not exist for your system version.",
+      "seriousness": "look",
+      "steps": [
+        "Search for it in Install apps: Everstead looks in every place apps come from.",
+        "Check the spelling; package names are often lower-case with dashes."
+      ],
+      "match": [
+        "E: Unable to locate package",
+        "has no installation candidate",
+        "E: Couldn't find any package by",
+        "No package matches"
+      ],
+      "page": "installApps"
+    },
+    {
+      "id": "repo_unsigned",
+      "title": "A software source couldn't be checked",
+      "explanation": "One of your software sources (usually one added for a single app) has a missing or expired security key, so your system won't trust it until it's fixed.",
+      "seriousness": "look",
+      "steps": [
+        "Updates from your system's own sources still work.",
+        "If you added a source for an app, check that app's website for new install instructions, or install it from Install apps instead.",
+        "If it keeps happening, use “Copy for a help forum” and ask on {forum}."
+      ],
+      "match": [
+        "NO_PUBKEY",
+        "EXPKEYSIG",
+        "The following signatures couldn't be verified",
+        "is not signed\\.",
+        "The repository '.{1,200}' is not signed",
+        "GPG error:",
+        "invalid signature",
+        "Missing Signed-By"
+      ]
+    },
+    {
+      "id": "repo_missing",
+      "title": "A software source has moved or closed",
+      "explanation": "One of your software sources no longer has files for your system version. Usually it's a source added for a single app.",
+      "seriousness": "look",
+      "steps": [
+        "Updates from your system's own sources still work.",
+        "If you added a source for an app, check that app's website, or install it from Install apps instead."
+      ],
+      "match": [
+        "does not have a Release file",
+        "no longer has a Release file",
+        "Failed to fetch .{1,200} 404\\s{1,4}Not Found",
+        "404\\s{1,4}Not Found \\[IP:"
+      ]
+    },
+    {
+      "id": "dns_failure",
+      "title": "Your computer couldn't look up a website's address",
+      "explanation": "Turning a name like example.com into an address failed. Usually the internet connection dropped or the router needs a moment.",
+      "seriousness": "look",
+      "steps": [
+        "Check that other websites open.",
+        "Use Reconnect below, or turn Wi-Fi off and on.",
+        "Restart your router if nothing opens."
+      ],
+      "match": [
+        "Temporary failure (in name resolution|resolving)",
+        "Could not resolve (host|')",
+        "Name or service not known",
+        "\\bNXDOMAIN\\b",
+        "getaddrinfo .{0,40}(failed|ENOTFOUND|EAI_AGAIN)",
+        "DNS_PROBE_FINISHED",
+        "Resolving timed out",
+        "Name resolution failed"
+      ],
+      "action": "reconnect_network",
+      "page": "health"
+    },
+    {
+      "id": "network_unreachable",
+      "title": "Your computer couldn't reach the network",
+      "explanation": "The program couldn't reach the internet or the computer it needed. The connection may be down, or that computer may be off.",
+      "seriousness": "look",
+      "steps": [
+        "Check that you're connected (Wi-Fi or cable).",
+        "Use Reconnect below.",
+        "If only one website or service fails, it may be down for everyone: try later."
+      ],
+      "match": [
+        "Network is unreachable",
+        "No route to host",
+        "\\bENETUNREACH\\b",
+        "Connection timed out",
+        "\\bETIMEDOUT\\b",
+        "Operation timed out",
+        "connect(ion)? timed out",
+        "Failed to connect to .{1,100} port \\d{1,5}"
+      ],
+      "action": "reconnect_network",
+      "page": "health"
+    },
+    {
+      "id": "connection_refused",
+      "title": "The other side refused the connection",
+      "explanation": "Your computer reached the other computer or service, but it isn't accepting connections right now: it may be off, starting up or not running.",
+      "seriousness": "look",
+      "steps": [
+        "Try again in a minute.",
+        "If it's a service on your own PC (like a game server or app), restart that app."
+      ],
+      "match": [
+        "Connection refused",
+        "\\bECONNREFUSED\\b"
+      ]
+    },
+    {
+      "id": "wifi_auth",
+      "title": "Wi-Fi couldn't connect",
+      "explanation": "Your computer found the network but couldn't finish connecting, most often because of a wrong or changed Wi-Fi password, or a weak signal.",
+      "seriousness": "look",
+      "steps": [
+        "Check the Wi-Fi password (it's case-sensitive).",
+        "Move closer to the router.",
+        "Open Wi-Fi settings and choose the network again."
+      ],
+      "match": [
+        "4-Way Handshake failed",
+        "CTRL-EVENT-ASSOC-REJECT",
+        "secrets were required, but not provided",
+        "Activation: \\(wifi\\) .{0,60}failed",
+        "device \\([\\w.-]{1,20}\\): Activation: failed",
+        "wrong (Wi-?Fi )?password",
+        "reason=(WRONG_KEY|15)\\b",
+        "CTRL-EVENT-SSID-TEMP-DISABLED"
+      ],
+      "action": "reconnect_network",
+      "panel": "wifi"
+    },
+    {
+      "id": "wifi_firmware",
+      "title": "Your Wi-Fi adapter had a hiccup",
+      "explanation": "The Wi-Fi adapter's built-in software (firmware) had a problem and restarted. You may have lost the connection for a moment.",
+      "seriousness": "look",
+      "steps": [
+        "If Wi-Fi works now, there's nothing to do.",
+        "Install all updates: newer firmware often fixes this.",
+        "Restart your computer if Wi-Fi stays off."
+      ],
+      "match": [
+        "iwlwifi .{0,80}(Microcode SW error|firmware error|Failed to (start|load)|Error sending)",
+        "ath\\d{1,3}k.{0,60}(firmware crashed|failed)",
+        "rtw\\w{0,12}.{0,60}(firmware|failed to)",
+        "mt7\\w{1,6}.{0,60}(Message .{0,40}timeout|firmware)",
+        "brcmfmac.{0,60}(firmware|failed)"
+      ],
+      "action": "reconnect_network"
+    },
+    {
+      "id": "certificate",
+      "title": "A secure connection couldn't be checked",
+      "explanation": "A website or service's security certificate couldn't be trusted. The most common reason is that your computer's clock is wrong; sometimes the site's certificate has expired.",
+      "seriousness": "look",
+      "steps": [
+        "Check your computer's date and time are right (Settings → Date & Time).",
+        "If only one site does this, the problem is probably on their side: try later.",
+        "Don't type passwords on a site that shows this."
+      ],
+      "match": [
+        "certificate (has )?expired",
+        "certificate verify failed",
+        "\\bSSL_ERROR_\\w{1,40}",
+        "unable to get local issuer certificate",
+        "self[- ]signed certificate",
+        "CERTIFICATE_VERIFY_FAILED",
+        "NET::ERR_CERT_\\w{1,40}",
+        "server certificate verification failed",
+        "x509: certificate",
+        "The certificate is NOT trusted"
+      ]
+    },
+    {
+      "id": "time_sync",
+      "title": "Your computer's clock isn't being set automatically",
+      "explanation": "Your computer couldn't check the time with a time server. A wrong clock can break secure websites and updates.",
+      "seriousness": "look",
+      "steps": [
+        "Check you're online.",
+        "In Settings → Date & Time, turn on automatic date and time.",
+        "If the clock is wrong after every start, your PC's clock battery may need replacing."
+      ],
+      "match": [
+        "System clock (is )?(wrong|unsynchronized)",
+        "Clock skew detected",
+        "systemd-timesyncd.{0,80}(Timed out|failed)",
+        "Timed out waiting for reply from .{1,60}:123",
+        "NTP (synchronized: no|server.{0,40}timed out)",
+        "has a modification time .{0,40}in the future"
+      ]
+    },
+    {
+      "id": "oom_killer",
+      "title": "Your computer ran out of memory",
+      "explanation": "Everything open used more memory than your PC has, so Linux closed {thing} to keep the computer working.",
+      "seriousness": "attention",
+      "steps": [
+        "Close apps and browser tabs you aren't using.",
+        "Use Health to see what's using memory.",
+        "If it happens often, your PC may need more memory (RAM) or a bigger swap file."
+      ],
+      "match": [
+        "Out of memory: Killed process \\d{1,10} \\((?P<thing>[^)]{1,60})\\)",
+        "(?P<thing>[\\w.+-]{1,60}) invoked oom-killer",
+        "oom-kill:",
+        "oom_reaper:",
+        "Killed process \\d{1,10} \\((?P<thing>[^)]{1,60})\\).{0,80}total-vm",
+        "systemd-oomd.{0,60}Killed"
+      ],
+      "thing": "an app",
+      "page": "health"
+    },
+    {
+      "id": "app_memory",
+      "title": "An app ran out of memory",
+      "explanation": "The program asked for more memory than it could get, so it stopped.",
+      "seriousness": "look",
+      "steps": [
+        "Close other apps and try again.",
+        "Restart your computer if it keeps happening."
+      ],
+      "match": [
+        "\\bMemoryError\\b",
+        "std::bad_alloc",
+        "Cannot allocate memory",
+        "\\bENOMEM\\b",
+        "JavaScript heap out of memory",
+        "java\\.lang\\.OutOfMemoryError"
+      ],
+      "page": "health"
+    },
+    {
+      "id": "app_crashed",
+      "title": "{thing} crashed",
+      "explanation": "{thing} stopped suddenly because of a bug. Your other apps and your files are fine.",
+      "seriousness": "look",
+      "steps": [
+        "Open the app again.",
+        "Install all updates: crashes are often fixed in newer versions.",
+        "If it crashes every time you do the same thing, use “Copy for a help forum” and tell the app's makers."
+      ],
+      "match": [
+        "Process \\d{1,10} \\((?P<thing>[^)]{1,60})\\) of user \\d{1,10} (dumped core|terminated abnormally)",
+        "(?P<thing>[\\w.+-]{1,60})\\[\\d{1,10}\\]: segfault at",
+        "(?P<thing>[\\w.+-]{1,60}) crashed with SIG\\w{2,8}",
+        "Segmentation fault",
+        "core dumped",
+        "\\bSIGSEGV\\b",
+        "\\bSIGABRT\\b",
+        "(?P<thing>[\\w .+-]{1,60}) has crashed",
+        "terminate called after throwing an instance of",
+        "Fatal Python error"
+      ],
+      "thing": "An app",
+      "action": "open_software_updater"
+    },
+    {
+      "id": "kernel_crash",
+      "title": "The core of the system had a serious problem",
+      "explanation": "Linux itself (the kernel) hit a bug or a stuck piece of hardware. It may have recovered, or the PC may have frozen.",
+      "seriousness": "attention",
+      "steps": [
+        "Save your work and restart your computer.",
+        "Install all updates.",
+        "If it happens again, use “Copy for a help forum”: the message helps experts find the cause."
+      ],
+      "match": [
+        "Kernel panic",
+        "BUG: unable to handle",
+        "kernel BUG at",
+        "\\bOops: \\d{4}",
+        "general protection fault",
+        "watchdog: BUG: soft lockup",
+        "rcu_(sched|preempt) (self-)?detected stall",
+        "task [\\w:/.-]{1,40}:\\d{1,10} blocked for more than \\d{1,5} seconds",
+        "WARNING: CPU: \\d{1,4} PID: \\d{1,10} at"
+      ],
+      "action": "open_software_updater"
+    },
+    {
+      "id": "hardware_error",
+      "title": "Your PC reported a hardware error",
+      "explanation": "The processor or a part inside the PC reported an error it couldn't correct. One-off errors can be harmless; repeated ones can mean failing hardware.",
+      "seriousness": "attention",
+      "steps": [
+        "Save your work and back up important files.",
+        "If it happens again, use “Copy for a help forum” and ask on {forum}.",
+        "Check that the PC isn't overheating (dust, blocked vents)."
+      ],
+      "match": [
+        "Machine Check (Exception|Event)",
+        "\\[Hardware Error\\]",
+        "severity=(Uncorrected|Fatal)",
+        "AER: Uncorrected",
+        "EDAC .{0,60}\\bUE\\b",
+        "mce: CPU\\d{0,4}: .{0,40}(error|Error)"
+      ]
+    },
+    {
+      "id": "thermal",
+      "title": "Your PC got too hot",
+      "explanation": "The processor got hot enough that it slowed itself down (or the PC shut down) to protect itself.",
+      "seriousness": "attention",
+      "steps": [
+        "Make sure the air vents aren't blocked; don't use a laptop on a bed or sofa.",
+        "Clean dust out of the fans if you can.",
+        "Close heavy apps (games, video editing) for a while."
+      ],
+      "match": [
+        "temperature above threshold",
+        "clock throttled",
+        "thermal (throttling|trip)",
+        "[Cc]ritical temperature reached",
+        "\\bOverheat",
+        "temperature .{0,30}critical"
+      ],
+      "page": "health"
+    },
+    {
+      "id": "readonly_fs",
+      "title": "The drive can only be read, not changed",
+      "explanation": "The drive (or part of it) is set to read-only, so nothing can be saved there. Linux does this itself when it finds errors on a drive, to protect your files.",
+      "seriousness": "attention",
+      "steps": [
+        "Back up important files from that drive now.",
+        "If it's a USB stick or SD card, check its lock switch and try another port.",
+        "If it's your main drive, restart: the drive is checked while starting. If it happens again, ask on {forum}."
+      ],
+      "match": [
+        "Read-only file system",
+        "\\bEROFS\\b",
+        "remounting filesystem read-only",
+        "(Remounting|mounted) read-only"
+      ],
+      "page": "drives"
+    },
+    {
+      "id": "sata_link",
+      "title": "A drive had trouble talking to your PC",
+      "explanation": "A drive connected inside your PC (SATA) stopped answering for a moment while reading or writing, then Linux reset its connection. Often it's a loose or worn cable, a power connector, or a drive starting to fail.",
+      "seriousness": "attention",
+      "steps": [
+        "Back up important files from that drive soon.",
+        "If you can, check the drive's data and power cables are firmly connected, or try another cable.",
+        "Open Drives (or the Disks app) and check the drive's health (SMART)."
+      ],
+      "match": [
+        "ata\\d{1,3}(\\.\\d{1,3})?: failed command: (READ|WRITE) (FPDMA QUEUED|DMA( EXT)?)",
+        "ata\\d{1,3}(\\.\\d{1,3})?: exception Emask",
+        "ata\\d{1,3}: SError: \\{",
+        "ata\\d{1,3}(\\.\\d{1,3})?: status: \\{",
+        "ata\\d{1,3}(\\.\\d{1,3})?: cmd [0-9a-f]{2}/",
+        "^\\s{0,20}res [0-9a-f]{2}/[0-9a-f]{2}:.{1,60} Emask 0x[0-9a-f]{1,4}",
+        "ata\\d{1,3}: (hard resetting link|COMRESET failed|limiting SATA link speed|link is slow to respond)"
+      ],
+      "page": "drives"
+    },
+    {
+      "id": "nvme_trouble",
+      "title": "Your fast (NVMe) drive had trouble",
+      "explanation": "Your main fast drive (NVMe) stopped answering for a moment, and Linux reset it. It can be a power-saving setting, a firmware bug, or a failing drive.",
+      "seriousness": "attention",
+      "steps": [
+        "Back up important files now.",
+        "Install all updates; drive firmware updates may be offered.",
+        "Open Drives (or the Disks app) and check the drive's health (SMART)."
+      ],
+      "match": [
+        "nvme\\d{1,3}(n\\d{1,3})?: (I/O|io) \\d{1,6} .{0,60}timeout",
+        "nvme\\d{1,3}: (controller is down|Device not ready|Removing after probe failure)",
+        "nvme nvme\\d{1,3}: .{0,80}(reset controller|Abort status|Disabling device)"
+      ],
+      "page": "drives"
+    },
+    {
+      "id": "disk_io",
+      "title": "A drive couldn't read or write some data",
+      "explanation": "The drive reported that it couldn't read or write part of its data. That can mean a damaged drive, a bad cable, or a removable drive pulled out too soon.",
+      "seriousness": "attention",
+      "steps": [
+        "Back up important files from that drive now.",
+        "If it's a USB drive, plug it into another port, and always use Safely remove before unplugging.",
+        "Open Drives (or the Disks app) and check the drive's health (SMART)."
+      ],
+      "match": [
+        "Buffer I/O error",
+        "blk_update_request: (critical )?(medium |target )?(I/O )?error",
+        "I/O error, dev \\w{1,20}",
+        "critical medium error",
+        "Medium Error",
+        "\\bUNC\\b error",
+        "end_request: I/O error",
+        "Input/output error",
+        "\\bEIO\\b"
+      ],
+      "page": "drives"
+    },
+    {
+      "id": "smart_failing",
+      "title": "A drive says it may be failing",
+      "explanation": "The drive's own health monitor (SMART) is reporting problems, such as worn-out or unreadable areas.",
+      "seriousness": "attention",
+      "steps": [
+        "Back up important files from that drive now.",
+        "Plan to replace the drive.",
+        "Open Drives (or the Disks app) to see the drive's health report."
+      ],
+      "match": [
+        "SMART (error|failure|Failure)",
+        "FAILING_NOW",
+        "Currently unreadable \\(pending\\) sectors",
+        "Offline uncorrectable sectors",
+        "reallocated sectors?",
+        "Prefailure"
+      ],
+      "page": "drives"
+    },
+    {
+      "id": "fs_needs_check",
+      "title": "A drive needs to be checked",
+      "explanation": "Linux found mistakes in how files are organised on a drive (often after a power cut or unplugging without removing safely).",
+      "seriousness": "attention",
+      "steps": [
+        "Back up important files from that drive.",
+        "Restart your computer: the main drive is checked while starting.",
+        "For an external drive, open the Disks app and use Check Filesystem."
+      ],
+      "match": [
+        "EXT4-fs error",
+        "(run|needs?) (fsck|e2fsck)",
+        "UNEXPECTED INCONSISTENCY",
+        "was not cleanly unmounted",
+        "recommend running e2fsck",
+        "contains a file system with errors",
+        "Filesystem has errors",
+        "BTRFS (error|critical)",
+        "XFS .{0,40}(Corruption|metadata I/O error)"
+      ],
+      "page": "drives"
+    },
+    {
+      "id": "windows_drive",
+      "title": "A Windows drive wasn't shut down fully",
+      "explanation": "This drive was used by Windows, and Windows didn't fully close it (usually because of “Fast startup” or hibernation). Linux opens it read-only to protect your files.",
+      "seriousness": "look",
+      "steps": [
+        "Start Windows, then choose Restart (not Shut down), and come back to Linux.",
+        "In Windows, turn off “Fast startup” in the power settings to stop this happening."
+      ],
+      "match": [
+        "volume is dirty",
+        "Windows is hibernated",
+        "unclean file system",
+        "The disk contains an unclean file system",
+        "Fast Restart",
+        "metadata kept in Windows cache"
+      ],
+      "page": "drives"
+    },
+    {
+      "id": "mount_failed",
+      "title": "A drive couldn't be opened",
+      "explanation": "Your computer couldn't open (mount) a drive. It may use a format Linux can't read, be damaged, or still be in use.",
+      "seriousness": "look",
+      "steps": [
+        "Unplug the drive, wait a few seconds and plug it in again.",
+        "Open Drives to see what Everstead knows about it.",
+        "If it came from another computer, check it there."
+      ],
+      "match": [
+        "wrong fs type",
+        "bad superblock",
+        "can't read superblock",
+        "unknown filesystem type",
+        "Error mounting",
+        "Unable to mount",
+        "Failed to mount '"
+      ],
+      "page": "drives"
+    },
+    {
+      "id": "missing_library",
+      "title": "An app is missing a piece it needs",
+      "explanation": "The program needs a shared library ({thing}) that isn't installed, or is the wrong version. It often happens with apps downloaded from websites.",
+      "seriousness": "look",
+      "steps": [
+        "Install the app from Install apps instead, if it's there.",
+        "Install all updates.",
+        "If it keeps happening, use “Copy for a help forum” and ask on {forum}."
+      ],
+      "match": [
+        "error while loading shared libraries: (?P<thing>[\\w.+-]{1,80}\\.so[\\w.]{0,20})",
+        "(?P<thing>lib[\\w.+-]{1,60}\\.so[\\w.]{0,12}): cannot open shared object file",
+        "undefined symbol: \\w{1,120}",
+        "version `[\\w.]{1,40}' not found",
+        "(?P<thing>lib[\\w.+-]{1,60}\\.so[\\w.]{0,12}) => not found"
+      ],
+      "thing": "a library",
+      "page": "installApps"
+    },
+    {
+      "id": "appimage_fuse",
+      "title": "An AppImage app can't start",
+      "explanation": "AppImage apps need a small helper called FUSE (version 2), which newer systems don't include by default.",
+      "seriousness": "look",
+      "steps": [
+        "Look for the same app in Install apps: there's often a Flatpak version that needs nothing extra.",
+        "Otherwise, install “libfuse2” through Install apps."
+      ],
+      "match": [
+        "AppImages require FUSE",
+        "dlopen\\(\\): error loading libfuse\\.so\\.2",
+        "fuse: failed to exec fusermount",
+        "Cannot mount AppImage"
+      ],
+      "page": "installApps"
+    },
+    {
+      "id": "command_not_found",
+      "title": "That program isn't installed",
+      "explanation": "The command “{thing}” isn't installed on this computer (or was typed differently).",
+      "seriousness": "look",
+      "steps": [
+        "Check the spelling.",
+        "Search Install apps for it.",
+        "Commands copied from websites are often for other systems; be careful running them."
+      ],
+      "match": [
+        "(?P<thing>[\\w.+-]{1,60}): command not found",
+        "Command '(?P<thing>[\\w.+-]{1,60})' not found",
+        "(?P<thing>[\\w.+-]{1,60}): not found$"
+      ],
+      "thing": "that program",
+      "page": "installApps"
+    },
+    {
+      "id": "python_module",
+      "title": "A Python program is missing a part",
+      "explanation": "A program written in Python needs an add-on called “{thing}” that isn't installed.",
+      "seriousness": "look",
+      "steps": [
+        "If you installed the program from a website, install it from Install apps instead if it's there.",
+        "Install all updates.",
+        "If it keeps happening, use “Copy for a help forum” and ask on {forum}."
+      ],
+      "match": [
+        "ModuleNotFoundError: No module named '(?P<thing>[\\w.]{1,60})'",
+        "ImportError: No module named '?(?P<thing>[\\w.]{1,60})",
+        "ImportError: cannot import name '(?P<thing>\\w{1,60})'"
+      ],
+      "thing": "a module",
+      "page": "installApps"
+    },
+    {
+      "id": "pip_managed",
+      "title": "Python add-ons can't be installed that way",
+      "explanation": "Your system protects its own Python from add-ons installed with pip, so updates can't break it. This is on purpose.",
+      "seriousness": "fine",
+      "steps": [
+        "Look for the app in Install apps instead.",
+        "Experts: use a virtual environment or pipx."
+      ],
+      "match": [
+        "externally-managed-environment",
+        "This environment is externally managed"
+      ],
+      "page": "installApps"
+    },
+    {
+      "id": "python_traceback",
+      "title": "A Python program hit an error",
+      "explanation": "A program written in Python stopped because of an error. The last line of the message says what went wrong.",
+      "seriousness": "look",
+      "steps": [
+        "Close the program and open it again.",
+        "Install all updates.",
+        "If it keeps happening, use “Copy for a help forum” and send it to the program's makers."
+      ],
+      "match": [
+        "Traceback \\(most recent call last\\)",
+        "^\\w{1,40}Error: ",
+        "^\\w{1,40}Exception: "
+      ],
+      "action": "open_software_updater"
+    },
+    {
+      "id": "java_error",
+      "title": "A Java program hit an error",
+      "explanation": "A program written in Java stopped because of an error.",
+      "seriousness": "look",
+      "steps": [
+        "Close the program and open it again.",
+        "Install all updates.",
+        "If it keeps happening, use “Copy for a help forum” and ask on {forum}."
+      ],
+      "match": [
+        "Exception in thread \\\"[^\\\"]{1,60}\\\"",
+        "java\\.lang\\.\\w{1,40}(Exception|Error)",
+        "Caused by: [\\w.]{1,100}Exception"
+      ]
+    },
+    {
+      "id": "node_error",
+      "title": "A JavaScript (Node.js) program hit an error",
+      "explanation": "A program built with Node.js stopped because of an error.",
+      "seriousness": "look",
+      "steps": [
+        "Close the program and open it again.",
+        "Install all updates.",
+        "If it keeps happening, use “Copy for a help forum” and ask on {forum}."
+      ],
+      "match": [
+        "npm ERR!",
+        "node:internal/",
+        "UnhandledPromiseRejection",
+        "\\bERR_[A-Z_]{4,40}\\b"
+      ]
+    },
+    {
+      "id": "flatpak_error",
+      "title": "A Flatpak app couldn't be installed or updated",
+      "explanation": "Flatpak (one way apps are installed) couldn't find or download what it needed.",
+      "seriousness": "look",
+      "steps": [
+        "Check you're online and try again.",
+        "Use Install apps to install or update the app.",
+        "Install all updates."
+      ],
+      "match": [
+        "error: No remote refs found",
+        "error: Nothing matches",
+        "Unable to load summary from remote",
+        "error: .{0,60}not installed",
+        "error: No such ref",
+        "Flatpak system operation .{0,60} not allowed",
+        "flatpak.{0,40}(error|failed)"
+      ],
+      "page": "installApps"
+    },
+    {
+      "id": "snap_error",
+      "title": "A Snap app couldn't be installed or updated",
+      "explanation": "Snap (one way apps are installed) couldn't finish. Often another update was already running.",
+      "seriousness": "look",
+      "steps": [
+        "Wait a few minutes and try again.",
+        "Restart your computer if it still fails."
+      ],
+      "match": [
+        "error: snap \\\"[^\\\"]{1,60}\\\" (not found|has \\\"[\\w-]{1,20}\\\" change in progress)",
+        "cannot (install|refresh|remove) \\\"[^\\\"]{1,60}\\\"",
+        "snap-confine.{0,80}(error|denied)",
+        "too early for operation, device not yet seeded",
+        "snapd.{0,40}(failed|error)"
+      ],
+      "page": "installApps"
+    },
+    {
+      "id": "secure_boot",
+      "title": "Secure Boot blocked a driver",
+      "explanation": "Secure Boot only lets signed drivers load. A driver (often NVIDIA, VirtualBox or a Wi-Fi driver) wasn't signed for your PC, so it was blocked.",
+      "seriousness": "look",
+      "steps": [
+        "If you just installed a driver, restart and follow the blue “Enroll MOK” screen to approve it.",
+        "Or install the driver through {drivers_tool}, which handles this for you."
+      ],
+      "match": [
+        "Key was rejected by service",
+        "Required key not available",
+        "module verification failed",
+        "Lockdown: .{0,80}(unsigned|is restricted)",
+        "signature and/or required key missing"
+      ]
+    },
+    {
+      "id": "apparmor",
+      "title": "Your system's safety guard blocked something",
+      "explanation": "AppArmor, a safety guard built into your system, stopped an app from doing something outside its allowed area. Usually this is harmless.",
+      "seriousness": "fine",
+      "steps": [
+        "Nothing to do, unless an app stops working. Then ask on {forum}."
+      ],
+      "match": [
+        "apparmor=\\\"DENIED\\\"",
+        "AppArmor .{0,60}denied"
+      ],
+      "hide_in_recent": true
+    },
+    {
+      "id": "dbus_error",
+      "title": "Two parts of your desktop couldn't talk",
+      "explanation": "An app tried to talk to another part of the system (over D-Bus), but it didn't answer or wasn't running.",
+      "seriousness": "look",
+      "steps": [
+        "Close the app and open it again.",
+        "Log out and in again, or restart, if it keeps happening."
+      ],
+      "match": [
+        "org\\.freedesktop\\.DBus\\.Error\\.(ServiceUnknown|NoReply|TimedOut|Spawn\\.\\w{1,40})",
+        "Failed to connect to (the )?(session|system) bus",
+        "Could not connect: Connection refused \\(dbus\\)",
+        "GDBus\\.Error:"
+      ]
+    },
+    {
+      "id": "service_failed",
+      "title": "A background service didn't start",
+      "explanation": "A background service ({thing}) failed. Many are optional, but some can affect a feature.",
+      "seriousness": "look",
+      "steps": [
+        "Restart your computer.",
+        "If a feature isn't working, use “Copy for a help forum” and mention the service name."
+      ],
+      "match": [
+        "(?P<thing>[\\w@.\\\\-]{1,100}\\.service): (Failed with result|Main process exited, code=(exited|killed|dumped), status=[1-9])",
+        "Failed to start (?P<thing>[\\w@.\\\\-]{1,100}\\.service)",
+        "Failed to start (?P<thing>[^\\n]{1,100})\\.$"
+      ],
+      "thing": "a service"
+    },
+    {
+      "id": "gpu_hang",
+      "title": "Your graphics card stopped responding",
+      "explanation": "The graphics card (GPU) got stuck and Linux reset it. The screen may have frozen or flickered.",
+      "seriousness": "attention",
+      "steps": [
+        "Save your work.",
+        "Install all updates, including graphics driver updates.",
+        "If it happens in one game or app, check its graphics settings or update it."
+      ],
+      "match": [
+        "GPU HANG",
+        "\\bXid\\b.{0,20}\\d{1,3}",
+        "ring \\w{1,20} timeout",
+        "amdgpu.{0,60}(GPU reset|ring .{1,20}timeout|failed to (initialize|load))",
+        "i915 .{0,80}(GPU HANG|Resetting)",
+        "\\bxe\\b .{0,60}(GT\\d reset|Timedout job)",
+        "NVRM: .{0,80}(GPU has fallen off the bus|Xid)",
+        "nouveau .{0,80}(SCHED_ERROR|CTXSW_TIMEOUT|fifo: .{0,40}fault)"
+      ],
+      "action": "open_software_updater"
+    },
+    {
+      "id": "gpu_driver",
+      "title": "The graphics driver didn't load",
+      "explanation": "The driver for your graphics card couldn't load, so your PC may be using a slower, basic driver.",
+      "seriousness": "attention",
+      "steps": [
+        "Open {drivers_tool} and choose the recommended driver.",
+        "Restart your computer afterwards.",
+        "If it keeps happening, use “Copy for a help forum” and ask on {forum}."
+      ],
+      "match": [
+        "NVIDIA-SMI has failed",
+        "nvidia-smi.{0,60}couldn't communicate",
+        "(failed to (load|initialize)|couldn't load) .{0,40}(nvidia|nouveau|amdgpu|i915) .{0,20}(module|driver)",
+        "Unable to load the (kernel module|NVIDIA)",
+        "NVRM: .{0,80}(failed|No NVIDIA GPU found)",
+        "modprobe: (FATAL|ERROR): .{0,40}nvidia",
+        "Failed to initialize the NVIDIA (kernel module|GPU)"
+      ]
+    },
+    {
+      "id": "vulkan",
+      "title": "A game or app couldn't use your graphics card's fast mode",
+      "explanation": "Vulkan (the fast graphics system most games use) couldn't start: the graphics driver may be missing, out of date, or not support it.",
+      "seriousness": "look",
+      "steps": [
+        "Install all updates.",
+        "Open {drivers_tool} and choose the recommended driver.",
+        "Restart your computer."
+      ],
+      "match": [
+        "vkCreateInstance failed",
+        "\\bVK_ERROR_\\w{3,40}",
+        "Failed to (create|initialize) (a )?Vulkan",
+        "No Vulkan (device|ICD)",
+        "vulkan.{0,40}not (found|supported)"
+      ],
+      "action": "open_software_updater"
+    },
+    {
+      "id": "opengl",
+      "title": "An app couldn't use your graphics card",
+      "explanation": "The app couldn't start its 3D graphics (OpenGL). The graphics driver may be missing or the app may need a newer one.",
+      "seriousness": "look",
+      "steps": [
+        "Install all updates.",
+        "Open {drivers_tool} and choose the recommended driver."
+      ],
+      "match": [
+        "GLXBadFBConfig",
+        "MESA-LOADER: failed to (open|load)",
+        "libGL error",
+        "\\bEGL_BAD_\\w{1,30}",
+        "Failed to initialize GLX",
+        "OpenGL .{0,40}(not supported|failed)",
+        "failed to load driver: \\w{1,20}"
+      ],
+      "action": "open_software_updater"
+    },
+    {
+      "id": "display_connect",
+      "title": "An app couldn't show its window",
+      "explanation": "The program couldn't connect to your screen (the display server). It may have been started from a different user or a Terminal without a desktop.",
+      "seriousness": "look",
+      "steps": [
+        "Open the app from the Applications list instead of a Terminal.",
+        "Log out and in again if several apps say this."
+      ],
+      "match": [
+        "cannot open display",
+        "Can't open display",
+        "Could not connect to (any X )?display",
+        "Failed to connect to Wayland display",
+        "could not connect to wayland",
+        "no Qt platform plugin could be initialized",
+        "Could not (load|find) the Qt platform plugin",
+        "wl_display@\\d{1,10}: error",
+        "Gtk-WARNING .{0,40}cannot open display"
+      ]
+    },
+    {
+      "id": "wine_error",
+      "title": "A Windows program couldn't run",
+      "explanation": "Wine (which runs Windows programs) couldn't start the program or a part it needs ({thing}).",
+      "seriousness": "look",
+      "steps": [
+        "Try running it with Bottles (Everstead can install it): Bottles sets up what most programs need.",
+        "Check Everstead's suggestions for a Linux version of the program.",
+        "If it keeps happening, use “Copy for a help forum” and ask on {forum}."
+      ],
+      "match": [
+        "err:module:import_dll Library (?P<thing>[\\w.+-]{1,60}\\.dll)",
+        "wine: (cannot find|could not load) '?(?P<thing>[^'\\n]{1,100})",
+        "wine: Unhandled (page fault|exception)",
+        "err:module:\\w{1,40}",
+        "err:ole:\\w{1,40}"
+      ],
+      "thing": "a part"
+    },
+    {
+      "id": "proton_error",
+      "title": "A Steam game didn't start properly",
+      "explanation": "Steam's Proton (which runs Windows games) or the game itself hit a problem.",
+      "seriousness": "look",
+      "steps": [
+        "In Steam, right-click the game → Properties → Installed Files → Verify integrity.",
+        "Try a different Proton version: Properties → Compatibility.",
+        "Look the game up on ProtonDB for tips."
+      ],
+      "match": [
+        "Proton: .{0,80}(error|failed)",
+        "pressure-vessel.{0,80}(error|failed)",
+        "vkd3d.{0,40}(err|failed)",
+        "\\bDXVK\\b.{0,40}(err|failed)",
+        "Game process (exited|removed).{0,60}(exit code|status) [1-9]",
+        "steamwebhelper.{0,60}(crashed|not responding)"
+      ]
+    },
+    {
+      "id": "gnome_extension",
+      "title": "A desktop add-on had a problem",
+      "explanation": "One of your desktop's add-ons (extensions) hit an error. Your desktop keeps working; the add-on may not.",
+      "seriousness": "look",
+      "steps": [
+        "If something on your desktop looks wrong, turn off recently added extensions in the Extensions app.",
+        "Log out and in again."
+      ],
+      "match": [
+        "JS ERROR",
+        "Extension .{1,80} had error",
+        "gnome-shell.{0,40}(JS ERROR|Error: )",
+        "cinnamon.{0,40}(JS ERROR|Error: )",
+        "\\[cosmic.{0,40}\\] .{0,40}(error|ERROR)"
+      ]
+    },
+    {
+      "id": "usb_trouble",
+      "title": "A USB device didn't connect properly",
+      "explanation": "A USB device (or the port it's in) didn't answer when your PC tried to set it up. Often a loose cable, a worn port, or a device that needs more power.",
+      "seriousness": "look",
+      "steps": [
+        "Unplug the device and plug it into another USB port, ideally directly on the PC rather than a hub.",
+        "Try another cable.",
+        "If nothing is plugged in there, it may be a built-in device (like a card reader or webcam): restarting usually helps."
+      ],
+      "match": [
+        "device descriptor read/\\d{1,3}, error -\\d{1,4}",
+        "device not accepting address \\d{1,4}, error -\\d{1,4}",
+        "unable to enumerate USB device",
+        "usb \\S{1,20}: (reset|new) .{0,60}(failed|error -\\d{1,4})",
+        "cannot reset port \\d{1,3}",
+        "usb_set_interface failed"
+      ],
+      "page": "devices"
+    },
+    {
+      "id": "usb_power",
+      "title": "A USB port is giving too much power",
+      "explanation": "A USB port reported an over-current problem: a device drew more power than the port can give, or something is short-circuited.",
+      "seriousness": "attention",
+      "steps": [
+        "Unplug the device from that port now.",
+        "Check the cable and device for damage.",
+        "Use a powered USB hub for devices that need a lot of power."
+      ],
+      "match": [
+        "over-current (condition|change)",
+        "overcurrent"
+      ],
+      "page": "devices"
+    },
+    {
+      "id": "bluetooth_trouble",
+      "title": "Bluetooth had a problem",
+      "explanation": "The Bluetooth adapter or its built-in software (firmware) had trouble. A device may have disconnected.",
+      "seriousness": "look",
+      "steps": [
+        "Turn Bluetooth off and on in Settings.",
+        "Remove the device and pair it again.",
+        "Restart your computer if Bluetooth stays off."
+      ],
+      "match": [
+        "Bluetooth: hci\\d{1,3}: .{0,100}(fail|error|timeout|Malformed)",
+        "bluetoothd.{0,80}(Failed to|failed to|Unable to)",
+        "Bluetooth: .{0,40}firmware"
+      ],
+      "panel": "bluetooth"
+    },
+    {
+      "id": "firmware_missing",
+      "title": "A device's built-in software couldn't load",
+      "explanation": "A device (often Wi-Fi, Bluetooth or graphics) needs a small piece of software called firmware ({thing}) that wasn't found.",
+      "seriousness": "look",
+      "steps": [
+        "Install all updates: firmware comes with them.",
+        "If the device works, you can ignore this.",
+        "If it keeps happening, use “Copy for a help forum” and ask on {forum}."
+      ],
+      "match": [
+        "Direct firmware load for (?P<thing>\\S{1,120}) failed",
+        "firmware: failed to load (?P<thing>\\S{1,120})",
+        "[Ff]ailed to load firmware",
+        "firmware file .{0,60}not found"
+      ],
+      "thing": "firmware",
+      "action": "open_software_updater"
+    },
+    {
+      "id": "sound_trouble",
+      "title": "Sound had a problem",
+      "explanation": "Your sound system (PipeWire) or the sound card had trouble. Sound may have stopped or crackled.",
+      "seriousness": "look",
+      "steps": [
+        "Check the volume and the output device in Sound settings.",
+        "Unplug and plug in headphones or speakers again.",
+        "Log out and in again if there's still no sound."
+      ],
+      "match": [
+        "pipewire.{0,60}(error|failed)",
+        "wireplumber.{0,80}(error|failed|SPA)",
+        "spa\\.\\w{1,30}: .{0,80}(error|failed)",
+        "pulseaudio.{0,60}(error|failed)",
+        "ALSA lib .{0,120}(error|failed|Unknown PCM)",
+        "snd_hda_intel .{0,100}(failed|error|timeout)",
+        "snd_hda_codec\\w{0,20} .{0,80}(failed|error)"
+      ],
+      "panel": "sound"
+    },
+    {
+      "id": "printer_trouble",
+      "title": "The printer had a problem",
+      "explanation": "Printing failed: the printer may be off, out of paper, not connected, or need a different driver.",
+      "seriousness": "look",
+      "steps": [
+        "Check the printer is on, connected and has paper.",
+        "Open Printers settings, remove the printer and add it again.",
+        "Turn the printer off and on."
+      ],
+      "match": [
+        "cups.{0,60}(error|failed|Unable to)",
+        "Filter failed",
+        "printer .{0,60}(not responding|offline|stopped)",
+        "Unable to locate printer",
+        "No suitable destination host found"
+      ],
+      "panel": "printers"
+    },
+    {
+      "id": "password_wrong",
+      "title": "A password wasn't accepted",
+      "explanation": "Someone typed a wrong password to make a change, or the account isn't allowed to make admin changes.",
+      "seriousness": "look",
+      "steps": [
+        "Type your login password carefully (check Caps Lock).",
+        "If your account isn't an admin account, ask the person who manages this PC."
+      ],
+      "match": [
+        "incorrect password attempts?",
+        "Sorry, try again",
+        "is not in the sudoers file",
+        "authentication failure;"
+      ]
+    },
+    {
+      "id": "permission_denied",
+      "title": "You don't have permission for that",
+      "explanation": "The program tried to open or change something your account isn't allowed to: a system file, another person's file, or a drive that's read-only.",
+      "seriousness": "look",
+      "steps": [
+        "If it's your own file, check it isn't on a read-only drive.",
+        "System files are protected on purpose; Everstead makes approved changes for you through its fixes.",
+        "Don't change permissions on system folders: it can stop your computer working."
+      ],
+      "match": [
+        "Permission denied",
+        "\\bEACCES\\b",
+        "Operation not permitted",
+        "\\bEPERM\\b",
+        "Access denied",
+        "PermissionError"
+      ]
+    },
+    {
+      "id": "file_not_found",
+      "title": "A file or folder wasn't there",
+      "explanation": "The program looked for a file or folder that doesn't exist: it may have been moved, renamed or deleted, or never installed.",
+      "seriousness": "look",
+      "steps": [
+        "If you moved or renamed something recently, put it back.",
+        "If an app says this when starting, reinstall it from Install apps."
+      ],
+      "match": [
+        "No such file or directory",
+        "\\bFileNotFoundError\\b",
+        "\\bENOENT\\b",
+        "cannot access '.{1,200}'",
+        "does not exist"
+      ],
+      "page": "installApps"
+    },
+    {
+      "id": "too_many_files",
+      "title": "An app opened too many files at once",
+      "explanation": "The program hit the limit for how many files it can have open at the same time. It's usually a bug in that program.",
+      "seriousness": "look",
+      "steps": [
+        "Close the app and open it again.",
+        "Install all updates."
+      ],
+      "match": [
+        "Too many open files",
+        "\\bEMFILE\\b"
+      ]
+    },
+    {
+      "id": "restore_point_drive_busy",
+      "title": "The restore point drive couldn't be reached",
+      "explanation": "Usually Timeshift's own window is open, or Timeshift is making a snapshot. While it runs, it keeps the drive your restore points are saved on to itself, so Everstead can't use it. Everstead can't close Timeshift for you, because it runs with administrator rights.",
+      "seriousness": "look",
+      "steps": [
+        "Close Timeshift's window, or wait for its snapshot to finish.",
+        "If Timeshift isn't open, check that the restore point drive is connected and switched on.",
+        "Press Check again."
+      ],
+      "match": [
+        "can'?t reach (the )?(restore[- ]point|drive your restore points)",
+        "couldn'?t reach the drive your restore points",
+        "restore[- ]point drive",
+        "timeshift (is )?(busy|open|running|locked)",
+        "restore[- ]point (failed|didn'?t work|couldn'?t be made)",
+        "couldn'?t make a restore[- ]point"
+      ],
+      "action": "check_restore_point_drive"
+    }
+  ]
+}

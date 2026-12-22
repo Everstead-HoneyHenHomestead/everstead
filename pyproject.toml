@@ -1,0 +1,16 @@
+[project]
+name = "everstead"
+version = "0.6.7"
+description = "A plain-language front end for Ubuntu-based Linux"
+license = "GPL-3.0-or-later"
+license-files = ["LICENSE"]
+authors = [{ name = "Everstead", email = "support@honeyhenhomestead.com" }]
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+# Name every failed or errored test in the short summary, even with -q, so a
+# failure that doesn't repeat can still be found (Dec 11: one run failed once
+# and its name was lost).
+addopts = "-rfE"

@@ -1,0 +1,655 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+
+// The answer under the Home command bar: what Everstead says, the checks it
+// ran, fixes it can offer (each through an approval card) and links.
+// Nothing here runs commands: buttons only ask the ActionRunner, open an
+// approved Settings panel, an installed app or an Everstead page.
+Rectangle {
+    id: panel
+
+    property var answer: assistant.answer
+    property bool hasAnswer: answer && answer.question !== undefined
+    property bool confident: hasAnswer && answer.confident === true
+    property bool technical: assistant.mode !== "simple"
+    // Search results for the typed text, offered when Everstead isn't sure.
+    property var appMatches: []
+    property var fileMatches: []
+
+    signal closeRequested()
+    signal fixRequested(string actionId)
+    signal askRequested(string question)
+    signal pageRequested(string page, string folder)
+    signal helpRequested(string topic)
+    // "what went wrong?": explain one of the recent problems.
+    signal problemRequested(string key)
+
+    property bool showsProblems: confident && answer.page === "recentProblems"
+    // "app won't open": the Application recovery card (Running apps first).
+    property bool showsRecovery: confident && answer.intentId === "app_not_opening"
+    onAnswerChanged: {
+        if (appRecovery.card && appRecovery.card.state)
+            appRecovery.close()
+        if (!showsRecovery)
+            return
+        appRecovery.refreshRunning()
+        var named = appRecovery.findInQuestion(answer.question || "")
+        if (named.length > 0)
+            appRecovery.open(named)
+    }
+    onShowsProblemsChanged: if (showsProblems) errorExplainer.refreshRecentIfStale()
+    signal appRequested(var application)
+    signal fileRequested(var fileResult)
+    // Right-click (or the Menu key) on an app or file result.
+    signal appMenuRequested(var application, var item, real x, real y)
+    signal fileMenuRequested(var fileResult, var item, real x, real y)
+
+    radius: 18
+    color: horizonTheme.surface
+    border.color: horizonTheme.border
+
+    function statusColor(status) {
+        if (status === "problem")
+            return horizonTheme.danger
+        if (status === "attention")
+            return horizonTheme.warning
+        if (status === "ok")
+            return horizonTheme.good
+        return horizonTheme.muted
+    }
+
+    function statusWord(status) {
+        if (status === "problem")
+            return "Needs attention"
+        if (status === "attention")
+            return "Worth a look"
+        if (status === "ok")
+            return "All good"
+        if (status === "checking")
+            return "Checking…"
+        return "Couldn't check"
+    }
+
+    // The first of the answer's apps that is installed here, or null.
+    function installedApp() {
+        if (!hasAnswer || !answer.apps)
+            return null
+        for (var i = 0; i < answer.apps.length; i++) {
+            for (var j = 0; j < applications.length; j++) {
+                var installs = applications[j].installations || []
+                if (installs.length > 0 && installs[0].desktop_id === answer.apps[i])
+                    return applications[j]
+            }
+        }
+        return null
+    }
+
+    function openPanel(panelId) {
+        var result = applicationLauncher.openSettingsPanel(panelId)
+        notificationManager.show(result, result.indexOf("Opening ") === 0 ? "success" : "error")
+    }
+
+    ScrollView {
+        id: scroll
+
+        anchors.fill: parent
+        anchors.margins: 4
+        clip: true
+        contentWidth: availableWidth
+
+        ColumnLayout {
+            id: content
+
+            width: scroll.availableWidth
+            spacing: 14
+
+            Item {
+                Layout.preferredHeight: 6
+            }
+
+            // "You asked" and close.
+            RowLayout {
+                Layout.fillWidth: true
+                Layout.leftMargin: 22
+                Layout.rightMargin: 12
+                spacing: 10
+
+                Label {
+                    Layout.fillWidth: true
+                    text: panel.hasAnswer ? "You asked: “" + panel.answer.question + "”" : ""
+                    textFormat: Text.PlainText
+                    font.pixelSize: 14
+                    color: horizonTheme.muted
+                    elide: Text.ElideRight
+                }
+
+                ChipButton {
+                    objectName: "backToHomeButton"
+                    text: "← Back to Home"
+                    onClicked: panel.closeRequested()
+
+                    ToolTip.text: "Close this answer and show the Home tiles"
+                    ToolTip.visible: hovered
+                    ToolTip.delay: 500
+                }
+            }
+
+            RowLayout {
+                Layout.leftMargin: 22
+                visible: assistant.busy
+                spacing: 10
+
+                BusyIndicator {
+                    running: assistant.busy
+                    Layout.preferredWidth: 26
+                    Layout.preferredHeight: 26
+                }
+
+                Label {
+                    text: "Thinking…"
+                    font.pixelSize: 16
+                    color: horizonTheme.text
+                }
+            }
+
+            // Everstead's answer.
+            Label {
+                Layout.fillWidth: true
+                Layout.leftMargin: 22
+                Layout.rightMargin: 22
+                visible: panel.hasAnswer && !assistant.busy
+                text: panel.hasAnswer ? panel.answer.answer : ""
+                textFormat: Text.PlainText
+                font.pixelSize: 19
+                font.weight: Font.DemiBold
+                color: horizonTheme.textStrong
+                wrapMode: Text.WordWrap
+            }
+
+            // Preview / Advanced: how sure the phrase library was.
+            Label {
+                Layout.fillWidth: true
+                Layout.leftMargin: 22
+                Layout.rightMargin: 22
+                visible: panel.technical && panel.hasAnswer && !assistant.busy
+                text: panel.confident
+                    ? "Matched the built-in topic “" + panel.answer.intentId + "” ("
+                        + Math.round(panel.answer.score * 100) + "% match)."
+                    : "No built-in topic matched well enough ("
+                        + Math.round((panel.answer.score || 0) * 100) + "%; at least 45% is needed)."
+                font.pixelSize: 12
+                color: horizonTheme.muted
+                wrapMode: Text.WordWrap
+            }
+
+            // Not sure: suggestions.
+            Flow {
+                Layout.fillWidth: true
+                Layout.leftMargin: 22
+                Layout.rightMargin: 22
+                spacing: 8
+                visible: panel.hasAnswer && !panel.confident && !assistant.busy
+
+                Repeater {
+                    model: panel.hasAnswer && !panel.confident
+                        ? (panel.answer.didYouMean
+                            ? [{ label: "Did you mean “" + panel.answer.didYouMean + "”?",
+                                 question: panel.answer.didYouMean }]
+                            : []).concat(panel.answer.chips)
+                        : []
+
+                    delegate: ChipButton {
+                        required property var modelData
+                        text: modelData.label
+                        onClicked: panel.askRequested(modelData.question)
+                    }
+                }
+            }
+
+            // Not sure: maybe they wanted to open something they typed.
+            ColumnLayout {
+                Layout.fillWidth: true
+                Layout.leftMargin: 22
+                Layout.rightMargin: 22
+                spacing: 6
+                visible: panel.hasAnswer && !panel.confident && !assistant.busy
+                    && (panel.appMatches.length > 0 || panel.fileMatches.length > 0)
+
+                Label {
+                    text: "Or did you want to open one of these?"
+                    font.pixelSize: 14
+                    color: horizonTheme.secondary
+                }
+
+                Flow {
+                    Layout.fillWidth: true
+                    spacing: 8
+
+                    Repeater {
+                        model: panel.appMatches.slice(0, 3)
+
+                        delegate: ChipButton {
+                            id: appChip
+                            required property var modelData
+                            text: "▦  " + modelData.name
+                            onClicked: panel.appRequested(modelData)
+                            onMenuRequested: function(x, y) { panel.appMenuRequested(modelData, appChip, x, y) }
+                        }
+                    }
+
+                    Repeater {
+                        model: panel.fileMatches.slice(0, 3)
+
+                        delegate: ChipButton {
+                            id: fileChip
+                            required property var modelData
+                            text: (modelData.is_dir ? "▰  " : "▤  ") + modelData.name
+                            onClicked: panel.fileRequested(modelData)
+                            onMenuRequested: function(x, y) { panel.fileMenuRequested(modelData, fileChip, x, y) }
+                        }
+                    }
+                }
+            }
+
+            // Numbered steps.
+            ColumnLayout {
+                Layout.fillWidth: true
+                Layout.leftMargin: 22
+                Layout.rightMargin: 22
+                spacing: 6
+                visible: panel.confident && !assistant.busy && panel.answer.steps.length > 0
+
+                Repeater {
+                    model: panel.confident ? panel.answer.steps : []
+
+                    delegate: RowLayout {
+                        required property string modelData
+                        required property int index
+
+                        Layout.fillWidth: true
+                        spacing: 10
+
+                        Label {
+                            Layout.alignment: Qt.AlignTop
+                            text: (index + 1) + "."
+                            font.pixelSize: 15
+                            font.weight: Font.DemiBold
+                            color: horizonTheme.accentStrong
+                        }
+
+                        Label {
+                            Layout.fillWidth: true
+                            text: modelData
+                            textFormat: Text.PlainText
+                            font.pixelSize: 15
+                            color: horizonTheme.text
+                            wrapMode: Text.WordWrap
+                        }
+                    }
+                }
+            }
+
+            // "what went wrong?": the recent problems, right here.
+            RecentProblemsList {
+                objectName: "answerRecentProblems"
+                Layout.fillWidth: true
+                Layout.leftMargin: 18
+                Layout.rightMargin: 18
+                visible: panel.showsProblems && !assistant.busy
+                limit: 5
+                onExplainRequested: function(key) { panel.problemRequested(key) }
+            }
+
+            // Check results.
+            Label {
+                Layout.fillWidth: true
+                Layout.leftMargin: 22
+                Layout.rightMargin: 22
+                visible: panel.confident && assistant.checkResults.length > 0
+                text: assistant.checkSummary
+                font.pixelSize: 16
+                color: horizonTheme.text
+                wrapMode: Text.WordWrap
+            }
+
+            Repeater {
+                model: panel.confident ? assistant.checkResults : []
+
+                delegate: Rectangle {
+                    id: checkRow
+
+                    required property var modelData
+
+                    Layout.fillWidth: true
+                    Layout.leftMargin: 18
+                    Layout.rightMargin: 18
+                    Layout.preferredHeight: checkColumn.implicitHeight + 20
+                    radius: 12
+                    color: horizonTheme.subtleAlt
+                    border.color: horizonTheme.border
+
+                    RowLayout {
+                        anchors.fill: parent
+                        anchors.margins: 10
+                        anchors.leftMargin: 14
+                        spacing: 12
+
+                        Rectangle {
+                            Layout.alignment: Qt.AlignTop
+                            Layout.topMargin: 5
+                            Layout.preferredWidth: 12
+                            Layout.preferredHeight: 12
+                            radius: 6
+                            color: panel.statusColor(checkRow.modelData.checking
+                                ? "checking" : checkRow.modelData.status)
+                        }
+
+                        ColumnLayout {
+                            id: checkColumn
+
+                            Layout.fillWidth: true
+                            spacing: 2
+
+                            RowLayout {
+                                Layout.fillWidth: true
+
+                                Label {
+                                    Layout.fillWidth: true
+                                    text: checkRow.modelData.title
+                                    font.pixelSize: 15
+                                    font.weight: Font.DemiBold
+                                    color: horizonTheme.textStrong
+                                }
+
+                                Label {
+                                    text: panel.statusWord(checkRow.modelData.checking
+                                        ? "checking" : checkRow.modelData.status)
+                                    font.pixelSize: 12
+                                    font.weight: Font.DemiBold
+                                    color: panel.statusColor(checkRow.modelData.status)
+                                }
+                            }
+
+                            Label {
+                                Layout.fillWidth: true
+                                text: checkRow.modelData.summary
+                                textFormat: Text.PlainText
+                                font.pixelSize: 14
+                                color: horizonTheme.secondary
+                                wrapMode: Text.WordWrap
+                            }
+                        }
+                    }
+                }
+            }
+
+            AppRecoveryCard {
+                visible: panel.showsRecovery
+                Layout.fillWidth: true
+                Layout.leftMargin: 18
+                Layout.rightMargin: 18
+                technical: panel.technical
+            }
+
+            // Fixes Everstead can offer. Each opens an approval card first.
+            Label {
+                Layout.leftMargin: 22
+                Layout.topMargin: 4
+                visible: panel.confident && assistant.offeredActions.length > 0
+                text: "What Everstead can do"
+                font.pixelSize: 16
+                font.weight: Font.DemiBold
+                color: horizonTheme.textStrong
+            }
+
+            Repeater {
+                model: panel.confident ? assistant.offeredActions : []
+
+                delegate: Rectangle {
+                    id: actionRow
+
+                    required property string modelData
+                    property var info: actionRunner.actionInfo(modelData)
+                    property bool running: actionRunner.currentActionId === modelData
+                    property var ended: !running && actionRunner.lastResult
+                        && actionRunner.lastResult.actionId === modelData
+                        ? actionRunner.lastResult : null
+
+                    Layout.fillWidth: true
+                    Layout.leftMargin: 18
+                    Layout.rightMargin: 18
+                    Layout.preferredHeight: actionColumn.implicitHeight + 20
+                    radius: 12
+                    color: horizonTheme.subtleAlt
+                    border.color: horizonTheme.accent
+
+                    RowLayout {
+                        anchors.fill: parent
+                        anchors.margins: 10
+                        anchors.leftMargin: 14
+                        spacing: 12
+
+                        ColumnLayout {
+                            id: actionColumn
+
+                            Layout.fillWidth: true
+                            spacing: 3
+
+                            Label {
+                                Layout.fillWidth: true
+                                text: actionRow.info.title || ""
+                                font.pixelSize: 15
+                                font.weight: Font.DemiBold
+                                color: horizonTheme.textStrong
+                                wrapMode: Text.WordWrap
+                            }
+
+                            Label {
+                                Layout.fillWidth: true
+                                text: actionRow.running
+                                    ? actionRunner.progress
+                                    : (actionRow.info.whatItDoes || "")
+                                font.pixelSize: 13
+                                color: horizonTheme.secondary
+                                wrapMode: Text.WordWrap
+                            }
+
+                            // Preview / Advanced: the exact operation.
+                            Label {
+                                Layout.fillWidth: true
+                                visible: panel.technical
+                                text: "What will run: " + (actionRow.info.operation || "")
+                                textFormat: Text.PlainText
+                                font.family: "monospace"
+                                font.pixelSize: 12
+                                color: horizonTheme.muted
+                                wrapMode: Text.WrapAnywhere
+                            }
+
+                            // How it ended, with any choice it offers (for example
+                            // "Install updates anyway" when no restore point was made).
+                            Label {
+                                Layout.fillWidth: true
+                                visible: actionRow.ended !== null
+                                text: actionRow.ended ? actionRow.ended.message : ""
+                                textFormat: Text.PlainText
+                                font.pixelSize: 13
+                                color: actionRow.ended && actionRow.ended.status === "failed"
+                                    ? horizonTheme.danger : horizonTheme.text
+                                wrapMode: Text.WordWrap
+                            }
+
+                            RowLayout {
+                                visible: actionRow.ended !== null
+                                    && (actionRow.ended.nextActionId || "").length > 0
+                                spacing: 8
+
+                                ChipButton {
+                                    text: actionRow.ended ? (actionRow.ended.nextLabel || "") : ""
+                                    onClicked: {
+                                        var next = actionRow.ended.nextActionId
+                                        actionRunner.clearResult()
+                                        panel.fixRequested(next)
+                                    }
+                                }
+
+                                ChipButton {
+                                    text: "Cancel"
+                                    onClicked: actionRunner.clearResult()
+                                }
+                            }
+                        }
+
+                        ChipButton {
+                            text: actionRow.running ? "Working…" : "Do this…"
+                            enabled: !actionRunner.busy
+                            strong: true
+                            onClicked: panel.fixRequested(actionRow.modelData)
+
+                            ToolTip.text: actionRunner.busy && !actionRow.running
+                                ? "Another fix is running" : "Shows what will happen first"
+                            ToolTip.visible: hovered
+                            ToolTip.delay: 500
+                        }
+                    }
+                }
+            }
+
+            // "What did Everstead change": the latest history.
+            ColumnLayout {
+                Layout.fillWidth: true
+                Layout.leftMargin: 22
+                Layout.rightMargin: 22
+                spacing: 6
+                visible: panel.confident && panel.answer.showHistory === true
+
+                Label {
+                    visible: actionRunner.history.length === 0
+                    text: "Everstead hasn't changed anything yet."
+                    font.pixelSize: 15
+                    color: horizonTheme.muted
+                }
+
+                // Rows come ready-made from Python (horizon/actions/history.py
+                // recent_changes), each with its plain-English message.
+                Repeater {
+                    model: panel.confident && panel.answer.showHistory
+                        ? actionRunner.recentChanges : []
+
+                    delegate: ColumnLayout {
+                        required property var modelData
+                        Layout.fillWidth: true
+                        spacing: 0
+
+                        Label {
+                            Layout.fillWidth: true
+                            text: "•  " + modelData.title + ": " + modelData.status
+                                + " (" + Qt.formatDateTime(new Date(modelData.time * 1000),
+                                                           "MMM d, h:mm AP") + ")"
+                            textFormat: Text.PlainText
+                            font.pixelSize: 14
+                            color: horizonTheme.text
+                            wrapMode: Text.WordWrap
+                        }
+
+                        Label {
+                            visible: modelData.message.length > 0
+                            Layout.fillWidth: true
+                            Layout.leftMargin: 18
+                            text: modelData.message
+                            textFormat: Text.PlainText
+                            font.pixelSize: 13
+                            color: horizonTheme.secondary
+                            wrapMode: Text.WordWrap
+                        }
+                    }
+                }
+            }
+
+            // Help topics that mention what was typed.
+            ColumnLayout {
+                Layout.fillWidth: true
+                Layout.leftMargin: 22
+                Layout.rightMargin: 22
+                spacing: 4
+                visible: panel.hasAnswer && !assistant.busy && panel.answer.helpMatches.length > 0
+                    && !panel.confident
+
+                Label {
+                    text: "Help topics"
+                    font.pixelSize: 14
+                    font.weight: Font.DemiBold
+                    color: horizonTheme.secondary
+                }
+
+                Repeater {
+                    model: panel.hasAnswer ? panel.answer.helpMatches : []
+
+                    delegate: ChipButton {
+                        required property var modelData
+                        text: "?  " + modelData.title
+                        onClicked: panel.helpRequested(modelData.title)
+                    }
+                }
+            }
+
+            // Links: Settings panel, Everstead page, app, help, Terminal.
+            Flow {
+                Layout.fillWidth: true
+                Layout.leftMargin: 22
+                Layout.rightMargin: 22
+                Layout.topMargin: 4
+                spacing: 8
+                visible: panel.hasAnswer && !assistant.busy
+
+                ChipButton {
+                    visible: panel.confident && panel.answer.panel.length > 0
+                    text: panel.confident ? panel.answer.panelTitle : ""
+                    strong: true
+                    onClicked: panel.openPanel(panel.answer.panel)
+                }
+
+                ChipButton {
+                    property var app: panel.confident ? panel.installedApp() : null
+                    visible: app !== null
+                    text: app ? "Open " + app.name : ""
+                    strong: true
+                    onClicked: panel.appRequested(app)
+                }
+
+                ChipButton {
+                    visible: panel.confident && panel.answer.page.length > 0
+                    text: panel.confident ? panel.answer.pageTitle : ""
+                    onClicked: panel.pageRequested(panel.answer.page, panel.answer.folder)
+                }
+
+                ChipButton {
+                    visible: panel.confident && panel.answer.helpTopic.length > 0
+                    text: "Read about it in Help"
+                    onClicked: panel.helpRequested(panel.answer.helpTopic)
+                }
+
+                // Advanced only: the user's own Terminal, with nothing typed in it.
+                ChipButton {
+                    visible: assistant.mode === "advanced" && assistant.terminalAvailable
+                    text: "Open in Terminal"
+                    onClicked: {
+                        var result = assistant.openTerminal()
+                        notificationManager.show(result,
+                            result.indexOf("Opening") === 0 ? "info" : "error")
+                    }
+
+                    ToolTip.text: "Opens your Terminal. Everstead doesn't type or run anything in it."
+                    ToolTip.visible: hovered
+                    ToolTip.delay: 500
+                }
+            }
+
+            Item {
+                Layout.preferredHeight: 10
+            }
+        }
+    }
+}

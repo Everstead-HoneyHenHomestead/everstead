@@ -1,0 +1,377 @@
+{
+  "title": "Everstead tester's guide, round 1 (Zorin OS 18 in a virtual machine)",
+  "groups": [
+    {
+      "id": "start",
+      "title": "1. Installed and starting",
+      "intro": "You've installed Everstead from the .deb and started it with everstead --tester. These steps check the basics.",
+      "steps": [
+        {
+          "id": "1.1",
+          "do": "Open the app menu (bottom-left) and search for Everstead.",
+          "expect": "Everstead is listed once, with a sun icon, under System Tools."
+        },
+        {
+          "id": "1.2",
+          "do": "Look at Everstead's window and the taskbar.",
+          "expect": "The window shows Home with a bar to type in. The taskbar shows the sun icon for it."
+        },
+        {
+          "id": "1.3",
+          "do": "Open Software, then the Installed tab. Close Software afterwards.",
+          "expect": "Everstead is listed. (If not, close Software, type gnome-software --quit in Terminal, and open it again: a known issue.)"
+        },
+        {
+          "id": "1.4",
+          "do": "Type the Terminal check below in a Terminal window.",
+          "expect": "It prints the Everstead version you installed.",
+          "terminal": "dpkg -s horizon | grep Version",
+          "terminal_expect": "Version: 0.5.2 (or newer)"
+        }
+      ]
+    },
+    {
+      "id": "welcome",
+      "title": "2. The welcome and the tour",
+      "intro": "Everstead has a short welcome for new users. You can open it again from Settings.",
+      "steps": [
+        {
+          "id": "2.1",
+          "do": "If the welcome isn't showing, open Settings and click \"Show the welcome again\". Read the four cards.",
+          "expect": "Four short cards (health, updates, restore points, privacy) in plain English. Nothing is changed yet."
+        },
+        {
+          "id": "2.2",
+          "do": "Click Next. Pick \"Explain, and show me the details\".",
+          "expect": "The choice is accepted. There is no \"fix things automatically\" option."
+        },
+        {
+          "id": "2.3",
+          "do": "Leave \"Start Everstead's tray icon when you log in\" unticked. Click Next through the 5 tour steps, then \"Start using Everstead\".",
+          "expect": "Back on Home. Back and Skip work on every screen. No pop-up window blocks Everstead."
+        },
+        {
+          "id": "2.4",
+          "do": "Open Help and click \"Take the quick tour\", then \"Close the tour\".",
+          "expect": "Only the tour opens, and Close returns you to Home."
+        }
+      ]
+    },
+    {
+      "id": "home",
+      "title": "3. Asking in plain words (Home)",
+      "intro": "The bar on Home is the one place to ask for things. It only offers Everstead's own fixed actions; it never runs commands.",
+      "steps": [
+        {
+          "id": "3.1",
+          "do": "Type: free up space. Press Enter.",
+          "expect": "A plain-English answer with what Everstead can do. Any change shows a card with Approve / Cancel first."
+        },
+        {
+          "id": "3.2",
+          "do": "Type: why is my pc slow",
+          "expect": "A calm answer with checks, in plain English (no jargon)."
+        },
+        {
+          "id": "3.3",
+          "do": "Type: open Downloads",
+          "expect": "Everstead's My Files opens the Downloads folder."
+        },
+        {
+          "id": "3.4",
+          "do": "Type something odd, like: the letters on my screen are teeny",
+          "expect": "Either a sensible suggestion (larger text) or an honest \"I'm not sure\". Never a made-up command."
+        },
+        {
+          "id": "3.5",
+          "do": "Type: check my computer",
+          "expect": "A list of checks with their results. Nothing is changed without a card."
+        }
+      ]
+    },
+    {
+      "id": "health",
+      "title": "4. Health and fixes",
+      "intro": "Health checks your PC and offers fixes. Every fix shows an approval card first.",
+      "steps": [
+        {
+          "id": "4.1",
+          "do": "Open Health from Home.",
+          "expect": "Cards for disk space, updates, drives and more, each with a plain-English line."
+        },
+        {
+          "id": "4.2",
+          "do": "Find a fix that needs no password, such as emptying the Trash or clearing thumbnails. Click it.",
+          "expect": "A card says what it will do, the risk, and Approve / Cancel."
+        },
+        {
+          "id": "4.3",
+          "do": "Click Cancel on that card.",
+          "expect": "Nothing changes. Health isn't stuck."
+        },
+        {
+          "id": "4.4",
+          "do": "Open the same fix again and click Approve.",
+          "expect": "It runs, shows progress, and says plainly what it did."
+        },
+        {
+          "id": "4.5",
+          "do": "Start a fix that needs your password (for example clearing the package cache). Approve, then enter your password.",
+          "expect": "The system password window appears once. The fix finishes with a plain message."
+        },
+        {
+          "id": "4.6",
+          "do": "Start the same fix again and click Cancel in the password window.",
+          "expect": "A calm message that nothing was changed. Health isn't stuck busy."
+        }
+      ]
+    },
+    {
+      "id": "history",
+      "title": "5. History and Undo",
+      "intro": "Everstead keeps a readable list of every change it made.",
+      "steps": [
+        {
+          "id": "5.1",
+          "do": "On Home, type: what did Everstead change",
+          "expect": "The fixes from group 4 are listed, newest first, with Done / Cancelled."
+        },
+        {
+          "id": "5.2",
+          "do": "Look for an Undo on any entry that has one.",
+          "expect": "Entries that can be undone say so; others say plainly that they can't."
+        },
+        {
+          "id": "5.3",
+          "do": "Check the times and wording of the entries.",
+          "expect": "Times are right, and the text is plain English."
+        }
+      ]
+    },
+    {
+      "id": "files",
+      "title": "6. My Files",
+      "intro": "Everstead's own simple file browser. It only shows your home folder and USB drives.",
+      "steps": [
+        {
+          "id": "6.1",
+          "do": "Open My Files from Home.",
+          "expect": "Your home folder with familiar folders (Documents, Downloads, Pictures …)."
+        },
+        {
+          "id": "6.2",
+          "do": "Make a new folder called Everstead test, then rename it to Everstead test 2.",
+          "expect": "Both work, with no password."
+        },
+        {
+          "id": "6.3",
+          "do": "Move Everstead test 2 to the Trash.",
+          "expect": "It goes to the Trash, and you can undo or restore it."
+        },
+        {
+          "id": "6.4",
+          "do": "Click Up until you can't go further.",
+          "expect": "Everstead stops at your home folder. It never shows system folders."
+        },
+        {
+          "id": "6.5",
+          "do": "If your USB stick is connected to the VM, look for it in My Files.",
+          "expect": "It's shown as a drive, and Up stops at its top folder."
+        }
+      ]
+    },
+    {
+      "id": "explain",
+      "title": "7. Explain an error",
+      "intro": "Paste an error message and Everstead explains it in plain English. Nothing is sent anywhere.",
+      "steps": [
+        {
+          "id": "7.1",
+          "do": "Open Help, then Explain an error. Paste: E: Unable to locate package foo",
+          "expect": "A plain explanation (the app name is wrong or the lists are out of date) and what to do."
+        },
+        {
+          "id": "7.2",
+          "do": "Paste: frobnicator[2211]: quux failed for yourname (use your own username)",
+          "expect": "An honest \"Everstead doesn't recognise this\". The program name is kept, and your username is replaced by USER in \"Copy for a help forum\"."
+        },
+        {
+          "id": "7.3",
+          "do": "Read the line at the top of the page about what is sent.",
+          "expect": "It says nothing is sent anywhere."
+        }
+      ]
+    },
+    {
+      "id": "updates",
+      "title": "8. Updates and restore points",
+      "intro": "Everstead can make a restore point (Timeshift) before installing updates. In a fresh VM, Timeshift may need setting up first: Everstead will say so.",
+      "steps": [
+        {
+          "id": "8.1",
+          "do": "Open Health and find Updates.",
+          "expect": "It says whether updates are waiting, with \"Make a restore point, then install updates\" and a small \"Just open the update tool\" link."
+        },
+        {
+          "id": "8.2",
+          "do": "Click \"Just open the update tool\", then close the update tool.",
+          "expect": "Software Updater opens straight away, with no card or password."
+        },
+        {
+          "id": "8.3",
+          "do": "If updates are waiting, click \"Make a restore point, then install updates\" and follow it. If Timeshift isn't set up, follow what Everstead says, or Skip this step.",
+          "expect": "Clear progress (restore point, then updates), and a plain result. If something can't be done, it says why."
+        }
+      ]
+    },
+    {
+      "id": "vault",
+      "title": "9. Passwords (the vault)",
+      "intro": "An encrypted password vault that works with KeePassXC and phone KeePass apps. Use made-up test passwords only.",
+      "steps": [
+        {
+          "id": "9.1",
+          "do": "Open Passwords and create a vault with a made-up master password. Follow the Recovery Kit steps.",
+          "expect": "The Recovery Kit is explained in plain English and can be saved or printed."
+        },
+        {
+          "id": "9.2",
+          "do": "Click \"Add a login\". Name it Test login, username test, and click \"Make a strong password\". Save.",
+          "expect": "A 20-character password appears. The login is saved."
+        },
+        {
+          "id": "9.3",
+          "do": "Click \"Copy password\" and paste it into Text Editor. Wait about 35 seconds, then paste again.",
+          "expect": "The first paste works. After about 30 seconds the clipboard is cleared, so the second paste gives nothing."
+        },
+        {
+          "id": "9.4",
+          "do": "Lock the vault, then unlock it with a wrong password, then the right one.",
+          "expect": "Wrong: a calm \"that password doesn't open it\". Right: your login is back."
+        },
+        {
+          "id": "9.5",
+          "do": "Edit Test login and delete it.",
+          "expect": "It goes to the vault's Recycle Bin, with an Undo."
+        },
+        {
+          "id": "9.6",
+          "do": "Lock the screen (Super+L) and log back in.",
+          "expect": "The vault is locked again."
+        }
+      ]
+    },
+    {
+      "id": "apps",
+      "title": "10. Apps and app recovery",
+      "intro": "Help when an app won't open or seems stuck.",
+      "steps": [
+        {
+          "id": "10.1",
+          "do": "Open Text Editor and leave it open. In Everstead, type: app won't open",
+          "expect": "A list of running apps, including Text Editor."
+        },
+        {
+          "id": "10.2",
+          "do": "Click Text Editor, then \"Restore existing window\".",
+          "expect": "Text Editor comes to the front, and Everstead asks whether it worked."
+        },
+        {
+          "id": "10.3",
+          "do": "Open Applications from Home and look around.",
+          "expect": "Your apps are listed in friendly groups."
+        }
+      ]
+    },
+    {
+      "id": "settings",
+      "title": "11. Settings, look and tray",
+      "intro": "Settings for how Everstead looks and behaves.",
+      "steps": [
+        {
+          "id": "11.1",
+          "do": "Open Settings. Switch between Light and Dark.",
+          "expect": "Everything stays readable in both. Tick boxes and switches are easy to see."
+        },
+        {
+          "id": "11.2",
+          "do": "Press Tab a few times.",
+          "expect": "A clear ring shows which control is selected."
+        },
+        {
+          "id": "11.3",
+          "do": "Turn \"Start at login\" on, log out and back in, then turn it off again.",
+          "expect": "After logging in, Everstead's sun icon appears in the tray (if the desktop shows tray icons)."
+        },
+        {
+          "id": "11.4",
+          "do": "Close Everstead's window with the X.",
+          "expect": "Everstead keeps running in the tray (if there is one), or says how to open it again. Open it again with everstead --tester."
+        },
+        {
+          "id": "11.5",
+          "do": "In Settings, search uninstall. Click \"Undo Everstead's changes for you\", read the card, then click Cancel.",
+          "expect": "The card says plainly what it would put back. Cancel changes nothing."
+        }
+      ]
+    },
+    {
+      "id": "privacy",
+      "title": "12. Privacy dashboard (looking only)",
+      "intro": "A calm summary of what apps can reach. These steps only look; they change nothing.",
+      "steps": [
+        {
+          "id": "12.1",
+          "do": "Open Privacy from Home.",
+          "expect": "A calm summary. Tracker Shield shows as off."
+        },
+        {
+          "id": "12.2",
+          "do": "Read the Camera and microphone part.",
+          "expect": "In a VM it probably says no camera is connected. (Real camera tests are for real hardware only: Skip if unsure.)"
+        },
+        {
+          "id": "12.3",
+          "do": "Click each \"Open …\" button on the page, then come back.",
+          "expect": "Each opens the right page."
+        }
+      ]
+    },
+    {
+      "id": "shield",
+      "title": "13. Tracker Shield (optional, risky)",
+      "intro": "Blocks ads and trackers for the whole PC by changing how it looks up websites. Take a VM snapshot first, so you can go back if the internet stops working.",
+      "optional": true,
+      "risky": true,
+      "steps": [
+        {
+          "id": "13.1",
+          "do": "Take a VM snapshot. Then type tracker shield on Home and open the page.",
+          "expect": "It says Tracker Shield is off, with three providers to choose from."
+        },
+        {
+          "id": "13.2",
+          "do": "Turn it on. Read the card, Approve, and enter your password.",
+          "expect": "The card says it uses the internet and asks for a password. Afterwards it says Tracker Shield is on, and websites still load."
+        },
+        {
+          "id": "13.3",
+          "do": "Type the Terminal check below.",
+          "expect": "It shows 127.0.2.1 near the top.",
+          "terminal": "resolvectl status | head -5",
+          "terminal_expect": "127.0.2.1 under Global"
+        },
+        {
+          "id": "13.4",
+          "do": "Open a few news sites in Firefox.",
+          "expect": "Fewer ads, and the sites still work."
+        },
+        {
+          "id": "13.5",
+          "do": "Turn it off, then click \"Remove Tracker Shield completely\" and approve.",
+          "expect": "Websites still load, and the page says it's removed."
+        }
+      ]
+    }
+  ]
+}

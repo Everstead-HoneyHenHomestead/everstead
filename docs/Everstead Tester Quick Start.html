@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Everstead Tester Quick Start</title>
+<style>
+  @page { size: letter; margin: 0.6in; }
+  body { font-family: "Inter", "Segoe UI", Arial, sans-serif; font-size: 11pt; line-height: 1.4; color: #111; max-width: 7.3in; margin: 0 auto; }
+  h1 { font-size: 20pt; margin: 0 0 2pt; }
+  .sub { color: #555; margin: 0 0 10pt; }
+  h2 { font-size: 13pt; margin: 14pt 0 4pt; border-bottom: 1px solid #ccc; padding-bottom: 2pt; }
+  table { border-collapse: collapse; width: 100%; margin: 4pt 0; }
+  th, td { border: 1px solid #bbb; padding: 4pt 6pt; text-align: left; vertical-align: top; }
+  th { background: #eee; }
+  .warn { border: 2px solid #b00; background: #fff3f3; padding: 6pt 9pt; margin: 10pt 0; }
+  ol { padding-left: 18pt; margin: 4pt 0; }
+  li { margin: 3pt 0; }
+  code { font-family: "DejaVu Sans Mono", Consolas, monospace; background: #f1f1f1; padding: 0 3pt; }
+  .pw { margin-top: 12pt; padding: 6pt 9pt; border: 1px dashed #888; }
+</style>
+</head>
+<body>
+<h1>Everstead Tester Quick Start</h1>
+<p class="sub">From the developer &middot; December 2026</p>
+
+<p>Thank you for testing <b>Everstead</b>, a plain-language helper for Zorin OS. This page gets you started. The full guide is <b>START HERE.html</b> on the stick.<br>
+<b>Time needed:</b> about 2&ndash;3 hours. You can pause at any point.</p>
+
+<h2>What's on the stick</h2>
+<table>
+<tr><th>Part</th><th>Password?</th><th>Contents</th></tr>
+<tr><td><b>READ ME</b></td><td>No</td><td>START HERE.html (full guide), Zorin OS 18.2 installer (ISO)</td></tr>
+<tr><td><b>Everstead handoff</b></td><td>Yes (sent separately)</td><td>Everstead package; later your results and questions</td></tr>
+</table>
+
+<div class="warn"><b>Important:</b> when you plug the stick into Windows, Windows will say a drive &ldquo;needs to be formatted&rdquo;. <b>Click Cancel. Never format it</b>, or everything on it is lost. The encrypted part only opens inside the Zorin virtual machine.</div>
+
+<h2>Steps</h2>
+<ol>
+<li><b>Plug in the stick</b> on your Windows PC (Cancel any format message). Open the <b>READ ME</b> drive and open <b>START HERE.html</b> in your browser.</li>
+<li><b>Install a VM app:</b> VMware Workstation Pro (free for personal use), or VirtualBox with its Extension Pack.</li>
+<li><b>Create the virtual machine:</b> 4 CPU cores, 8 GB memory, 60 GB disk. Use the Zorin ISO from READ ME.</li>
+<li><b>Install Zorin OS 18</b> in the VM, then its updates and the VM tools (screen size, clipboard).</li>
+<li><b>Take a snapshot</b> named &ldquo;Clean Zorin&rdquo;, so you can always go back.</li>
+<li><b>Connect the stick to the VM.</b> VMware: VM &rarr; Removable Devices &rarr; USB 3.2.1 FD &rarr; Connect. In Zorin, open <b>Everstead handoff</b> and type the password.</li>
+<li><b>Install Everstead:</b> Everstead handoff &rarr; <b>New version</b> &rarr; double-click <b>everstead_0.6.0_amd64.deb</b> &rarr; <b>Install</b>.</li>
+<li><b>Start the Tester's guide:</b> open a Terminal in Zorin and type <code>everstead --tester</code>. Under &ldquo;Where should your results go?&rdquo;, choose <b>Use Everstead handoff (encrypted)</b>.</li>
+<li><b>Follow the steps</b> in the guide on the right: Pass, Fail or Skip, with a note if anything looks odd. Groups marked <b>optional, risky</b> change system settings: take a VM snapshot first, or skip them.</li>
+</ol>
+
+<h2>Questions</h2>
+<p>Type your question in <b>Ask the developer a question</b> and click <b>Save the question</b>. The developer's answer appears beside that step when the stick comes back. Or e-mail <b>support@honeyhenhomestead.com</b>.</p>
+
+<h2>Pausing and finishing</h2>
+<ol>
+<li><b>Pause any time.</b> Everything is saved after every click; <code>everstead --tester</code> continues where you left off.</li>
+<li><b>When done:</b> click <b>Finish and save the results</b>, read the log, then <b>Save the results</b>.</li>
+<li><b>Eject</b> both stick drives in Zorin before unplugging, then return the stick to the developer.</li>
+</ol>
+
+<p class="pw"><b>Stick password:</b> given to you separately by phone or text. It is never written on this page.</p>
+</body>
+</html>

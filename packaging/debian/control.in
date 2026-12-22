@@ -1,0 +1,24 @@
+Package: everstead
+Version: @VERSION@
+Architecture: amd64
+Maintainer: @MAINTAINER@
+Installed-Size: @SIZE@
+Depends: python3 (>= 3.12), python3 (<< 3.13), pkexec | policykit-1, @LIBS@
+Replaces: horizon (<< 0.6.0~)
+Conflicts: horizon (<< 0.6.0~)
+Provides: horizon (= @VERSION@)
+Section: utils
+Priority: optional
+Homepage: https://honeyhenhomestead.com/everstead
+Description: plain-language helper for Ubuntu-based Linux
+ Everstead lets anyone look after their computer in plain English: health
+ checks and fixes, files, apps, an encrypted password vault, tracker
+ blocking and restore points. Every change is
+ shown on a card to approve first. It runs on top of the existing desktop
+ and never replaces it.
+ .
+ Everstead was called Horizon before version 0.6.0; installing it replaces
+ the horizon package and keeps everyone's settings, vault and history.
+ .
+ Everstead's own Python libraries (Qt for Python and the vault libraries)
+ are bundled, pinned to the versions it is tested with.

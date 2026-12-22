@@ -1,0 +1,17 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+set -e
+# "apt remove" (not an upgrade): undo Everstead's system-wide changes, which
+# only Everstead can manage (Dec 14): Tracker Shield, its browser
+# policies, and dnscrypt-proxy switched off if Everstead installed it.
+# Restore points, the vault and everyone's own files are never touched.
+if [ "$1" = "remove" ] && [ -x /usr/libexec/everstead/everstead-helper ]; then
+    # The helper ends with one JSON line; show its plain-English message.
+    env -u PKEXEC_UID /usr/libexec/everstead/everstead-helper package_cleanup \
+        | sed -n 's/^{.*"message": "\([^"]*\)".*/Everstead: \1/p' || true
+fi
+# The byte-compiled files postinst made.
+if [ -d /opt/everstead ]; then
+    find /opt/everstead -depth -type d -name __pycache__ -exec rm -rf {} + 2>/dev/null || true
+fi
+exit 0

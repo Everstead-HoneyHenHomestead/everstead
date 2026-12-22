@@ -1,0 +1,24 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+set -e
+if [ "$1" = "remove" ]; then
+    # Refresh the menu and icon caches so Everstead leaves the menu straight away.
+    if command -v update-desktop-database >/dev/null 2>&1; then
+        update-desktop-database -q /usr/share/applications || true
+    fi
+    if command -v gtk-update-icon-cache >/dev/null 2>&1; then
+        gtk-update-icon-cache -q -f -t /usr/share/icons/hicolor || true
+    fi
+    # The system's app catalogue, which the Software app reads (Dec 14).
+    if command -v appstreamcli >/dev/null 2>&1; then
+        appstreamcli refresh-cache --force >/dev/null 2>&1 || true
+    fi
+fi
+# "apt purge": also delete Everstead's own system files (and any Horizon left).
+# Never anything in anyone's home folder (vault, settings, files) and never
+# restore points.
+if [ "$1" = "purge" ]; then
+    rm -rf /etc/everstead /var/lib/everstead /etc/horizon /var/lib/horizon
+    rm -f /var/log/dnscrypt-proxy/everstead-blocked.log /var/log/dnscrypt-proxy/horizon-blocked.log
+fi
+exit 0

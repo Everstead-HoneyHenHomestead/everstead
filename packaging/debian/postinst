@@ -1,0 +1,41 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+set -e
+# Installed over Horizon 0.5.x (Everstead's old name; Dec 19): its system
+# records become Everstead's (the note that it installed dnscrypt-proxy, the
+# restore points made before updates). Horizon's own uninstall, which ran just
+# before, already switched Tracker Shield off; Everstead offers to turn it back on.
+if [ "$1" = "configure" ] && [ -x /usr/libexec/everstead/everstead-helper ]; then
+    if [ -e /etc/horizon ] || [ -e /var/lib/horizon ]; then
+        env -u PKEXEC_UID /usr/libexec/everstead/everstead-helper package_migrate \
+            | sed -n 's/^{.*"message": "\([^"]*\)".*/Everstead: \1/p' || true
+    fi
+fi
+# The note that Everstead installed dnscrypt-proxy is kept after "apt remove everstead"
+# (Dec 14). If dnscrypt-proxy is gone since, the note is out of date: drop it.
+# Runs on install and when dnscrypt-proxy is installed or removed (debian/triggers).
+if [ "$1" = "configure" ] || [ "$1" = "triggered" ]; then
+    if [ ! -e /usr/sbin/dnscrypt-proxy ]; then
+        rm -f /etc/everstead/shield/installed-by-everstead /etc/horizon/shield/installed-by-horizon
+        rmdir /etc/everstead/shield /etc/everstead /etc/horizon/shield /etc/horizon 2>/dev/null || true
+    fi
+fi
+if [ "$1" = "configure" ]; then
+    # Refresh the menu and icon caches so the menu shows Everstead straight away
+    # (Dec 14: after a reinstall it didn't). The system's own triggers do
+    # this too; doing it here as well is harmless.
+    if command -v update-desktop-database >/dev/null 2>&1; then
+        update-desktop-database -q /usr/share/applications || true
+    fi
+    if command -v gtk-update-icon-cache >/dev/null 2>&1; then
+        gtk-update-icon-cache -q -f -t /usr/share/icons/hicolor || true
+    fi
+    # The system's app catalogue, which the Software app reads (Dec 14).
+    if command -v appstreamcli >/dev/null 2>&1; then
+        appstreamcli refresh-cache --force >/dev/null 2>&1 || true
+    fi
+    # Byte-compile Everstead's Python once, so it starts quickly. The compiled
+    # files are removed again by prerm (they aren't part of the package).
+    python3 -m compileall -q -x '/tests?/' /opt/everstead >/dev/null 2>&1 || true
+fi
+exit 0

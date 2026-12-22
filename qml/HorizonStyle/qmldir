@@ -1,0 +1,5 @@
+module HorizonStyle
+import QtQuick.Controls.Fusion auto
+CheckBox 6.0 CheckBox.qml
+RadioButton 6.0 RadioButton.qml
+Switch 6.0 Switch.qml

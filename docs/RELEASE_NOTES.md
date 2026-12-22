@@ -1,0 +1,75 @@
+# Everstead release notes
+
+## 0.6.8 (Dec 22, 2026): Home's search sits with the tiles
+
+- The greeting, search bar and suggestions now sit just above the tiles, and the whole group is centred up and down in the window, so a big window no longer has a gap between the search bar and the tiles. The tiles keep their size; the title stays top left and the buttons top right. On the smallest window nothing moves.
+- Help topics about something with its own page now have a button to open it, next to "Read more": for example "Open Tracker Shield", where the on/off switch is.
+
+## 0.6.7 (Dec 21, 2026): A greeting on Home
+
+- Home greets you above the search bar: "Good morning", "Good afternoon" or "Good evening" with your first name from your account (just "Good evening" if your account has no name), and "Your computer, made simpler." beneath. It reads on any picture without a box, and fades with the tiles in "Show off my wallpaper". Your name is read on this PC only and never sent anywhere.
+- The small "Welcome to Everstead…" line at the bottom of Home is gone.
+
+## 0.6.6 (Dec 21, 2026): Suggestions on one line, a new Home title
+
+- Home's title has the Everstead sunrise logo beside it, "Everstead" in Mulish ExtraBold with a warm gold-to-orange gradient (deeper amber to bronze in Light mode, so it reads on bright pictures), and the tagline smaller beneath. The grey box is gone; a soft shadow keeps it readable on any picture. It fades with the tiles in "Show off my wallpaper". Mulish is included with Everstead under the SIL Open Font License 1.1.
+- Home's five suggestions (Why is my PC slow?, Free up space, Check for problems, Make a restore point, Explain an error) now sit on one centred line under the search bar, which may be wider than the search bar. The text size is unchanged.
+- On a window too narrow for one line, they split into even, centred rows (for example 3 + 2), never leaving one suggestion on its own.
+- With "Show off my wallpaper" on, the suggestions now fade together with the tiles; the search bar stays.
+
+## 0.6.5 (Dec 21, 2026): Your own wallpaper behind Everstead
+
+- Settings → Appearance → Background: "My desktop wallpaper" or "Everstead scenery". New installs start with your desktop wallpaper. If you're upgrading, Everstead keeps its scenery and shows a one-time tip pointing to the new choice. With "My desktop wallpaper", Everstead shows the picture you chose for your desktop, with your light or dark wallpaper to match Everstead's theme, softened with a light blur and a slightly stronger veil so text stays easy to read on busy pictures.
+- Everstead only reads your wallpaper setting; it never changes it. When you pick a new wallpaper, Everstead follows within a moment.
+- If the wallpaper can't be shown (the file is missing, it's a slideshow or a moving picture, or your desktop doesn't share it), Everstead shows its own scenery and Settings says why in one line.
+- On a PC without graphics acceleration (some virtual machines) the wallpaper shows without the blur.
+
+## 0.6.3 (Dec 21, 2026): Smaller Home tiles and "Show off my wallpaper"
+
+- The eight Home tiles are now only as big as their words need, with comfortable padding, and sit centred on the page, so more of the scenery shows. Icons and text are the same size as before.
+- On a small window the padding gets smaller before the words wrap, and every description now stays inside its tile (before, "What can see and reach your things" could run past the Privacy tile's edges).
+- New in Settings → Appearance: "Show off my wallpaper" (Off unless you turn it on). When you leave Everstead alone for 30 seconds, Home's tiles slowly fade so the picture shows; move the mouse or press a key and they're back at once. The search bar, thermometer and Notifications stay. If your desktop is set to reduce animation, the tiles fade without the slow animation. Everstead only notices movement and key presses in its own window, and records nothing.
+
+## 0.6.2 (Dec 20, 2026): Tray click fixes
+
+- While an alert is showing, every way of bringing Everstead forward from the tray opens Health, whatever page Everstead was on: a click, a double-click or a middle-click on the tray icon, or "Open Everstead" in its menu. Starting Everstead again from the menu does the same.
+- Everstead writes one short line to the system log each time the tray brings it forward, so tray problems on a particular desktop can be traced. The line never includes personal details, and there are at most 30 lines an hour.
+- A pinned taskbar launcher only brings the open window forward, and Everstead isn't told about that click. To get Health during an alert, use the tray icon or the notification.
+
+## 0.6.1 (Dec 20, 2026): What's making my PC work hard?
+
+- Health has a new card, "What's making my PC work hard?". Everstead checks once a minute which apps are keeping the processor busy (browsers are grouped: Chrome, Brave, Chromium, Edge, Vivaldi, Opera, Firefox, LibreWolf). If one stays busy for several minutes while you're not using the PC, Everstead tells you in plain English, for example "Chrome has been using about 2 processor cores for 3 minutes", with a "Show me how to find the tab" help page. Then it stays quiet about that app for 15 minutes.
+- Settings → Health: choose Off, Low, Normal (default) or High.
+- Temperatures now show the processor's reading from the right sensor, with what's normal for it, e.g. "78 °C, normal for this processor (safe up to 95 °C)". It only warns when the processor stays near its limit while you're idle, and names the busy app.
+- A small thermometer next to Notifications shows the processor temperature: green when normal, yellow when near this processor's limit, red at the limit. Click it to open Health. The tray icon turns yellow or red only when the processor is warm or hot, and its tooltip shows the temperature.
+- Clicking Everstead's desktop notification (or its "Open Health" button) opens Health. While the tray icon shows its red dot, clicking the tray icon (or "Open Everstead" in its menu) opens Health too, whatever page Everstead was on.
+- Apps that run several worker processes are named after the app itself (for example "stress-ng", not "stress-ng-cpu").
+- Everything stays on this PC. Free, like every Health check.
+
+## 0.6.0 (Dec 19, 2026): Horizon is now Everstead
+
+- New name: Everstead (website honeyhenhomestead.com/everstead). The old name clashed with another company's product.
+- Installing it replaces Horizon. Your settings, vault, history, restore-point records and saved keys are copied to Everstead the first time it starts, and History says so. The old Horizon files stay until you remove them in Settings → Old Horizon files.
+- Start it from the menu or by typing `everstead`. `horizon` still works in 0.6.x.
+- Restore points that Horizon made before updates still count towards "keep the last 3".
+
+### Known issues
+
+- Installing Everstead removes the horizon package, and Horizon's own uninstall switches Tracker Shield off (with a "Horizon is uninstalled" message). If the shield was on, Everstead's Tracker Shield page offers to turn it back on.
+- Software may need restarting to show newly installed apps (see 0.5.2).
+
+## 0.5.3 (tester build, Dec 14, 2026)
+
+- Tester's guide: start Horizon with `horizon --tester` for a step-by-step test beside the normal app. Results, questions and screenshots go to a hand-off folder (for example an encrypted USB stick). Nothing is sent anywhere.
+- `tester/START HERE.html` explains setting up a Zorin test VM on Windows.
+
+## 0.5.2 (tester build, Dec 14, 2026)
+
+- Horizon installs from a .deb file: double-click it, then Install.
+- It shows in the Software app's Installed list, and Software's Uninstall button removes it.
+- Uninstalling switches Tracker Shield off and puts your internet settings back. Your vault, files and settings are kept.
+- Tested on Zorin OS 18.
+
+### Known issues
+
+- Software may need restarting to show newly installed apps. If Horizon isn't under Installed right after installing, close Software and open it again. If it still isn't there, type `gnome-software --quit` in Terminal, then open Software. (Software keeps running in the background and only rereads its list when restarted.)

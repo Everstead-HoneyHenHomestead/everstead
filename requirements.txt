@@ -1,0 +1,12 @@
+# Horizon's Python packages, pinned. Install into the project's virtual
+# environment with:  .venv/bin/python -m pip install -r requirements.txt
+PySide6==6.12.0
+
+# Password vault (docs/design/VAULT.md): KeePass KDBX 4, Argon2id, AES-256-GCM.
+pykeepass==4.2.0
+argon2-cffi==25.1.0
+cryptography==51.0.1
+
+# The desktop keyring (Secret Service), for keys saved before the Horizon rename.
+secretstorage==3.5.0
+jeepney==0.9.0

@@ -1,0 +1,6 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Starts Everstead (installed from the .deb). -s: ignore libraries in the user's
+# own folder; Everstead uses the pinned copies in /opt/everstead/lib.
+# /usr/bin/horizon points here too, for 0.6.x only (Horizon's old name).
+exec /usr/bin/python3 -s /opt/everstead/main.py "$@"

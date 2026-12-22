@@ -1,0 +1,207 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC
+ "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<!--
+  Lets Everstead run its root helper (and nothing else). The helper only
+  accepts ids from its own fixed list.
+
+  One rule per helper action, each matched on the helper's one argument
+  (exec.argv1). There is deliberately NO rule without argv1: pkexec takes
+  the first rule whose path matches, in no fixed order, so a catch-all rule
+  could swallow the password-free ones (found Dec 12). Anything else falls
+  back to polkit's own org.freedesktop.policykit.exec (password).
+
+  auth_admin_keep: the password is remembered for a few minutes for that
+  action. "yes": no password, in the active session only. That covers
+  Tracker Shield reading the user's lists again, switching between its three providers,
+  and turning it off, which puts DNS back the way it was (also the
+  automatic fallback when websites stop loading).
+-->
+<policyconfig>
+  <vendor>Everstead</vendor>
+  <vendor_url>https://honeyhenhomestead.com/everstead</vendor_url>
+
+  <action id="com.honeyhenhomestead.everstead.clean-package-cache">
+    <description>Remove downloaded update files</description>
+    <message>Everstead needs your password to make the change you approved.</message>
+    <icon_name>preferences-system</icon_name>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/everstead/everstead-helper</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">clean_package_cache</annotate>
+  </action>
+
+  <action id="com.honeyhenhomestead.everstead.remove-unused-packages">
+    <description>Remove software nobody uses any more</description>
+    <message>Everstead needs your password to make the change you approved.</message>
+    <icon_name>preferences-system</icon_name>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/everstead/everstead-helper</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">remove_unused_packages</annotate>
+  </action>
+
+  <action id="com.honeyhenhomestead.everstead.refresh-software-lists">
+    <description>Check for new updates</description>
+    <message>Everstead needs your password to make the change you approved.</message>
+    <icon_name>preferences-system</icon_name>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/everstead/everstead-helper</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">refresh_software_lists</annotate>
+  </action>
+
+  <action id="com.honeyhenhomestead.everstead.create-restore-point">
+    <description>Make a restore point</description>
+    <message>Everstead needs your password to make the change you approved.</message>
+    <icon_name>preferences-system</icon_name>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/everstead/everstead-helper</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">create_restore_point</annotate>
+  </action>
+
+  <action id="com.honeyhenhomestead.everstead.create-update-restore-point">
+    <description>Make a restore point before updates</description>
+    <message>Everstead needs your password to make the change you approved.</message>
+    <icon_name>preferences-system</icon_name>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/everstead/everstead-helper</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">create_update_restore_point</annotate>
+  </action>
+
+  <action id="com.honeyhenhomestead.everstead.list-restore-points">
+    <description>Check restore points</description>
+    <message>Everstead needs your password to make the change you approved.</message>
+    <icon_name>preferences-system</icon_name>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/everstead/everstead-helper</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">list_restore_points</annotate>
+  </action>
+
+  <action id="com.honeyhenhomestead.everstead.vacuum-journal">
+    <description>Shrink old system logs</description>
+    <message>Everstead needs your password to make the change you approved.</message>
+    <icon_name>preferences-system</icon_name>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/everstead/everstead-helper</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">vacuum_journal</annotate>
+  </action>
+
+  <action id="com.honeyhenhomestead.everstead.turn-on-tracker-shield">
+    <description>Turn on Tracker Shield</description>
+    <message>Everstead needs your password to make the change you approved.</message>
+    <icon_name>preferences-system</icon_name>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/everstead/everstead-helper</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">turn_on_tracker_shield</annotate>
+  </action>
+
+  <action id="com.honeyhenhomestead.everstead.turn-off-tracker-shield">
+    <description>Turn off Tracker Shield and put your normal DNS back</description>
+    <message>Everstead needs your password to make the change you approved.</message>
+    <icon_name>preferences-system</icon_name>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>yes</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/everstead/everstead-helper</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">turn_off_tracker_shield</annotate>
+  </action>
+
+  <action id="com.honeyhenhomestead.everstead.remove-tracker-shield">
+    <description>Remove Tracker Shield completely</description>
+    <message>Everstead needs your password to make the change you approved.</message>
+    <icon_name>preferences-system</icon_name>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/everstead/everstead-helper</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">remove_tracker_shield</annotate>
+  </action>
+
+  <action id="com.honeyhenhomestead.everstead.reload-tracker-shield">
+    <description>Let Tracker Shield use your updated lists</description>
+    <message>Everstead needs your password to make the change you approved.</message>
+    <icon_name>preferences-system</icon_name>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>yes</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/everstead/everstead-helper</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">reload_tracker_shield</annotate>
+  </action>
+
+  <action id="com.honeyhenhomestead.everstead.shield-use-quad9">
+    <description>Use Quad9 for Tracker Shield</description>
+    <message>Everstead needs your password to make the change you approved.</message>
+    <icon_name>preferences-system</icon_name>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>yes</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/everstead/everstead-helper</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">shield_use_quad9</annotate>
+  </action>
+
+  <action id="com.honeyhenhomestead.everstead.shield-use-mullvad">
+    <description>Use Mullvad for Tracker Shield</description>
+    <message>Everstead needs your password to make the change you approved.</message>
+    <icon_name>preferences-system</icon_name>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>yes</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/everstead/everstead-helper</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">shield_use_mullvad</annotate>
+  </action>
+
+  <action id="com.honeyhenhomestead.everstead.shield-use-adguard">
+    <description>Use AdGuard for Tracker Shield</description>
+    <message>Everstead needs your password to make the change you approved.</message>
+    <icon_name>preferences-system</icon_name>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>yes</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/everstead/everstead-helper</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">shield_use_adguard</annotate>
+  </action>
+
+</policyconfig>

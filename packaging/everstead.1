@@ -1,0 +1,25 @@
+.TH EVERSTEAD 1 "December 2026" "Everstead" "User Commands"
+.SH NAME
+everstead \- plain-language helper for Ubuntu-based Linux
+.SH SYNOPSIS
+.B everstead
+[\fB\-\-tray\fR]
+.SH DESCRIPTION
+Everstead lets anyone look after their computer in plain English: health
+checks and fixes, files, apps, a password vault, tracker blocking, restore
+points. Every change is shown first, on a card
+to approve. Open it from the applications menu, or type \fBeverstead\fR.
+.SH OPTIONS
+.TP
+.B \-\-tray
+Start with only the icon in the tray (used when Everstead starts at login).
+.SH FILES
+.TP
+.I /usr/libexec/everstead/everstead-helper
+The only part that runs as administrator. It accepts only Everstead's own fixed
+actions, and asks for your password through polkit.
+.SH NOTES
+Everstead was called Horizon before version 0.6.0. The \fBhorizon\fR command
+still starts it in 0.6.x.
+.SH SEE ALSO
+Everstead's own Help page, and https://honeyhenhomestead.com/everstead

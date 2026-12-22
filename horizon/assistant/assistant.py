@@ -1,0 +1,559 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""AssistantService: the Home command bar's answers.
+
+A question goes to the provider (the phrase library) in the background.
+The answer is plain data for QML:
+- what Everstead says, and any steps to follow,
+- the Health checks to run (through HealthService) and a plain-English
+  summary of their results,
+- registered actions to offer. Each still opens an approval card through
+  the ActionRunner; nothing here runs them,
+- links to an approved Settings panel, an Everstead page, an app or a help topic.
+
+Nothing typed is ever executed. The only thing the Assistant starts itself
+is the user's own terminal, in Advanced mode, with no command in it.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+import shutil
+import subprocess
+from pathlib import Path
+from typing import Callable, Optional, Sequence
+
+from PySide6.QtCore import (
+    Property,
+    QObject,
+    QRunnable,
+    QSettings,
+    QStandardPaths,
+    QThreadPool,
+    Qt,
+    Signal,
+    Slot,
+)
+
+from horizon.actions.registry import ACTIONS
+from horizon.application_launcher import ApplicationLauncher
+from horizon.assistant.matcher import MAX_QUESTION_LENGTH, STOP_WORDS, Intent, Match, normalise
+from horizon.assistant.provider import AssistantProvider, PhraseLibraryProvider
+from horizon import brand
+
+HELP_TOPICS_FILE = Path(__file__).with_name("help_topics.json")
+
+MODES = ("simple", "preview", "advanced")
+DEFAULT_MODE = "simple"
+MODE_SETTING = "assistant/mode"
+
+NOT_SURE = "I'm not sure what you mean yet. Try one of these:"
+DID_YOU_MEAN_SCORE = 0.25
+
+CHIPS = (
+    {"label": "Why is my PC slow?", "question": "Why is my PC slow?"},
+    {"label": "Free up space", "question": "Free up space"},
+    {"label": "Check for problems", "question": "Check for problems"},
+    {"label": "Make a restore point", "question": "Make a restore point"},
+    # Opens the page straight away on Home (the question also works when typed).
+    {"label": "Explain an error", "question": "Explain an error", "page": "explainError"},
+)
+
+PAGE_TITLES = {
+    "health": "Open Health",
+    "applications": "Open Applications",
+    "installApps": "Open Install apps",
+    "myFiles": "Open My Files",
+    "devices": "Open Devices",
+    "settings": "Open Settings",
+    "help": "Open Help",
+    "explainError": "Open Explain an error",
+    "recentProblems": "Show recent problems",
+    "vault": "Open Passwords",
+    "trackerShield": "Open Tracker Shield",
+    "privacy": "Open Privacy",
+}
+
+# "open settings for X": which approved panel the question is about.
+PANEL_WORDS = {
+    "sound": ("sound", "audio", "volume", "speaker", "speakers", "microphone", "headphones"),
+    "display": ("display", "screen", "monitor", "resolution", "brightness"),
+    "network": ("network", "wifi", "internet", "ethernet", "wireless"),
+    "bluetooth": ("bluetooth",),
+    "power": ("power", "battery", "sleep", "suspend"),
+    "printers": ("printer", "printers", "printing"),
+    "background": ("background", "wallpaper"),
+}
+
+# "where are my downloads": which of the user's own folders to open.
+FOLDER_WORDS = {
+    QStandardPaths.StandardLocation.DownloadLocation: ("download", "downloads"),
+    QStandardPaths.StandardLocation.DocumentsLocation: ("document", "documents"),
+    QStandardPaths.StandardLocation.PicturesLocation: ("picture", "pictures", "photo", "photos"),
+    QStandardPaths.StandardLocation.MusicLocation: ("music", "songs"),
+    QStandardPaths.StandardLocation.MoviesLocation: ("video", "videos", "movies"),
+    QStandardPaths.StandardLocation.DesktopLocation: ("desktop",),
+}
+
+# The user's own terminal, most likely first. Started with no arguments.
+TERMINALS = (
+    "x-terminal-emulator", "gnome-terminal", "kgx", "ptyxis", "konsole",
+    "xfce4-terminal", "mate-terminal", "tilix", "lxterminal", "xterm",
+)
+
+
+# ----------------------------------------------------------------------
+# Plain helpers (no Qt objects; easy to test)
+# ----------------------------------------------------------------------
+
+
+def load_help_topics(path: Path = HELP_TOPICS_FILE) -> list[dict]:
+    try:
+        data = json.loads(Path(path).read_text(encoding="utf-8"))
+        topics = data["topics"]
+    except (OSError, ValueError, KeyError, TypeError):
+        return []
+    fields = ("category", "title", "summary", "details", "keywords", "action", "page")
+    loaded = []
+    for topic in topics:
+        if not isinstance(topic, dict) or not topic.get("title"):
+            continue
+        entry = {field: str(topic.get(field, "")) for field in fields}
+        # A topic about something with its own page gets an "Open …" button in
+        # Help (Dec 22): only for pages Everstead really has.
+        if entry["page"] not in PAGE_TITLES:
+            entry["page"] = ""
+        entry["pageTitle"] = PAGE_TITLES.get(entry["page"], "")
+        loaded.append(entry)
+    return loaded
+
+
+def _words(text: str) -> list[str]:
+    return [w for w in re.findall(r"[a-z0-9]+", normalise(text).replace("'", ""))
+            if w not in STOP_WORDS and len(w) > 1]
+
+
+def search_help(topics: Sequence[dict], text: str, limit: int = 3) -> list[dict]:
+    """Help topics for the typed text: the whole text, or every word, appears in the topic."""
+    term = str(text or "").strip().lower()[:MAX_QUESTION_LENGTH]
+    if not term:
+        return []
+    words = _words(term)
+    found = []
+    for index, topic in enumerate(topics):
+        haystack = " ".join(topic.get(f, "") for f in
+                            ("category", "title", "summary", "details", "keywords")).lower()
+        title = topic.get("title", "").lower()
+        if term in haystack:
+            rank = 0 if term in title else 1
+        elif words and all(re.search(r"\b" + re.escape(w), haystack) for w in words):
+            rank = 2 if any(w in title for w in words) else 3
+        else:
+            continue
+        found.append((rank, index, topic))
+    found.sort(key=lambda item: (item[0], item[1]))
+    return [topic for _rank, _index, topic in found[:limit]]
+
+
+def panel_for(question: str) -> str:
+    """The approved Settings panel the question names, or ""."""
+    words = set(re.findall(r"[a-z]+", normalise(question)))
+    for panel, panel_words in PANEL_WORDS.items():
+        if panel in ApplicationLauncher.SETTINGS_PANELS and words & set(panel_words):
+            return panel
+    return ""
+
+
+# Words around "install" that aren't the app's name.
+INSTALL_FILLER = frozenset({
+    "a", "an", "the", "app", "apps", "application", "applications", "program", "programs",
+    "software", "new", "some", "how", "do", "i", "can", "to", "get", "download", "where",
+    "please", "me", "my", "on", "this", "computer", "pc", "install", "want",
+})
+
+
+def install_search_for(question: str) -> str:
+    """"how do I install chrome" -> "chrome" (to search Install apps for); "" if none."""
+    words = re.findall(r"[a-z0-9+]+", normalise(question))
+    if "install" not in words:
+        return ""
+    wanted = [w for w in words[words.index("install") + 1:] if w not in INSTALL_FILLER]
+    return " ".join(wanted[:4])
+
+
+def folder_for(question: str) -> tuple[str, str]:
+    """(path, name) of the user folder the question names, or ("", "")."""
+    words = set(re.findall(r"[a-z]+", normalise(question)))
+    for location, folder_words in FOLDER_WORDS.items():
+        if words & set(folder_words):
+            path = QStandardPaths.writableLocation(location)
+            if path:
+                return path, os.path.basename(path.rstrip("/")) or path
+    return "", ""
+
+
+def terminal_command(which: Callable[[str], Optional[str]] = shutil.which) -> list[str] | None:
+    for name in TERMINALS:
+        if which(name):
+            return [name]
+    return None
+
+
+def explain(results: Sequence[dict]) -> str:
+    """One plain-English sentence about the checks the answer ran."""
+    if not results:
+        return ""
+    if any(r.get("checking") or r.get("status") == "checking" for r in results):
+        return "Checking…"
+    worth = [r for r in results if r.get("status") in ("problem", "attention")]
+    unknown = [r for r in results if r.get("status") == "unknown"]
+    if worth:
+        names = ", ".join(r.get("title", "") for r in worth)
+        if len(worth) == 1:
+            return f"I found 1 thing worth a look: {names}."
+        return f"I found {len(worth)} things worth a look: {names}."
+    if unknown and len(unknown) == len(results):
+        return "I couldn't check this on your computer. Show details on the card says why."
+    return "Everything I checked looks fine."
+
+
+def build_answer(question: str, match: Match, distro_name: str,
+                 help_topics: Sequence[dict]) -> dict:
+    """Everything the answer panel shows, as plain data. Nothing is run here."""
+    question = str(question or "").strip()[:MAX_QUESTION_LENGTH]
+    answer: dict = {
+        "question": question,
+        "confident": bool(match.confident and match.intent is not None),
+        "score": round(float(match.score), 2),
+        "intentId": "",
+        "answer": "",
+        "steps": [],
+        "checks": [],
+        "actions": [],
+        "panel": "",
+        "panelTitle": "",
+        "page": "",
+        "pageTitle": "",
+        "folder": "",
+        "apps": [],
+        "showHistory": False,
+        "helpTopic": "",
+        "helpMatches": search_help(help_topics, question),
+        "didYouMean": "",
+        "chips": [dict(chip) for chip in CHIPS],
+        "aiSuggested": False,
+        "aiState": "",
+        "aiSource": "",
+        "onlineProblem": "",
+    }
+    if not answer["confident"]:
+        answer["answer"] = NOT_SURE
+        if match.intent is not None and match.score >= DID_YOU_MEAN_SCORE:
+            answer["didYouMean"] = match.intent.phrases[0]
+        return answer
+
+    intent: Intent = match.intent
+    answer.update(
+        intentId=intent.id,
+        answer=intent.answer.replace("{distro}", distro_name or "Linux"),
+        steps=list(intent.steps),
+        checks=list(intent.checks),
+        actions=[a for a in intent.actions if a in ACTIONS],
+        page=intent.page,
+        pageTitle=PAGE_TITLES.get(intent.page, ""),
+        apps=list(intent.apps),
+        showHistory=intent.show_history,
+        helpTopic=intent.help_topic,
+    )
+    panel = intent.panel
+    if panel == "auto":
+        panel = panel_for(question)
+        if panel:
+            title = ApplicationLauncher.SETTINGS_PANELS[panel]
+            answer["answer"] = f"Here are your computer's {title} settings."
+        else:
+            answer["answer"] = (
+                "Here are Everstead's settings. They also have buttons for your computer's "
+                "own settings, such as Display, Sound and Network."
+            )
+    if panel in ApplicationLauncher.SETTINGS_PANELS:
+        answer["panel"] = panel
+        answer["panelTitle"] = f"Open {ApplicationLauncher.SETTINGS_PANELS[panel]} settings"
+    if intent.page == "installApps":
+        wanted = install_search_for(question)
+        if wanted:
+            # The page's own value ("folder") carries the search for Install apps.
+            answer["folder"] = wanted
+            answer["pageTitle"] = f"Search Install apps for “{wanted}”"
+    if intent.page == "myFiles":
+        folder, name = folder_for(question)
+        if folder:
+            answer["folder"] = folder
+            answer["pageTitle"] = f"Open {name}"
+    return answer
+
+
+def offered_actions(answer: dict, results: Sequence[dict]) -> list[str]:
+    """The intent's own actions, then the fixes its checks suggest. Registered ids only."""
+    offered: list[str] = []
+    for action_id in list(answer.get("actions", [])) + [
+        a for r in results for a in (r.get("actionIds") or [])
+    ]:
+        if action_id in ACTIONS and action_id not in offered:
+            offered.append(action_id)
+    return offered
+
+
+def _distro_name() -> str:
+    try:
+        from horizon.system import system_info
+
+        return system_info().distro.name
+    except Exception:
+        return "Linux"
+
+
+def _launch_detached(argv: list[str], cwd: str) -> bool:
+    executable = shutil.which(argv[0])
+    if not executable:
+        return False
+    try:
+        subprocess.Popen(
+            [executable, *argv[1:]],
+            cwd=cwd,
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            start_new_session=True,
+        )
+    except OSError:
+        return False
+    return True
+
+
+class _Task(QRunnable):
+    def __init__(self, job: Callable[[], None]) -> None:
+        super().__init__()
+        self._job = job
+
+    def run(self) -> None:
+        self._job()
+
+
+# ----------------------------------------------------------------------
+# The service QML talks to
+# ----------------------------------------------------------------------
+
+
+class AssistantService(QObject):
+    """Answers questions typed in the Home command bar."""
+
+    busyChanged = Signal()
+    answerChanged = Signal()
+    checksChanged = Signal()
+    modeChanged = Signal()
+
+    _matched = Signal(int, str, object)
+
+    def __init__(
+        self,
+        health: QObject | None = None,
+        provider: AssistantProvider | None = None,
+        settings=None,
+        pool: QThreadPool | None = None,
+        distro_name: Callable[[], str] = _distro_name,
+        which: Callable[[str], Optional[str]] = shutil.which,
+        launch: Callable[[list[str], str], bool] = _launch_detached,
+        help_topics: Sequence[dict] | None = None,
+        parent: QObject | None = None,
+    ) -> None:
+        super().__init__(parent)
+        self._health = health
+        self._provider = provider or PhraseLibraryProvider()
+        self._settings = settings if settings is not None else QSettings(
+            brand.SETTINGS_ORG, brand.SETTINGS_APP)
+        self._pool = pool or QThreadPool.globalInstance()
+        self._distro_name = distro_name
+        self._which = which
+        self._launch = launch
+        self._help_topics = list(help_topics) if help_topics is not None else load_help_topics()
+
+        self._generation = 0
+        self._busy = False
+        self._answer: dict = {}
+        self._check_results: list[dict] = []
+        self._offered: list[str] = []
+
+        mode = str(self._settings.value(MODE_SETTING, DEFAULT_MODE))
+        self._mode = mode if mode in MODES else DEFAULT_MODE
+
+        self._matched.connect(self._on_matched, Qt.ConnectionType.QueuedConnection)
+        if health is not None:
+            health.resultsChanged.connect(self._update_checks)
+
+    # ------------------------------------------------------------------
+    # Properties
+    # ------------------------------------------------------------------
+
+    def _get_busy(self) -> bool:
+        return self._busy
+
+    busy = Property(bool, _get_busy, notify=busyChanged)
+
+    def _get_answer(self) -> dict:
+        return dict(self._answer)
+
+    answer = Property("QVariant", _get_answer, notify=answerChanged)
+
+    def _get_check_results(self) -> list:
+        return list(self._check_results)
+
+    checkResults = Property("QVariant", _get_check_results, notify=checksChanged)
+
+    def _get_check_summary(self) -> str:
+        return explain(self._check_results)
+
+    checkSummary = Property(str, _get_check_summary, notify=checksChanged)
+
+    def _get_offered(self) -> list:
+        return list(self._offered)
+
+    offeredActions = Property("QVariant", _get_offered, notify=checksChanged)
+
+    def _get_mode(self) -> str:
+        return self._mode
+
+    mode = Property(str, _get_mode, notify=modeChanged)
+
+    def _get_chips(self) -> list:
+        return [dict(chip) for chip in CHIPS]
+
+    chips = Property("QVariant", _get_chips, constant=True)
+
+    def _get_help_topics(self) -> list:
+        return [dict(topic) for topic in self._help_topics]
+
+    helpTopics = Property("QVariant", _get_help_topics, constant=True)
+
+    def _get_terminal_available(self) -> bool:
+        return terminal_command(self._which) is not None
+
+    terminalAvailable = Property(bool, _get_terminal_available, constant=True)
+
+    # ------------------------------------------------------------------
+    # Slots
+    # ------------------------------------------------------------------
+
+    def intents(self) -> list:
+        """The phrase library's answers."""
+        return list(getattr(getattr(self._provider, "matcher", None), "intents", []) or [])
+
+    @Slot(str, result=bool)
+    def ask(self, question: str) -> bool:
+        """Ask the Assistant. The answer arrives in `answer`. Nothing typed is run."""
+        question = str(question or "").strip()[:MAX_QUESTION_LENGTH]
+        if not question:
+            return False
+        self._generation += 1
+        generation = self._generation
+        provider = self._provider
+        self._busy = True
+        self.busyChanged.emit()
+
+        def job() -> None:
+            try:
+                match = provider.match(question)
+            except Exception:
+                match = Match(None, 0.0, False)
+            try:
+                self._matched.emit(generation, question, match)
+            except RuntimeError:
+                pass   # Everstead is closing.
+
+        self._pool.start(_Task(job))
+        return True
+
+    @Slot()
+    def clear(self) -> None:
+        self._generation += 1
+        self._busy = False
+        self._answer = {}
+        self._check_results = []
+        self._offered = []
+        self.busyChanged.emit()
+        self.answerChanged.emit()
+        self.checksChanged.emit()
+
+    @Slot(str, result=bool)
+    def setMode(self, mode: str) -> bool:
+        if mode not in MODES:
+            return False
+        if mode != self._mode:
+            self._mode = mode
+            self._settings.setValue(MODE_SETTING, mode)
+            self.modeChanged.emit()
+        return True
+
+    @Slot(str, result="QVariant")
+    def searchHelp(self, text: str) -> list:
+        return search_help(self._help_topics, text)
+
+    @Slot(result=str)
+    def openTerminal(self) -> str:
+        """Advanced mode only: open the user's own terminal. Nothing is typed into it."""
+        if self._mode != "advanced":
+            return "Open in Terminal is only available in Advanced mode."
+        command = terminal_command(self._which)
+        if command is None:
+            return "Couldn't find a Terminal app on this computer."
+        if not self._launch(command, str(Path.home())):
+            return "The Terminal couldn't be opened."
+        return "Opening your Terminal."
+
+    # ------------------------------------------------------------------
+    # Internals
+    # ------------------------------------------------------------------
+
+    @Slot(int, str, object)
+    def _on_matched(self, generation: int, question: str, match) -> None:
+        if generation != self._generation:
+            return   # an older question; a newer one is on its way
+        self._set_answer(question, match)
+        self._busy = False
+        self.busyChanged.emit()
+        self.answerChanged.emit()
+        self._run_checks(self._answer.get("checks", []))
+        self._update_checks()
+
+    def _set_answer(self, question: str, match: Match) -> None:
+        try:
+            distro = self._distro_name()
+        except Exception:
+            distro = "Linux"
+        self._answer = build_answer(question, match, distro, self._help_topics)
+
+    def _run_checks(self, check_ids: list[str]) -> None:
+        if not check_ids or self._health is None:
+            return
+        from horizon.health.checks import TITLES
+
+        if set(TITLES) <= set(check_ids):
+            if not self._health.refresh():
+                self._health.recheck(check_ids)   # one is running: queue the rest
+        else:
+            self._health.recheck(check_ids)
+
+    @Slot()
+    def _update_checks(self) -> None:
+        wanted = set(self._answer.get("checks", []))
+        if self._health is not None and wanted:
+            self._check_results = [
+                dict(entry) for entry in (self._health.results or [])
+                # "drive_health" also covers its per-drive cards ("drive_health:<drive>").
+                if entry.get("id") in wanted or str(entry.get("id", "")).split(":")[0] in wanted
+            ]
+        else:
+            self._check_results = []
+        self._offered = offered_actions(self._answer, self._check_results)
+        self.checksChanged.emit()

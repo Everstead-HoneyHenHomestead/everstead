@@ -1,0 +1,732 @@
+{
+  "about": "Everstead's phrase library. Each intent lists example phrases and keywords, a plain-English answer, the Health checks to run, and registered actions to offer (as approval cards). Nothing here is ever executed: ids are looked up in Everstead's own fixed lists.",
+  "intents": [
+    {
+      "id": "pc_slow",
+      "phrases": [
+        "why is my computer slow",
+        "why is my pc slow",
+        "pc is slow",
+        "everything is laggy",
+        "running slow",
+        "my computer keeps freezing",
+        "my laptop is sluggish",
+        "speed up my computer",
+        "make my computer faster"
+      ],
+      "keywords": [
+        "slow",
+        "lag",
+        "laggy",
+        "sluggish",
+        "freezing",
+        "hang",
+        "faster",
+        "speed"
+      ],
+      "answer": "Let me check the usual causes of a slow computer: memory, processor load, temperatures and storage space.",
+      "checks": [
+        "memory",
+        "cpu_load",
+        "temperatures",
+        "busy_apps",
+        "disk_space"
+      ],
+      "actions": []
+    },
+    {
+      "id": "free_space",
+      "phrases": [
+        "free up space",
+        "my disk is full",
+        "running out of space",
+        "not enough storage",
+        "clean up my computer",
+        "delete junk files",
+        "how much space do i have",
+        "make more room"
+      ],
+      "keywords": [
+        "space",
+        "storage",
+        "full",
+        "disk",
+        "clean",
+        "cleanup",
+        "junk",
+        "room"
+      ],
+      "answer": "Here's how much space you have, and what Everstead can safely clear for you. Each fix asks you first.",
+      "checks": [
+        "disk_space",
+        "cleanup"
+      ],
+      "actions": []
+    },
+    {
+      "id": "check_problems",
+      "phrases": [
+        "check for problems",
+        "is my computer ok",
+        "is anything wrong",
+        "check my computer",
+        "how is my computer doing",
+        "run a health check",
+        "something is wrong with my computer"
+      ],
+      "keywords": [
+        "problem",
+        "problems",
+        "wrong",
+        "check",
+        "health",
+        "healthy",
+        "issues"
+      ],
+      "answer": "I'm checking everything Everstead knows how to check. Nothing is changed.",
+      "checks": [
+        "disk_space",
+        "memory",
+        "cpu_load",
+        "temperatures",
+        "busy_apps",
+        "updates",
+        "failed_services",
+        "restore_points",
+        "battery",
+        "cleanup",
+        "network",
+        "drive_health"
+      ],
+      "actions": [],
+      "page": "health"
+    },
+    {
+      "id": "restore_point",
+      "phrases": [
+        "make a restore point",
+        "create a restore point",
+        "back up my system",
+        "take a snapshot",
+        "save my system before changes",
+        "do i have restore points",
+        "back up my computer"
+      ],
+      "keywords": [
+        "restore",
+        "snapshot",
+        "backup",
+        "timeshift"
+      ],
+      "answer": "A restore point saves a copy of your system settings and apps (not your personal files), so you can go back if something goes wrong. Here's how yours are set up.",
+      "checks": [
+        "restore_points"
+      ],
+      "actions": [],
+      "help_topic": "Restore points"
+    },
+    {
+      "id": "updates",
+      "phrases": [
+        "are there updates",
+        "updates waiting",
+        "check for updates",
+        "is my computer up to date",
+        "install updates",
+        "update my computer"
+      ],
+      "keywords": [
+        "update",
+        "updates",
+        "upgrade",
+        "outdated",
+        "security"
+      ],
+      "answer": "Here's what's waiting. Everstead can check for new updates, and make a restore point before it opens your system's own update tool, where you install them.",
+      "checks": [
+        "updates"
+      ],
+      "actions": [
+        "refresh_software_lists"
+      ]
+    },
+    {
+      "id": "too_hot",
+      "phrases": [
+        "my computer is too hot",
+        "the fan is loud",
+        "fan keeps spinning",
+        "laptop is overheating",
+        "why is it so noisy",
+        "it gets very warm"
+      ],
+      "keywords": [
+        "hot",
+        "heat",
+        "overheating",
+        "fan",
+        "loud",
+        "noisy",
+        "warm",
+        "temperature"
+      ],
+      "answer": "Let me check the temperatures and what's keeping the processor busy. A busy processor makes the fan work harder.",
+      "checks": [
+        "temperatures",
+        "busy_apps",
+        "cpu_load"
+      ],
+      "actions": [],
+      "steps": [
+        "Keep the air vents clear. Don't use a laptop on a bed or cushion.",
+        "Close apps you're not using, especially web browser tabs with videos.",
+        "If it stays hot when you're doing nothing, the fan or vents may need cleaning."
+      ]
+    },
+    {
+      "id": "no_sound",
+      "phrases": [
+        "no sound",
+        "i can't hear anything",
+        "my speakers don't work",
+        "sound is not working",
+        "audio stopped working",
+        "headphones not working",
+        "volume is too low"
+      ],
+      "keywords": [
+        "sound",
+        "audio",
+        "speaker",
+        "speakers",
+        "volume",
+        "headphones",
+        "mute",
+        "muted",
+        "hear"
+      ],
+      "answer": "Everstead can't fix sound by itself yet, but these steps solve most sound problems.",
+      "steps": [
+        "Check the volume isn't muted: click the speaker icon in the corner of the screen.",
+        "Open Sound settings and pick the right Output device (speakers or headphones).",
+        "Unplug and plug back in any headphones or USB speakers.",
+        "If it still doesn't work, restart the computer."
+      ],
+      "panel": "sound"
+    },
+    {
+      "id": "wifi",
+      "phrases": [
+        "wifi is not working",
+        "no internet",
+        "i can't get online",
+        "wireless keeps dropping",
+        "connect to wifi",
+        "internet is not working",
+        "internet not working",
+        "wifi not working",
+        "no internet connection",
+        "connected but no internet",
+        "websites won't load",
+        "the internet keeps dropping",
+        "is my internet ok",
+        "check my internet connection",
+        "my internet is slow",
+        "reconnect to the internet"
+      ],
+      "keywords": [
+        "wifi",
+        "wireless",
+        "internet",
+        "online",
+        "network",
+        "router",
+        "connection",
+        "wi-fi",
+        "web",
+        "websites",
+        "offline",
+        "disconnected",
+        "reconnect"
+      ],
+      "answer": "Here's how your internet connection looks. Everstead only reads your computer's own network settings: nothing is sent over the internet.",
+      "steps": [
+        "If reconnecting doesn't help, open Network settings and check Wi-Fi is switched on and connected.",
+        "Pick your network from the list and type its password again.",
+        "Restart your router: unplug it, wait 30 seconds, and plug it back in.",
+        "If other devices can't get online either, the problem is with your internet provider."
+      ],
+      "checks": [
+        "network"
+      ],
+      "actions": [],
+      "panel": "network"
+    },
+    {
+      "id": "printer",
+      "phrases": [
+        "printer is not working",
+        "my printer won't print",
+        "add a printer",
+        "set up my printer",
+        "can't print"
+      ],
+      "keywords": [
+        "printer",
+        "print",
+        "printing",
+        "scanner"
+      ],
+      "answer": "Everstead can't fix printers by itself yet, but these steps help with most printing problems.",
+      "steps": [
+        "Check the printer is switched on and has paper and ink.",
+        "Open Printers settings. If your printer isn't listed, choose Add Printer.",
+        "For a Wi-Fi printer, make sure it's on the same network as this computer.",
+        "Switch the printer off and on again, then try printing once more."
+      ],
+      "panel": "printers"
+    },
+    {
+      "id": "install_app",
+      "phrases": [
+        "how do i install an app",
+        "install an app",
+        "install apps",
+        "install a program",
+        "get new software",
+        "download an app",
+        "where do i get apps",
+        "how do i install chrome"
+      ],
+      "keywords": [
+        "install",
+        "app",
+        "program",
+        "software",
+        "store"
+      ],
+      "answer": "You can find and install apps in Everstead's Install apps page. Searching stays on this computer, and Everstead picks the safest place to get each app from.",
+      "steps": [
+        "Open Install apps.",
+        "Search for the app you want, or for what you need, for example \"photo editor\".",
+        "Choose the app, then Install. Everstead shows what it can access before anything is installed.",
+        "When it's done, it appears in Everstead's Applications."
+      ],
+      "page": "installApps"
+    },
+    {
+      "id": "find_files",
+      "phrases": [
+        "where are my files",
+        "where are my downloads",
+        "open downloads",
+        "find my documents",
+        "where did my file go",
+        "where are my photos"
+      ],
+      "keywords": [
+        "file",
+        "files",
+        "downloads",
+        "download",
+        "documents",
+        "photos",
+        "pictures",
+        "folder",
+        "find"
+      ],
+      "answer": "Your files are in My Files. Downloads, Documents and Pictures are listed on the left there. To find one file, type part of its name in the box above.",
+      "page": "myFiles"
+    },
+    {
+      "id": "what_is_linux",
+      "phrases": [
+        "what is linux",
+        "what is zorin",
+        "what is linux mint",
+        "what is ubuntu",
+        "what operating system is this",
+        "is this windows"
+      ],
+      "keywords": [
+        "linux",
+        "zorin",
+        "ubuntu",
+        "mint",
+        "operating",
+        "windows"
+      ],
+      "answer": "Your computer runs {distro}, a free operating system built on Linux. Linux does the same job as Windows: it runs your apps, files and devices. Everstead sits on top of it, so you can use your computer in plain English without learning Linux.",
+      "help_topic": "Finding your way around Everstead"
+    },
+    {
+      "id": "open_settings",
+      "phrases": [
+        "open settings",
+        "open sound settings",
+        "change my display settings",
+        "open bluetooth settings",
+        "power settings",
+        "change screen resolution"
+      ],
+      "keywords": [
+        "setting",
+        "settings",
+        "preferences",
+        "configure",
+        "resolution",
+        "bluetooth",
+        "display",
+        "power",
+        "battery"
+      ],
+      "answer": "Here's the settings page you asked for.",
+      "panel": "auto",
+      "page": "settings"
+    },
+    {
+      "id": "undo_update",
+      "phrases": [
+        "undo a bad update",
+        "an update broke my computer",
+        "go back to before the update",
+        "roll back an update",
+        "restore my computer to before the update"
+      ],
+      "keywords": [
+        "undo",
+        "rollback",
+        "revert",
+        "broke",
+        "broken",
+        "before"
+      ],
+      "answer": "If an update caused trouble, a restore point lets you go back to how your system was before it. Your personal files are not touched.",
+      "checks": [
+        "restore_points"
+      ],
+      "steps": [
+        "Open Timeshift (Everstead's restore points use it).",
+        "Pick a restore point from before the problem started.",
+        "Choose Restore and follow the steps. The computer restarts when it's done."
+      ],
+      "help_topic": "Restore points"
+    },
+    {
+      "id": "horizon_history",
+      "phrases": [
+        "what did horizon change",
+        "what has horizon done",
+        "show the history",
+        "what changes were made",
+        "what did you change"
+      ],
+      "keywords": [
+        "history",
+        "changed",
+        "changes",
+        "done",
+        "log"
+      ],
+      "answer": "Here's everything Everstead changed on your computer, newest first.",
+      "show_history": true,
+      "page": "health"
+    },
+    {
+      "id": "what_can_you_do",
+      "phrases": [
+        "what can you do",
+        "what can i ask",
+        "how does this work",
+        "help me",
+        "what is horizon",
+        "what is everstead"
+      ],
+      "keywords": [
+        "everstead",
+        "horizon",
+        "ask",
+        "help"
+      ],
+      "answer": "You can ask Everstead about your computer in your own words, for example \"why is my PC slow\" or \"free up space\". It checks things for you and offers fixes, and nothing changes unless you approve it. Typing in the box also finds your apps and files.",
+      "help_topic": "Asking Everstead"
+    },
+    {
+      "id": "keyboard_shortcuts",
+      "phrases": [
+        "keyboard shortcuts",
+        "what are the shortcuts",
+        "shortcut keys",
+        "what keys can i use",
+        "hotkeys"
+      ],
+      "keywords": [
+        "shortcut",
+        "shortcuts",
+        "hotkey",
+        "hotkeys"
+      ],
+      "answer": "Here are the keys you can use in Everstead, such as Alt+Left to go back and Ctrl+C, Ctrl+X and Ctrl+V in My Files.",
+      "help_topic": "Keyboard shortcuts"
+    },
+    {
+      "id": "copy_paste_files",
+      "phrases": [
+        "how do i copy and paste files",
+        "select several files",
+        "select more than one file",
+        "copy files to my files app",
+        "move several files"
+      ],
+      "keywords": [
+        "copy",
+        "paste",
+        "cut",
+        "select",
+        "several",
+        "multiple"
+      ],
+      "answer": "In My Files, Ctrl+click picks several items, or click the first and Shift+click the last. Then right-click them to copy, cut or move them to the Trash. Copy and paste work between Everstead and your Files app too.",
+      "page": "myFiles",
+      "help_topic": "Working with files and folders"
+    },
+    {
+      "id": "recent_problems",
+      "phrases": [
+        "what went wrong",
+        "what went wrong today",
+        "recent problems",
+        "show recent errors",
+        "what errors happened",
+        "why did my app crash",
+        "what crashed",
+        "show me the error log",
+        "did anything crash"
+      ],
+      "keywords": [
+        "crash",
+        "crashed",
+        "crashes",
+        "errors",
+        "log",
+        "logs",
+        "went"
+      ],
+      "answer": "Here's what went wrong on this PC in the last 24 hours, in plain English. Everstead only reads your PC's own records; nothing is sent anywhere.",
+      "page": "recentProblems"
+    },
+    {
+      "id": "explain_error",
+      "phrases": [
+        "explain an error",
+        "what does this error mean",
+        "explain this error message",
+        "i got an error message",
+        "decode an error",
+        "what does this message mean"
+      ],
+      "keywords": [
+        "explain",
+        "error",
+        "message",
+        "mean",
+        "means"
+      ],
+      "answer": "Paste the error message on the Explain an error page and Everstead explains it in plain English. You can also paste it straight into this bar.",
+      "page": "explainError",
+      "help_topic": "Explain an error"
+    },
+    {
+      "id": "app_not_opening",
+      "phrases": [
+        "app won't open",
+        "an app won't open",
+        "my app won't open",
+        "nothing happens when i click",
+        "nothing happens when i click on it",
+        "the app isn't opening",
+        "program won't start",
+        "app is not responding",
+        "app is frozen",
+        "window won't appear",
+        "i click the app and nothing happens",
+        "documents won't open"
+      ],
+      "keywords": [
+        "won't",
+        "wont",
+        "click",
+        "clicking",
+        "nothing",
+        "happens",
+        "responding",
+        "unresponsive",
+        "frozen",
+        "stuck",
+        "window"
+      ],
+      "answer": "Sometimes an app keeps running without showing its window, so clicking it again does nothing. Choose the app and Everstead will try to bring it back. Nothing is closed without your permission.",
+      "steps": [
+        "Choose the app from the list below.",
+        "Press Restore existing window first. It doesn't close anything.",
+        "If the window still doesn't appear, choose Force close and restart. Anything not saved in that app may be lost."
+      ]
+    },
+    {
+      "id": "drive_health",
+      "phrases": [
+        "is my hard drive failing",
+        "check my drives",
+        "is my hard drive ok",
+        "check drive health",
+        "check the health of my hard drive",
+        "is my ssd dying",
+        "check my disk for errors",
+        "smart status",
+        "my hard drive is making noises"
+      ],
+      "keywords": [
+        "failing",
+        "dying",
+        "smart",
+        "ssd",
+        "hdd",
+        "drives",
+        "drive",
+        "disks",
+        "hard",
+        "noises"
+      ],
+      "answer": "Here's what your drives say about their own health. Everstead only reads it: nothing is tested or changed.",
+      "checks": [
+        "drive_health"
+      ],
+      "page": "health"
+    },
+    {
+      "id": "password_vault",
+      "phrases": [
+        "open my passwords",
+        "password vault",
+        "where are my passwords",
+        "password manager",
+        "store my passwords safely",
+        "lock my passwords",
+        "recovery kit",
+        "i forgot my vault password",
+        "save a new password",
+        "make a strong password",
+        "copy my password",
+        "open my vault in keepassxc",
+        "import my keepass passwords",
+        "fill in passwords in my browser",
+        "set up password autofill"
+      ],
+      "keywords": [
+        "password",
+        "passwords",
+        "vault",
+        "logins",
+        "keepass",
+        "recovery"
+      ],
+      "answer": "Your passwords live in Everstead's vault: a standard KeePass file that only your everyday password or your printed Recovery Kit can open. Nothing is sent anywhere.",
+      "page": "vault",
+      "help_topic": "Password vault"
+    },
+    {
+      "id": "tracker_shield",
+      "phrases": [
+        "block ads",
+        "block trackers",
+        "tracker shield",
+        "stop ads everywhere",
+        "ad blocker",
+        "block ads on my pc",
+        "stop tracking me",
+        "turn on tracker shield",
+        "turn off tracker shield",
+        "a site is broken by the ad blocker",
+        "allow a site"
+      ],
+      "keywords": [
+        "ads",
+        "adverts",
+        "trackers",
+        "tracking",
+        "adblock",
+        "shield"
+      ],
+      "answer": "Tracker Shield blocks ads and trackers for every app on this PC with one switch. Turning it off puts your DNS back exactly how it was.",
+      "page": "trackerShield",
+      "help_topic": "Tracker Shield"
+    },
+    {
+      "id": "rescue_usb",
+      "phrases": [
+        "rescue usb",
+        "make a rescue usb",
+        "my pc won't start",
+        "computer won't boot",
+        "what if my pc doesn't start",
+        "recovery usb",
+        "rescuezilla",
+        "boot from usb stick"
+      ],
+      "keywords": [
+        "rescue",
+        "rescuezilla",
+        "boot",
+        "recovery",
+        "usb"
+      ],
+      "answer": "If your PC won't start, these steps help, from the simple things to starting it from a rescue USB. Make a rescue USB now, while everything works: Rescuezilla, free from rescuezilla.com, can put one on a USB stick.",
+      "help_topic": "If your PC won't start"
+    },
+    {
+      "id": "privacy",
+      "phrases": [
+        "privacy",
+        "my privacy",
+        "is my pc private",
+        "which apps can use my camera",
+        "is anything using my microphone",
+        "app permissions",
+        "who can see my files"
+      ],
+      "keywords": [
+        "privacy",
+        "private",
+        "camera",
+        "microphone",
+        "webcam",
+        "permissions"
+      ],
+      "answer": "The Privacy page shows, in one place, Tracker Shield and encrypted DNS, your passwords, what can use your camera and microphone (and whether anything is right now), and which apps can reach your files or devices.",
+      "page": "privacy"
+    },
+    {
+      "id": "restore_point_drive",
+      "phrases": [
+        "can't reach restore point drive",
+        "timeshift busy",
+        "restore point failed",
+        "horizon can't reach the restore point drive",
+        "timeshift is open",
+        "couldn't make a restore point"
+      ],
+      "keywords": [
+        "timeshift",
+        "reach",
+        "busy",
+        "drive",
+        "failed"
+      ],
+      "answer": "Usually Timeshift's own window is open, or it's making a snapshot, and it keeps the restore point drive to itself while it runs. Close Timeshift's window or wait for its snapshot to finish (Everstead can't close it for you), then press Check again.",
+      "actions": [
+        "check_restore_point_drive"
+      ],
+      "help_topic": "Restore points"
+    }
+  ]
+}

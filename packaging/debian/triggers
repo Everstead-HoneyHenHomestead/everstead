@@ -1,0 +1,2 @@
+# Tell Everstead when dnscrypt-proxy is installed or removed (see postinst).
+interest-noawait /usr/sbin/dnscrypt-proxy

@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- How the Software app lists Everstead. Copyright 2026 Michael L. Moore -->
+<component type="desktop-application">
+  <id>com.honeyhenhomestead.Everstead</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>Everstead</name>
+  <summary>Look after your computer in plain English</summary>
+  <developer id="com.honeyhenhomestead">
+    <name>Michael L. Moore</name>
+  </developer>
+  <description>
+    <p>
+      Everstead helps anyone look after their computer, with no Linux knowledge needed.
+      Type what you want in your own words, and Everstead explains what it found and what it can do.
+    </p>
+    <ul>
+      <li>Health checks and one-click fixes, each shown on a card for you to approve first</li>
+      <li>A history of every change, with undo where possible</li>
+      <li>Updates with a restore point made first</li>
+      <li>A password vault that works with KeePassXC and phone apps</li>
+      <li>Tracker Shield: blocks ads and trackers for every app</li>
+      <li>Plain-English answers to error messages</li>
+    </ul>
+    <p>
+      Everstead sends nothing anywhere unless you ask it to, and it never changes your system
+      without asking.
+    </p>
+    <p>Questions or problems? Write to support@honeyhenhomestead.com.</p>
+  </description>
+  <launchable type="desktop-id">com.honeyhenhomestead.Everstead.desktop</launchable>
+  <!-- Everstead was called Horizon before 0.6.0 (Dec 19). -->
+  <replaces>
+    <id>com.honeyhenhomestead.Horizon</id>
+  </replaces>
+  <!-- The .deb's package name. Everstead is installed from a local file, not from a
+       repository catalogue, so this is how the Software app finds the package to
+       uninstall (GNOME Software 46: gs-appstream.c adds <pkgname> as the app's
+       package; its PackageKit plugin then resolves and removes it). Dec 14. -->
+  <pkgname>everstead</pkgname>
+  <provides>
+    <binary>everstead</binary>
+  </provides>
+  <url type="homepage">https://honeyhenhomestead.com/everstead</url>
+  <update_contact>support@honeyhenhomestead.com</update_contact>
+  <content_rating type="oars-1.1"/>
+  <categories>
+    <category>System</category>
+  </categories>
+  <releases>
+    <release version="@VERSION@" date="@DATE@"/>
+  </releases>
+</component>

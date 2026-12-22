@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Testing Everstead: start here</title>
+<style>
+  body { font-family: "Segoe UI", system-ui, sans-serif; max-width: 52em; margin: 2em auto; padding: 0 1.2em;
+         line-height: 1.5; color: #1d1d1f; }
+  h1 { font-size: 1.9em; margin-bottom: .2em; }
+  h2 { margin-top: 2em; border-bottom: 2px solid #e5533d; padding-bottom: .2em; }
+  h3 { margin-top: 1.4em; }
+  code, kbd { background: #f1f1f1; padding: .1em .35em; border-radius: 4px; font-size: .95em; }
+  pre { background: #f1f1f1; padding: .7em 1em; border-radius: 6px; overflow-x: auto; }
+  .warning { border: 3px solid #b3261e; background: #fdecea; padding: 1em 1.2em; border-radius: 10px; margin: 1.5em 0; }
+  .warning h2 { border: none; margin-top: 0; color: #b3261e; }
+  .note { background: #eef5ff; border-left: 4px solid #3a7bd5; padding: .7em 1em; border-radius: 4px; }
+  table { border-collapse: collapse; margin: .8em 0; }
+  td, th { border: 1px solid #ccc; padding: .35em .7em; text-align: left; vertical-align: top; }
+  li { margin: .35em 0; }
+  .small { color: #555; font-size: .92em; }
+</style>
+</head>
+<body>
+
+<h1>Testing Everstead: start here</h1>
+<p>Thank you for testing Everstead! Everstead is a plain-English helper for Zorin OS (a Linux system made for
+people coming from Windows). You'll test it inside a <b>virtual machine</b> (a pretend computer in a window on
+your Windows PC), so nothing on your own computer is changed.</p>
+<p>Questions at any time: <b>support@honeyhenhomestead.com</b>, or use "Ask the developer a question" in the
+Tester's guide (it saves your question on the USB stick).</p>
+
+<h2>What's on the USB stick</h2>
+<p>The stick has two parts:</p>
+<table>
+  <tr><th>Part</th><th>What's in it</th><th>Where it opens</th></tr>
+  <tr><td><b>READ ME</b></td><td>This page, and the Zorin OS 18 installer (a <code>.iso</code> file).</td>
+      <td>On Windows, like any USB stick.</td></tr>
+  <tr><td><b>Everstead handoff</b> (encrypted)</td><td>The Everstead installer (in <b>New version</b>), your results,
+      screenshots, <b>Questions for the developer</b> and <b>Answers from the developer</b>.</td>
+      <td>Only inside the Zorin virtual machine, with the password the developer gave you.</td></tr>
+</table>
+
+<div class="warning">
+<h2>⚠ Never format the stick</h2>
+<p>When you plug the stick into Windows, Windows will say something like
+<b>"You need to format the disk in drive E: before you can use it."</b></p>
+<p><b>Click Cancel. Never click Format.</b> Formatting erases the encrypted part and every result on it.</p>
+<p>Windows says this because it can't read the encrypted part. That's expected: the encrypted part opens inside the
+Zorin virtual machine, where it asks for the password. You'll see this message every time you plug the stick in,
+and the answer is always <b>Cancel</b>.</p>
+</div>
+
+<h2>1. Install a virtual machine app on Windows</h2>
+<p><b>Recommended: VMware Workstation Pro.</b> It's free for personal use, passing a USB stick through to the
+virtual machine works out of the box (USB 3 included), and it runs fine alongside Windows features such as
+Hyper-V, so there's nothing to turn off. Downloading it needs a free Broadcom account.</p>
+<p><b>Alternative: VirtualBox</b> (free, no account). Also install the <b>VirtualBox Extension Pack</b> of the
+same version: it's what makes USB 2 and USB 3 sticks work inside the virtual machine. If VirtualBox is very slow
+or shows a small green turtle at the bottom, Windows' own virtualisation is in the way: open "Turn Windows
+features on or off", untick <b>Hyper-V</b>, <b>Virtual Machine Platform</b> and <b>Windows Hypervisor
+Platform</b>, and restart. Only do this if VirtualBox needs it.</p>
+<p class="small">Your PC needs virtualisation switched on in its firmware (usually already on). If the app says
+it isn't, search the web for your PC model plus "enable virtualization".</p>
+
+<h2>2. Create the virtual machine</h2>
+<p>Plug in the stick (click <b>Cancel</b> on the format message!) and copy the Zorin <code>.iso</code> from the
+<b>READ ME</b> part to your Downloads folder.</p>
+<table>
+  <tr><th>Setting</th><th>Value</th></tr>
+  <tr><td>Processors</td><td>4 cores</td></tr>
+  <tr><td>Memory</td><td>8 GB (8192 MB)</td></tr>
+  <tr><td>Disk</td><td>60 GB</td></tr>
+  <tr><td>USB</td><td>USB 3 controller on</td></tr>
+  <tr><td>Operating system type</td><td>Linux, Ubuntu 64-bit (Zorin is based on Ubuntu)</td></tr>
+</table>
+<h3>VMware Workstation Pro</h3>
+<ol>
+  <li><b>File → New Virtual Machine… → Typical</b>.</li>
+  <li><b>Installer disc image file (iso)</b>: pick the Zorin <code>.iso</code>.</li>
+  <li>Name it <b>Zorin 18 test</b>. Disk size <b>60 GB</b>, "Store virtual disk as a single file".</li>
+  <li><b>Customize Hardware…</b>: Memory 8192 MB (or 16384), Processors 4, USB Controller <b>USB 3.1</b>,
+      Display <b>Accelerate 3D graphics</b> on. Close, then Finish.</li>
+</ol>
+<h3>VirtualBox</h3>
+<ol>
+  <li><b>Machine → New</b>. Name <b>Zorin 18 test</b>, ISO image: the Zorin <code>.iso</code>, type Linux,
+      Ubuntu (64-bit). Tick <b>Skip Unattended Installation</b>.</li>
+  <li>Memory 8192 MB (or 16384), Processors 4, disk 60 GB. Finish.</li>
+  <li><b>Settings → Display</b>: Video Memory 128 MB. <b>Settings → USB</b>: <b>USB 3.0 (xHCI) Controller</b>.</li>
+</ol>
+
+<h2>3. Install Zorin OS 18</h2>
+<ol>
+  <li>Start the virtual machine. Pick <b>Try or Install Zorin OS</b>, then <b>Install Zorin OS</b>.</li>
+  <li>Keep the normal choices. At "Installation type", <b>Erase disk and install Zorin OS</b> is safe here: it
+      only erases the virtual machine's own pretend disk, never your Windows.</li>
+  <li>Make a user with a made-up name if you like, and a password you'll remember.</li>
+  <li>When it's done, restart. If it asks, press <kbd>Enter</kbd> to continue (the installer disc is removed).</li>
+  <li>Update it: open <b>Software Updater</b> from the menu and install everything, then restart. (Or in a
+      Terminal: <code>sudo apt update &amp;&amp; sudo apt full-upgrade -y</code>.)</li>
+</ol>
+
+<h2>4. Install the virtual machine helpers in Zorin</h2>
+<p>These make the screen fit the window and let you copy and paste between Windows and Zorin.</p>
+<ul>
+  <li><b>VMware:</b> usually already there. If the screen doesn't resize with the window, open a Terminal
+      (<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>T</kbd>), type <code>sudo apt install open-vm-tools-desktop</code>,
+      then restart Zorin.</li>
+  <li><b>VirtualBox:</b> in a Terminal type <code>sudo apt install -y build-essential bzip2</code>. Then in
+      VirtualBox's menu: <b>Devices → Insert Guest Additions CD image</b>. In Zorin's Files, open the CD and
+      click <b>Run Software</b> (or in the Terminal: <code>sudo sh /media/$USER/VBox_GAs_*/VBoxLinuxAdditions.run</code>).
+      Restart Zorin. Then <b>Devices → Shared Clipboard → Bidirectional</b>.</li>
+</ul>
+
+<h2>5. Pass the USB stick through to Zorin</h2>
+<p>The encrypted part only opens inside Zorin, so the stick has to be "moved" from Windows into the virtual
+machine.</p>
+<ul>
+  <li><b>VMware:</b> with the virtual machine running, plug in the stick. If asked where to connect it, choose
+      <b>Connect to a virtual machine → Zorin 18 test</b>. Otherwise: <b>VM → Removable Devices → (your stick) →
+      Connect (Disconnect from host)</b>.</li>
+  <li><b>VirtualBox:</b> <b>Devices → USB → (your stick)</b>. To have it connect by itself each time:
+      <b>Settings → USB → add a filter</b> (the "+" icon) and pick the stick.</li>
+</ul>
+<p>Windows may show the format message again: <b>Cancel</b>. In Zorin, an <b>Everstead handoff</b> drive appears in
+Files and asks for the password. Type the one the developer gave you.</p>
+
+<h2>6. Take a "Clean Zorin" snapshot</h2>
+<p>A snapshot is a save point for the whole virtual machine. If anything goes wrong, you go back to it in
+seconds.</p>
+<ul>
+  <li><b>VMware:</b> <b>VM → Snapshot → Take Snapshot…</b>, name it <b>Clean Zorin</b>.</li>
+  <li><b>VirtualBox:</b> <b>Machine → Take Snapshot…</b>, name it <b>Clean Zorin</b>.</li>
+</ul>
+<p>The Tester's guide also asks you to take a snapshot before each <b>risky</b> group of steps.</p>
+
+<h2>7. Install Everstead</h2>
+<ol>
+  <li>In Zorin's Files, open <b>Everstead handoff → New version</b>.</li>
+  <li>Double-click the <code>everstead_…_amd64.deb</code> file. Software opens: click <b>Install</b> and enter your
+      Zorin password.</li>
+</ol>
+
+<h2>8. Start the Tester's guide</h2>
+<ol>
+  <li>Open a Terminal (<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>T</kbd>) and type:
+      <pre>everstead --tester</pre></li>
+  <li>Everstead opens with the <b>Tester's guide</b> on the right. Under "Where should your results go?", click
+      <b>Use … Everstead handoff</b>.</li>
+  <li>Follow the steps. For each one, click <b>Pass</b>, <b>Fail</b> or <b>Skip</b>, and add a note if something
+      looks odd. Everything saves after every click, on the stick and in Zorin's home folder.</li>
+  <li>Stop whenever you like. Next time: start the virtual machine, pass the stick through, unlock it, and type
+      <code>everstead --tester</code> again. You continue where you left off.</li>
+</ol>
+<div class="note">
+<p><b>Use test data only:</b> made-up passwords and test files. Everstead never changes your Windows PC.</p>
+<p><b>Your privacy:</b> notes, questions and logs have your username, computer name and similar details replaced
+before they're saved (the guide shows you exactly what will be saved). Screenshots are of Everstead's window only,
+and you check each one before it's kept.</p>
+</div>
+
+<h2>Questions for the developer</h2>
+<ul>
+  <li>In the guide, type your question under <b>Ask the developer a question</b> and click <b>Save the question</b>. It's
+      saved with the step you're on in <b>Questions for the developer</b> on the stick. You can also click
+      <b>Also e-mail it</b>, which opens your e-mail app addressed to <b>support@honeyhenhomestead.com</b> (nothing
+      is sent until you send it).</li>
+  <li>The developer writes answers in <b>Answers from the developer</b> on the stick. When you get the stick back, click
+      <b>Check for answers</b>: each answer appears at its step.</li>
+  <li>If the developer puts a newer Everstead in <b>New version</b>, the guide says so and offers to open it in Software.
+      Your results so far are kept.</li>
+</ul>
+
+<h2>When you're done</h2>
+<ol>
+  <li>Click <b>Finish and save the results</b>, read the log it shows, then <b>Save the results</b>.</li>
+  <li><b>Last check: uninstalling.</b> Quit Everstead. Open <b>Software → Installed → Everstead</b> and click the
+      trash can. It should ask for your password, and Everstead should leave the app menu. Then check that your test
+      vault is still there (Files, press <kbd>Ctrl</kbd>+<kbd>H</kbd>, then <b>.local → share → horizon</b>).
+      Write how it went in a text file called <b>Uninstall result.txt</b> on the Everstead handoff part.</li>
+  <li>In Zorin's Files, click the eject icon next to <b>Everstead handoff</b>, then disconnect the stick from the
+      virtual machine. Windows' format message: <b>Cancel</b>.</li>
+  <li>Give the stick back to the developer, or e-mail the file <b>Results → Everstead test results (finished).zip</b> to
+      support@honeyhenhomestead.com.</li>
+</ol>
+
+<h2>Real hardware only</h2>
+<p>Some things can't be tested in a virtual machine: the camera and microphone
+and drive health. If a step needs them, click <b>Skip</b>.</p>
+
+<p class="small">Everstead is free software (GPL-3.0-or-later) by Michael L. Moore. Contact:
+support@honeyhenhomestead.com.</p>
+</body>
+</html>

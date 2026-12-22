@@ -1,0 +1,139 @@
+{
+  "topics": [
+    {
+      "category": "Getting Started",
+      "title": "Finding your way around Everstead",
+      "summary": "Understand the Home screen and the main areas of Everstead.",
+      "details": "The Home screen is your starting point. At the top is a box where you can ask Everstead things in your own words or search for apps and files. Below it you'll find Health, Applications, My Files, Devices, Settings and Everstead Help. Select a destination to open it. Use the Home button inside a page to return to the starting screen.",
+      "keywords": "home navigation start screen destinations tiles beginner"
+    },
+    {
+      "category": "Getting Started",
+      "title": "Asking Everstead",
+      "summary": "Type what you want in your own words, and Everstead checks things and offers fixes.",
+      "details": "Type a question in the box on Home, such as \"why is my PC slow\" or \"free up space\", and press Enter. You can also press one of the buttons under the box. Everstead answers in plain English, runs the right health checks and offers fixes. Nothing changes unless you approve it on a card. Everstead only knows a fixed list of questions so far. If it isn't sure what you mean, it says so and suggests some. Nothing you type is ever run as a command. In Settings you can switch the box to Preview (shows exactly what each fix will run) or Advanced (adds a button that opens your Terminal).",
+      "keywords": "ask question command bar assistant type enter chips suggestions simple preview advanced mode terminal"
+    },
+    {
+      "category": "Applications",
+      "title": "Finding and opening applications",
+      "page": "applications",
+      "summary": "Browse installed applications and search for the program you need.",
+      "details": "Open Applications from the Home screen to browse the applications Everstead discovers on your computer. Use the search field to narrow the list by application name or description. Select an application to launch it.",
+      "keywords": "apps programs software launch run install application library search"
+    },
+    {
+      "category": "Files",
+      "title": "Working with files and folders",
+      "page": "myFiles",
+      "summary": "Browse your personal files, open folders, and find items.",
+      "details": "My Files provides access to your home folder and its contents, and to your drives. Use the folder shortcuts and folder list to move around. Select an item to view its details, or open a folder to see what's inside. To select several items, hold Ctrl and click each one, or click the first and hold Shift while you click the last; Ctrl+A selects everything. Right-click a selection to open, copy, cut, move to the Trash or see the properties of all of them at once. Copy and Cut share the clipboard with your Files app: copy here and paste there, or the other way round. Search looks for file and folder names; it does not search inside document contents.",
+      "keywords": "documents photos folders directories browse open filename file manager search sort size modified location personal home directory select several multiple ctrl shift copy paste clipboard files app nautilus nemo"
+    },
+    {
+      "category": "Getting Started",
+      "title": "Keyboard shortcuts",
+      "summary": "The keys that work in Everstead, in plain English.",
+      "details": "Anywhere:\n• Alt+Left: go back one page.\n• Tab and Shift+Tab: move between buttons and lists. Arrow keys move inside a list.\n• Enter: open the highlighted item or press the highlighted button.\n• Esc: close a menu or box without changing anything.\n• Menu key, or Shift+F10: open the right-click menu for the highlighted item.\n\nIn My Files:\n• Ctrl+C: copy. Ctrl+X: cut. Ctrl+V: paste. These work with your Files app too.\n• Ctrl+A: select everything in the folder. Esc: select nothing.\n• Ctrl+click: add or remove one item. Shift+click: select everything between two items.\n• Shift+Up or Shift+Down: select more items. Ctrl+Up or Ctrl+Down: move without changing the selection, then Space to add or remove the item.\n• F2: rename. Delete: move to the Trash (you can get it back).\n• Backspace: go up to the folder above.",
+      "keywords": "keyboard shortcuts keys hotkeys alt left back menu key shift f10 ctrl c x v copy cut paste ctrl a select all ctrl click shift click f2 rename delete esc escape tab arrows enter space"
+    },
+    {
+      "category": "Devices",
+      "title": "Checking connected devices",
+      "page": "devices",
+      "summary": "See the equipment Everstead detects and its current status.",
+      "details": "Devices groups detected equipment into categories such as Storage, Displays, Audio, Network, Printers, and Other Devices. Search by device name, category, description, or status. Select Refresh to scan again. This page currently reports device information; it does not change device settings.",
+      "keywords": "USB printer monitor display screen speaker microphone audio storage drive network wifi ethernet refresh connected status hardware"
+    },
+    {
+      "category": "Settings",
+      "title": "Changing Everstead's appearance",
+      "page": "settings",
+      "summary": "Choose between the Light and Dark themes.",
+      "details": "Open Settings and choose Light or Dark under Appearance. Everstead applies your selection throughout the interface and saves the setting so it can be used again the next time you open Everstead. Search the Settings page to find available settings and information.",
+      "keywords": "theme light dark appearance color colour display preference settings save"
+    },
+    {
+      "category": "Search",
+      "title": "Searching across Everstead",
+      "summary": "Use search fields to find applications, files, devices, settings, and help.",
+      "details": "The box on Home finds applications, file and folder names, and help topics as you type. Press Enter to ask Everstead instead. Applications, My Files, Devices, Settings and Help also have their own search fields. Type a word or part of a name to narrow the results. Use Clear to remove the search and show everything again.",
+      "keywords": "find search lookup keywords text clear results application files folders devices settings help help topics"
+    },
+    {
+      "category": "Health",
+      "title": "Checking your computer's health",
+      "page": "health",
+      "summary": "See how your computer is doing, in plain English.",
+      "details": "Open Health from Home to see storage space, memory, the processor, temperatures, updates, background services, restore points, the battery and things that can be cleaned up. Each card says whether it's all good or worth a look, and Show details gives more. Checking never changes anything.",
+      "keywords": "health check status slow space memory processor cpu temperature updates services battery cleanup problems"
+    },
+    {
+      "category": "Health",
+      "title": "Finding a busy browser tab",
+      "summary": "When Everstead says a browser is working hard, find the tab or extension behind it.",
+      "details": "Browsers have their own task manager that shows how hard each tab and extension is working.\n\nChrome, Brave, Edge, Vivaldi, Chromium or Opera: with the browser in front, press Shift and Esc together. A Task Manager window opens. Click the \"CPU\" column heading so the busiest is at the top. Select it and click \"End process\". That tab shows a sad face; reload it later if you still need it.\n\nFirefox or LibreWolf: click the address bar, type about:processes and press Enter. Click the \"CPU\" column heading so the busiest is at the top, then close that tab, or click the X next to it.\n\nCommon causes are video or game pages, pages with many adverts, and a tab left open for days. If it keeps happening with the same site, keep it closed when you're not using it, or try turning off one extension at a time.\n\nNothing helps? Closing the browser completely and opening it again always stops it; your tabs can come back.",
+      "keywords": "busy browser tab cpu processor hot fan slow chrome brave firefox librewolf edge vivaldi opera task manager about:processes extension working hard"
+    },
+    {
+      "category": "Health",
+      "title": "Your processor's temperature",
+      "summary": "What the processor temperature on the Health page means, and when to worry.",
+      "details": "Processors are built to run warm. Many modern ones, especially AMD Ryzen, sit at 70 to 85 °C when busy and are designed to go up to about 95 °C. Everstead shows the temperature together with this processor's safe limit, for example \"78 °C, normal for this processor (safe up to 95 °C)\".\n\nEverstead only warns when the processor stays near its limit for several minutes while you're not using the PC. Then it names the app keeping it busy, if there is one. If nothing is busy and it's still hot, the cooling needs help: make sure the air vents aren't blocked (not on a bed or cushion) and not full of dust.\n\nYou can choose how watchful Everstead is in Settings → Health.",
+      "keywords": "temperature hot heat processor cpu fan degrees celsius overheating warm cooling vents dust"
+    },
+    {
+      "category": "Health",
+      "title": "Fixes and approval cards",
+      "summary": "How Everstead makes changes safely, and only when you say so.",
+      "details": "When Everstead can help, a card shows a Fix button. Pressing it opens an approval card that explains what will happen, how risky it is and how to undo it. Nothing happens until you press Approve. Some fixes need your password; your computer asks for it, not Everstead. Everything Everstead changes is listed under What Everstead changed at the bottom of the Health page.",
+      "keywords": "fix approve approval card password admin change history undo risk safe"
+    },
+    {
+      "category": "Health",
+      "title": "Restore points",
+      "summary": "A saved copy of your system you can go back to if something goes wrong.",
+      "details": "A restore point saves your system settings and apps, but not your personal files. Everstead uses the Timeshift app for them. Before Everstead removes software it makes a restore point first, and if it can't, it changes nothing. Install updates in Health also makes one first, called \"Everstead: before updates\"; Everstead keeps its own last 3 of those and never touches your other restore points or Timeshift's settings. To go back, open Timeshift, pick a restore point from before the problem started and choose Restore.\n\nIf Everstead says it can't reach the restore point drive\n• The usual cause: Timeshift's own window is open, or Timeshift is making a snapshot. While it runs, it keeps the drive to itself.\n• Close Timeshift's window, or wait for its snapshot to finish (it can take a few minutes). Everstead can't close it for you, because it runs with administrator rights.\n• If Timeshift isn't open, check that the drive your restore points are saved on is connected and switched on.\n• Then press Check again.",
+      "keywords": "restore point snapshot backup timeshift undo update go back rollback can't reach drive timeshift busy open running failed check again",
+      "action": "check_restore_point_drive"
+    },
+    {
+      "category": "Fixing Problems",
+      "title": "Explain an error",
+      "page": "explainError",
+      "summary": "Paste a scary error message and Everstead explains it in plain English, with what to do.",
+      "details": "Where to find it:\n• Paste an error message into the Home bar and press Enter, or open “Explain an error” from Help or Home.\n• “Recent problems” (on Health, or type “what went wrong?”) lists what went wrong on this PC in the last 24 hours, grouped, with harmless messages left out.\n\nWhat you get:\n• What it means, how serious it is (Nothing to worry about, Worth a look, Needs attention) and what to do, with an Everstead fix where there is one.\n• Everstead knows about 75 common messages. For anything else it says “I don't recognise this one” and gives safe general steps. It never guesses.\n\nAsking for help:\n• “Copy for a help forum” shows you exactly what will be copied first: your username, computer name, home folder, email and network addresses and long ids are replaced.\n\nPrivacy:\n• Nothing you paste is saved or sent anywhere. Pasted text is only read, never run or opened.\n• Everstead reads your PC's records without changing them. If your account can't read system messages, it says so.",
+      "keywords": "error message explain crash log journal problem went wrong forum traceback segfault failed recent problems"
+    },
+    {
+      "category": "Privacy & Security",
+      "title": "Password vault",
+      "page": "vault",
+      "summary": "Keep your logins in an encrypted vault that opens with your everyday password, or with your printed Recovery Kit.",
+      "details": "How it works:\n• Your vault is a standard KeePass file (KDBX 4), so it also opens in KeePassXC on any computer and in phone apps like KeePassDX and Strongbox. You're never locked in.\n• It's locked with a Recovery Key: 8 random words printed on your Recovery Kit. On this PC your everyday password unlocks it, so you don't type the 8 words every day.\n• Forgot your everyday password? Choose “Use my Recovery Key” on the Passwords page and set a new one.\n• Add a login with “Add a login”. “Make a strong password” makes a 20-character password for you (12 to 40, with a “Letters and numbers only” choice for fussy websites).\n• “Copy password” copies it for 30 seconds; after that it no longer pastes (a clipboard history app could still keep a copy). Deleted logins go to the vault's Recycle Bin, with Undo.\n• Already use KeePassXC or a KeePass phone app? “Bring in logins from another vault” copies them into this vault (with that vault's password, and its key file if it has one). Your old file is never changed.\n• Autofill in Brave: “Fill in passwords in Brave” on the Passwords page walks you through it once (get KeePassXC, set it up, add the KeePassXC-Browser extension, connect). Autofill works while your vault is open in KeePassXC.\n• “Open in KeePassXC” opens the same vault in KeePassXC without typing your Recovery Key. Everstead locks its own copy meanwhile, so changes aren't lost, and backs up what you changed there next time you unlock.\n• If someone may have seen your kit, make a new Recovery Kit under Vault settings. The old kit then stops opening your vault.\n\nLocking:\n• It locks by itself after 5, 15 or 60 minutes without use (you choose), and whenever your screen locks, the PC sleeps or you log out. Locked means Everstead forgets everything it opened.\n\nBackups:\n• After each change an encrypted copy goes to a folder you choose (best: a USB stick or another drive). The last 10 are kept; older ones go to the Trash. Your Recovery Kit opens a backup anywhere.\n\nWhat it protects against:\n• Someone getting your vault file or this PC while the vault is locked.\n• A forgotten everyday password (with your kit), and a dead PC (with a backup and your kit).\n\nWhat it can't protect against:\n• A harmful program running as you while the vault is unlocked.\n• Someone who has your Recovery Kit paper.\n• Losing both your everyday password and your kit: then nobody can open the vault, not even Everstead.",
+      "keywords": "password passwords vault keepass keepassxc login logins recovery kit key lock unlock backup forgot everyday encrypted security privacy"
+    },
+    {
+      "category": "Privacy & Security",
+      "title": "Tracker Shield",
+      "page": "trackerShield",
+      "summary": "One switch that blocks ads and trackers for every app and browser on this PC.",
+      "details": "How it works:\n• Turn it on with the switch on the Tracker Shield page: click “Open Tracker Shield” above, or type “tracker shield” in the Home bar. The first time, Everstead installs a small blocker (dnscrypt-proxy) from Ubuntu's own software and asks for your password.\n• It blocks the sites on a public list of ad and tracker sites (Steven Black's list on GitHub). Other lookups go encrypted to Quad9, Mullvad or AdGuard: your choice.\n• When the blocklist is a month old, the page asks “Update now?”. One click, then you approve it.\n• Every change, including the ones that need no password and the automatic switch-off, is listed in History.\n• Turning it off puts your PC's DNS back exactly how it was. “Remove Tracker Shield completely” also removes the blocker.\n• If websites stop loading (for example on hotel Wi-Fi with a sign-in page), Everstead turns the shield off by itself and tells you.\n• While a VPN that handles DNS itself is connected, some ads may get through. Everstead never changes your VPN."
+    },
+    {
+      "category": "Privacy & Security",
+      "title": "If your PC won't start",
+      "summary": "What to do when your PC won't start, and how to make a rescue USB.",
+      "keywords": [
+        "rescue",
+        "usb",
+        "boot",
+        "won't start",
+        "rescuezilla",
+        "recovery",
+        "boot menu"
+      ],
+      "details": "Make a rescue USB now, while everything works: download Rescuezilla (free) from rescuezilla.com and follow its instructions to put it on a USB stick. Everstead doesn't make the stick for you.\n\nFirst, the simple things\n• Unplug everything you don't need (USB drives, printers, phones), then hold the power button for 10 seconds and start the PC again.\n• If you see a black screen with text, don't type anything you don't understand. Take a photo of the screen: it helps whoever helps you.\n\nIf Linux starts but something is wrong\n• Open Everstead and use Health, or go back to an earlier restore point: in Timeshift, pick a restore point from before the problem and choose Restore.\n\nStart from your rescue USB\n• Plug the rescue USB into the PC and switch it on.\n• Straight away, tap the boot-menu key a few times. Common keys: Dell F12, HP F9 or Esc, Lenovo F12 (or the small Novo button), Acer F12, ASUS F8 or Esc, MSI F11, Gigabyte F12, most others F12, Esc or F11.\n• In the menu, choose the USB stick (its name, often with “UEFI” in front).\n• Rescuezilla starts in a minute or two. Nothing on your PC is changed just by starting it.\n\nIn Rescuezilla\n• To copy your files to safety: open the file manager on Rescuezilla's desktop, plug in another USB drive and copy your Documents, Pictures and other folders to it.\n• To restore a full backup image you made with Rescuezilla before: choose Restore, then follow its steps. This replaces what's on the drive you pick, so read each screen.\n• When you're done, choose Shut down, remove the USB stick, and start the PC as usual.\n\nWhen to ask for help\n• If you're not sure which drive to pick, or Rescuezilla shows an error, stop and ask someone you trust. Show them this page and your photo of the screen."
+    }
+  ]
+}

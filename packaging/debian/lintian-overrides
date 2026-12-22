@@ -1,0 +1,9 @@
+# Everstead bundles its own pinned Python libraries (Dec 14), including Qt's
+# own copies of these; they are kept in step with Everstead's updates.
+everstead: embedded-library *
+everstead: shared-library-lacks-prerequisites [opt/everstead/lib/PySide6/Qt/lib/libicudata.so.*]
+# The helper checks apt's and dpkg's lock files before installing anything.
+everstead: uses-dpkg-database-directly [usr/libexec/everstead/everstead-helper]
+# Installed in /opt/everstead on purpose (Dec 19): a self-contained app with
+# its own bundled libraries, not part of the distribution.
+everstead: dir-or-file-in-opt *

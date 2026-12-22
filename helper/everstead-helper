@@ -1,0 +1,1322 @@
+#!/usr/bin/python3 -I
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Everstead's root helper: the ONLY part of Everstead that runs as an administrator.
+
+Everstead starts it as:  pkexec /usr/libexec/everstead/everstead-helper <action-id>
+
+Safety rules (do not loosen them):
+- Exactly one argument: an action id from the fixed HANDLERS table below.
+  No other arguments, paths or commands are ever accepted.
+- Every command is hard-coded here with absolute paths. Nothing is read
+  from the user, the environment, the user's files or Everstead's own code.
+  (The one exception is PKEXEC_UID, which pkexec itself sets: Tracker
+  Shield hands its list folder to the user who asked. The helper never
+  reads anything in that folder; dnscrypt-proxy reads it as its own
+  unprivileged user.)
+- Commands run with a clean environment and no input.
+- A package change (apt-get autoremove) is never stopped part-way, because
+  stopping it halfway can damage the system. Other steps have time limits.
+- "Remove software nobody uses any more" makes a Timeshift restore point
+  first and changes nothing if that fails.
+
+Output: plain-English lines starting with "progress: ", the commands' own
+output (indented), and finally ONE JSON line:
+  {"ok": true|false, "message": "...", "code": N, "restore_point": true|false}
+
+Exit codes: 0 done, 1 failed, 2 refused (bad argument / not root),
+3 another program is changing software, 4 no restore point possible.
+(126 and 127 are pkexec's own codes and are never used here.)
+"""
+
+import base64
+import datetime
+import errno
+import fcntl
+import json
+import os
+import pwd
+import re
+import subprocess
+import sys
+import threading
+import time
+
+# Raised whenever this file changes in a way Everstead must know about.
+# Everstead compares it with its own copy (horizon/actions/setup.py).
+HELPER_VERSION = "13"
+
+HELPER_PATH = "/usr/libexec/everstead/everstead-helper"
+
+CLEAN_ENV = {
+    "PATH": "/usr/sbin:/usr/bin:/sbin:/bin",
+    "LANG": "C.UTF-8",
+    "LC_ALL": "C.UTF-8",
+    "DEBIAN_FRONTEND": "noninteractive",
+    "HOME": "/root",
+}
+
+APT_GET = "/usr/bin/apt-get"
+JOURNALCTL = "/usr/bin/journalctl"
+TIMESHIFT = "/usr/bin/timeshift"
+TIMESHIFT_CONFIG = "/etc/timeshift/timeshift.json"
+APT_ARCHIVES = "/var/cache/apt/archives"
+
+APT_LOCKS = (
+    "/var/lib/dpkg/lock-frontend",
+    "/var/lib/dpkg/lock",
+    "/var/cache/apt/archives/lock",
+    "/var/lib/apt/lists/lock",
+)
+
+# The main command of each action. Everstead's registry shows the same
+# commands on its approval cards; a test checks that they match.
+ACTIONS = {
+    "clean_package_cache": [APT_GET, "clean"],
+    "remove_unused_packages": [APT_GET, "autoremove", "--purge", "-y"],
+    "refresh_software_lists": [APT_GET, "update"],
+    "create_restore_point": [TIMESHIFT, "--create", "--comments", "Made by Everstead", "--scripted"],
+    "list_restore_points": [TIMESHIFT, "--list", "--scripted"],
+    "vacuum_journal": [JOURNALCTL, "--vacuum-size=200M"],
+}
+
+# Time limits in seconds. None = never stopped part-way (package changes).
+TIMEOUTS = {
+    "clean_package_cache": 300,
+    "remove_unused_packages": None,
+    "refresh_software_lists": 600,
+    "create_restore_point": 3600,
+    "list_restore_points": 120,
+    "vacuum_journal": 300,
+}
+
+SNAPSHOT_FIRST = {"remove_unused_packages"}
+SNAPSHOT_COMMAND = [
+    TIMESHIFT, "--create", "--comments", "Made by Everstead before removing unused software", "--scripted",
+]
+
+DONE, FAILED, REFUSED, APT_BUSY, NO_RESTORE_POINT = 0, 1, 2, 3, 4
+
+APT_BUSY_MESSAGE = (
+    "Another program is installing or updating software right now. "
+    "Try again in a few minutes. Nothing was changed."
+)
+NO_TIMESHIFT_MESSAGE = (
+    "Restore points aren't set up, so Everstead didn't remove anything. "
+    "Set up restore points first, then try again."
+)
+SNAPSHOT_FAILED_MESSAGE = (
+    "Couldn't make a restore point, so nothing was changed. "
+    "If your restore points are saved on an external drive, check that it's connected."
+)
+
+
+class Result(Exception):
+    """Ends the action with a final message."""
+
+    def __init__(self, ok, message, code, restore_point=False, extra=None):
+        super().__init__(message)
+        self.ok = ok
+        self.message = message
+        self.code = code
+        self.restore_point = restore_point
+        self.extra = dict(extra or {})
+
+
+# ----------------------------------------------------------------------
+# Output
+# ----------------------------------------------------------------------
+
+
+def say(text):
+    print("progress: " + text, flush=True)
+
+
+def finish(result):
+    summary = {
+        "ok": bool(result.ok),
+        "message": result.message,
+        "code": result.code,
+        "restore_point": bool(result.restore_point),
+    }
+    for key, value in getattr(result, "extra", {}).items():
+        summary.setdefault(key, value)
+    print(json.dumps(summary), flush=True)
+    return result.code
+
+
+# ----------------------------------------------------------------------
+# Running commands
+# ----------------------------------------------------------------------
+
+
+def run(argv, timeout):
+    """Run a fixed command; print its output indented; return (code, output).
+
+    code is None if the program is missing or was stopped after `timeout`.
+    """
+    if not os.path.isfile(argv[0]):
+        return None, ""
+    try:
+        process = subprocess.Popen(
+            argv,
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            env=dict(CLEAN_ENV),
+            cwd="/",
+            text=True,
+            errors="replace",
+        )
+    except OSError:
+        return None, ""
+    timer = None
+    stopped = threading.Event()
+    if timeout is not None:
+        def stop():
+            stopped.set()
+            process.kill()
+
+        timer = threading.Timer(timeout, stop)
+        timer.daemon = True
+        timer.start()
+    lines = []
+    for line in process.stdout:
+        lines.append(line)
+        print("  " + line.rstrip("\n"), flush=True)
+    process.wait()
+    if timer is not None:
+        timer.cancel()
+    if stopped.is_set():
+        return None, "".join(lines)
+    return process.returncode, "".join(lines)
+
+
+def apt_busy(paths=APT_LOCKS):
+    """True if another program holds the package system's locks right now.
+
+    Takes each lock without waiting and lets go at once, so nothing is held.
+    """
+    for path in paths:
+        try:
+            fd = os.open(path, os.O_RDWR | os.O_NOFOLLOW)
+        except FileNotFoundError:
+            continue
+        except OSError:
+            return True
+        try:
+            fcntl.lockf(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            fcntl.lockf(fd, fcntl.LOCK_UN)
+        except OSError as error:
+            if error.errno in (errno.EAGAIN, errno.EACCES):
+                return True
+            raise
+        finally:
+            os.close(fd)
+    return False
+
+
+def check_apt_lock():
+    if apt_busy():
+        raise Result(False, APT_BUSY_MESSAGE, APT_BUSY)
+
+
+def apt_lock_error(output):
+    return "Could not get lock" in output or "Unable to acquire the dpkg frontend lock" in output
+
+
+# ----------------------------------------------------------------------
+# Plain-English summaries
+# ----------------------------------------------------------------------
+
+
+def format_size(size):
+    """1000-based, written the same way as the rest of Everstead: 1.2 GB, 350 MB, 2 KB."""
+    if size < 1000:
+        return f"{int(size)} bytes"
+    value = float(size)
+    for unit in ("KB", "MB", "GB", "TB"):
+        value /= 1000
+        if value < 1000 or unit == "TB":
+            break
+    text = f"{value:.1f}" if value < 10 else f"{value:.0f}"
+    if text.endswith(".0"):
+        text = text[:-2]
+    return f"{text} {unit}"
+
+
+def archive_size(folder=APT_ARCHIVES):
+    total = 0
+    try:
+        names = os.listdir(folder)
+    except OSError:
+        return 0
+    for name in names:
+        if name.endswith(".deb"):
+            try:
+                info = os.lstat(os.path.join(folder, name))
+            except OSError:
+                continue
+            total += info.st_size
+    return total
+
+
+UNITS = {"": 1, "B": 1, "K": 1024, "M": 1024 ** 2, "G": 1024 ** 3, "T": 1024 ** 4}
+
+
+def journal_freed(output):
+    """Total bytes journalctl --vacuum-size says it freed."""
+    total = 0
+    for number, unit in re.findall(r"freed ([\d.]+)([KMGT]?)i?B?\b", output):
+        try:
+            total += int(float(number) * UNITS[unit])
+        except (ValueError, KeyError):
+            continue
+    return total
+
+
+def removable_packages(output):
+    """Package names apt-get -s autoremove would remove ("Remv name [...]")."""
+    return [line.split()[1] for line in output.splitlines() if line.startswith("Remv ") and len(line.split()) > 1]
+
+
+SNAPSHOT_NAME = re.compile(r"\b(\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2})\b")
+
+
+def restore_points(output):
+    """The restore point dates in timeshift --list output, oldest first."""
+    found = []
+    for name in SNAPSHOT_NAME.findall(output):
+        try:
+            when = datetime.datetime.strptime(name, "%Y-%m-%d_%H-%M-%S")
+        except ValueError:
+            continue
+        if when not in found:
+            found.append(when)
+    return sorted(found)
+
+
+def describe_date(when):
+    return when.strftime("%b %-d, %Y at %-I:%M %p")
+
+
+def timeshift_ready(config_path=TIMESHIFT_CONFIG, timeshift=TIMESHIFT):
+    """True if Timeshift is installed and set up (a place to save restore points chosen)."""
+    if not os.path.isfile(timeshift):
+        return False
+    try:
+        with open(config_path, encoding="utf-8") as handle:
+            config = json.load(handle)
+    except (OSError, ValueError):
+        return False
+    if not isinstance(config, dict):
+        return False
+    if str(config.get("do_first_run", "false")).strip().lower() == "true":
+        return False
+    return bool(str(config.get("backup_device_uuid", "")).strip())
+
+
+def network_problem(output):
+    return any(
+        text in output
+        for text in ("Temporary failure resolving", "Could not resolve", "Network is unreachable",
+                     "Could not connect", "Connection timed out")
+    )
+
+
+# ----------------------------------------------------------------------
+# The actions
+# ----------------------------------------------------------------------
+
+
+def do_clean_package_cache():
+    check_apt_lock()
+    before = archive_size()
+    say("Removing downloaded update files…")
+    code, output = run(ACTIONS["clean_package_cache"], TIMEOUTS["clean_package_cache"])
+    if code is None:
+        raise Result(False, "Removing the update files didn't finish.", FAILED)
+    if code != 0:
+        if apt_lock_error(output):
+            raise Result(False, APT_BUSY_MESSAGE, APT_BUSY)
+        raise Result(False, "Couldn't remove the downloaded update files.", FAILED)
+    freed = max(before - archive_size(), 0)
+    if freed == 0:
+        return Result(True, "There were no downloaded update files to remove.", DONE)
+    return Result(True, f"Downloaded update files removed. {format_size(freed)} freed.", DONE)
+
+
+def make_restore_point(command, timeout):
+    say("Making a restore point first. This can take a few minutes…")
+    code, output = run(command, timeout)
+    if code != 0:
+        raise Result(False, SNAPSHOT_FAILED_MESSAGE, NO_RESTORE_POINT)
+
+
+def do_remove_unused_packages():
+    check_apt_lock()
+    say("Checking which software is no longer needed…")
+    code, output = run([APT_GET, "-s", "autoremove", "--purge"], 300)
+    if code != 0:
+        if code is not None and apt_lock_error(output):
+            raise Result(False, APT_BUSY_MESSAGE, APT_BUSY)
+        raise Result(False, "Couldn't check which software is unused. Nothing was changed.", FAILED)
+    packages = removable_packages(output)
+    if not packages:
+        return Result(True, "There was no unused software to remove.", DONE)
+
+    if not timeshift_ready():
+        raise Result(False, NO_TIMESHIFT_MESSAGE, NO_RESTORE_POINT)
+    make_restore_point(SNAPSHOT_COMMAND, 3600)
+
+    if apt_busy():
+        raise Result(False, APT_BUSY_MESSAGE, APT_BUSY, restore_point=True)
+    count = len(packages)
+    say(f"Removing {count} unused package{'s' if count != 1 else ''}…")
+    code, output = run(ACTIONS["remove_unused_packages"], TIMEOUTS["remove_unused_packages"])
+    if code != 0:
+        if code is not None and apt_lock_error(output):
+            raise Result(False, APT_BUSY_MESSAGE, APT_BUSY, restore_point=True)
+        raise Result(
+            False,
+            "Removing unused software didn't finish. A restore point was made first, "
+            "so you can go back if anything stops working.",
+            FAILED,
+            restore_point=True,
+        )
+    return Result(
+        True,
+        f"Removed {count} unused package{'s' if count != 1 else ''}. "
+        "A restore point was made first.",
+        DONE,
+        restore_point=True,
+    )
+
+
+def do_refresh_software_lists():
+    check_apt_lock()
+    say("Checking for new updates…")
+    code, output = run(ACTIONS["refresh_software_lists"], TIMEOUTS["refresh_software_lists"])
+    if code is None:
+        raise Result(False, "Checking for updates took too long and was stopped. Try again later.", FAILED)
+    if apt_lock_error(output):
+        raise Result(False, APT_BUSY_MESSAGE, APT_BUSY)
+    if network_problem(output):
+        raise Result(
+            False,
+            "Couldn't reach the update servers. Check your internet connection and try again.",
+            FAILED,
+        )
+    if code != 0:
+        raise Result(False, "Some update lists couldn't be downloaded. Show details has more.", FAILED)
+    return Result(True, "Your list of available updates is now up to date.", DONE)
+
+
+def do_create_restore_point():
+    if not timeshift_ready():
+        raise Result(False, "Restore points aren't set up yet, so none was made.", NO_RESTORE_POINT)
+    say("Making a restore point. This can take a few minutes…")
+    code, output = run(ACTIONS["create_restore_point"], TIMEOUTS["create_restore_point"])
+    if code != 0:
+        raise Result(
+            False,
+            "Couldn't make a restore point. If your restore points are saved on an "
+            "external drive, check that it's connected.",
+            FAILED,
+        )
+    return Result(True, "Restore point made. You can go back to it in Timeshift.", DONE, restore_point=True)
+
+
+def do_list_restore_points():
+    if not timeshift_ready():
+        raise Result(False, "Restore points aren't set up yet.", FAILED)
+    say("Checking restore points…")
+    code, output = run(ACTIONS["list_restore_points"], TIMEOUTS["list_restore_points"])
+    if code != 0:
+        raise Result(
+            False,
+            "Couldn't read your restore points. If they're saved on an external drive, "
+            "check that it's connected.",
+            FAILED,
+        )
+    points = restore_points(output)
+    if not points:
+        return Result(True, "There are no restore points yet.", DONE)
+    if len(points) == 1:
+        return Result(True, f"You have 1 restore point, from {describe_date(points[0])}.", DONE)
+    return Result(
+        True,
+        f"You have {len(points)} restore points. The newest is from {describe_date(points[-1])}, "
+        f"the oldest from {describe_date(points[0])}.",
+        DONE,
+    )
+
+
+def do_vacuum_journal():
+    say("Shrinking old system logs…")
+    code, output = run(ACTIONS["vacuum_journal"], TIMEOUTS["vacuum_journal"])
+    if code != 0:
+        raise Result(False, "Couldn't shrink the system logs.", FAILED)
+    freed = journal_freed(output)
+    if freed == 0:
+        return Result(True, "The system logs were already small, so nothing needed removing.", DONE)
+    return Result(True, f"Old system logs removed. {format_size(freed)} freed.", DONE)
+
+
+# ----------------------------------------------------------------------
+# Tracker Shield (horizon/system/tracker_shield.py; Dec 12)
+#
+# dnscrypt-proxy blocks trackers and ads locally and sends every other
+# lookup encrypted to one provider. systemd-resolved is pointed at it by
+# ONE file of Everstead's own (SHIELD["resolved_dropin"]); deleting that file
+# and restarting systemd-resolved puts DNS back exactly as it was. No
+# existing system file is ever edited. Before the package is installed its
+# "resolvconf" companion is masked, because on Ubuntu it would otherwise
+# point DNS at dnscrypt-proxy by itself.
+# ----------------------------------------------------------------------
+
+SYSTEMCTL = "/usr/bin/systemctl"
+# For the uninstall notification (notify_desktop).
+GDBUS = "/usr/bin/gdbus"
+RUNUSER = "/usr/sbin/runuser"
+ENV = "/usr/bin/env"
+RUN_USER = "/run/user"
+RESOLVECTL = "/usr/bin/resolvectl"
+DNSCRYPT = "/usr/sbin/dnscrypt-proxy"
+
+SHIELD = {
+    "resolved_dropin": "/etc/systemd/resolved.conf.d/90-everstead-shield.conf",
+    "config_dir": "/etc/everstead/shield",
+    "config": "/etc/everstead/shield/dnscrypt-proxy.toml",
+    "marker": "/etc/everstead/shield/installed-by-everstead",
+    "service_dropin": "/etc/systemd/system/dnscrypt-proxy.service.d/90-everstead-shield.conf",
+    "resolvconf_mask": "/etc/systemd/system/dnscrypt-proxy-resolvconf.service",
+    "lists_dir": "/var/lib/everstead/shield",
+    "browser_record": "/etc/everstead/shield/browser-policies.json",
+    "blocked_log": "/var/log/dnscrypt-proxy/everstead-blocked.log",
+    "program": DNSCRYPT,
+}
+# Horizon's files from before the rename (0.5.x; Dec 19). The old package's
+# uninstall normally removes them; any left are cleaned up by Off, Turn on, the
+# package's own scripts, and the note that dnscrypt-proxy was installed by
+# Everstead becomes Everstead's (so Everstead can still remove it).
+OLD_SHIELD = {
+    "resolved_dropin": "/etc/systemd/resolved.conf.d/90-horizon-shield.conf",
+    "config_dir": "/etc/horizon/shield",
+    "config": "/etc/horizon/shield/dnscrypt-proxy.toml",
+    "marker": "/etc/horizon/shield/installed-by-horizon",
+    "service_dropin": "/etc/systemd/system/dnscrypt-proxy.service.d/90-horizon-shield.conf",
+    "lists_dir": "/var/lib/horizon/shield",
+    "browser_record": "/etc/horizon/shield/browser-policies.json",
+    "blocked_log": "/var/log/dnscrypt-proxy/horizon-blocked.log",
+}
+OLD_SYSTEM_FOLDERS = ("/etc/horizon", "/var/lib/horizon")
+SHIELD_LISTEN = "127.0.2.1"
+SHIELD_HEADER = "# Made by Everstead's Tracker Shield."
+OLD_SHIELD_HEADER = "# Made by Horizon's Tracker Shield."
+SHIELD_TEST_NAME = "example.com"
+SHIELD_DEFAULT_PROVIDER = "quad9"
+
+# (address, DoH host name, path, stamp properties: 1 DNSSEC, 2 no logs).
+# horizon/system/tracker_shield.py has the same table (a test checks).
+SHIELD_PROVIDERS = {
+    "quad9": ("9.9.9.9", "dns.quad9.net", "/dns-query", 3),
+    "mullvad": ("194.242.2.4", "base.dns.mullvad.net", "/dns-query", 3),
+    "adguard": ("94.140.14.14", "dns.adguard-dns.com", "/dns-query", 2),
+}
+SHIELD_PROVIDER_NAMES = {"quad9": "Quad9", "mullvad": "Mullvad", "adguard": "AdGuard"}
+
+SHIELD_FALLBACK_MESSAGE = (
+    "Tracker Shield couldn't look up websites, so Everstead put your normal DNS back. "
+    "Your internet works as before."
+)
+SHIELD_NOT_OURS_MESSAGE = (
+    "dnscrypt-proxy was already installed on this PC before Everstead, so Everstead won't change "
+    "its setup. Nothing was changed."
+)
+SHIELD_NOT_SET_UP_MESSAGE = "Tracker Shield isn't set up yet. Nothing was changed."
+
+
+def doh_stamp(address, host, path, props):
+    """A DNS stamp (the format dnscrypt-proxy uses to describe a server) for DoH."""
+    def lp(text):
+        data = text.encode("ascii")
+        return bytes([len(data)]) + data
+
+    data = b"\x02" + props.to_bytes(8, "little") + lp(address) + b"\x00" + lp(host) + lp(path)
+    return "sdns://" + base64.urlsafe_b64encode(data).decode("ascii").rstrip("=")
+
+
+def shield_config(provider):
+    address, host, path, props = SHIELD_PROVIDERS[provider]
+    lists = SHIELD["lists_dir"]
+    return "\n".join([
+        SHIELD_HEADER + " Everstead rewrites this file; change it from Everstead.",
+        "listen_addresses = []",
+        f"server_names = ['{provider}']",
+        "ipv4_servers = true",
+        "ipv6_servers = false",
+        "dnscrypt_servers = true",
+        "doh_servers = true",
+        "require_dnssec = false",
+        "require_nolog = false",
+        "require_nofilter = false",
+        "ignore_system_dns = true",
+        "fallback_resolvers = ['9.9.9.9:53']",
+        "netprobe_address = '9.9.9.9:53'",
+        "netprobe_timeout = 30",
+        "cache = true",
+        "log_files_max_size = 1",
+        "log_files_max_age = 1",
+        "log_files_max_backups = 0",
+        "",
+        "[blocked_names]",
+        f"blocked_names_file = '{lists}/blocked-names.txt'",
+        "",
+        "[allowed_names]",
+        f"allowed_names_file = '{lists}/allowed-names.txt'",
+        "",
+        "[static]",
+        f"[static.'{provider}']",
+        f"stamp = '{doh_stamp(address, host, path, props)}'",
+        "",
+    ])
+
+
+SHIELD_RESOLVED_TEXT = (
+    SHIELD_HEADER + "\n"
+    "# Delete this file and restart systemd-resolved to go back to your normal DNS.\n"
+    "[Resolve]\n"
+    f"DNS={SHIELD_LISTEN}\n"
+    "Domains=~.\n"
+)
+SHIELD_SERVICE_TEXT = (
+    SHIELD_HEADER + "\n"
+    "[Service]\n"
+    "ExecStart=\n"
+    f"ExecStart={DNSCRYPT} -config {SHIELD['config']}\n"
+)
+
+
+def write_root_file(path, text):
+    """Write a root-owned file atomically, never through a link."""
+    folder = os.path.dirname(path)
+    os.makedirs(folder, mode=0o755, exist_ok=True)
+    if os.path.islink(path) or os.path.islink(folder):
+        raise Result(False, f"{path} is a link, which isn't safe. Nothing was changed.", REFUSED)
+    temporary = path + ".everstead-new"
+    if os.path.lexists(temporary):
+        os.unlink(temporary)
+    fd = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o644)
+    with os.fdopen(fd, "w") as handle:
+        handle.write(text)
+    os.replace(temporary, path)
+
+
+def read_text(path):
+    try:
+        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW)
+    except OSError:
+        return None
+    with os.fdopen(fd, "r", errors="replace") as handle:
+        return handle.read()
+
+
+def remove_ours(path):
+    """Delete a file only if Everstead (or Horizon, before the rename) wrote it."""
+    text = read_text(path)
+    if text is not None and (text.startswith(SHIELD_HEADER) or text.startswith(OLD_SHIELD_HEADER)):
+        os.unlink(path)
+        return True
+    return False
+
+
+def shield_owner():
+    """The user who asked (pkexec sets PKEXEC_UID); never root."""
+    value = os.environ.get("PKEXEC_UID", "")
+    if not value.isdigit() or int(value) == 0:
+        raise Result(False, "Everstead's helper must be started by Everstead. Nothing was changed.", REFUSED)
+    return int(value)
+
+
+def ensure_lists(uid):
+    """The list folder belongs to the user, so Everstead can write the lists.
+
+    The helper only creates it and two empty files; it never reads them.
+    """
+    folder = SHIELD["lists_dir"]
+    os.makedirs(os.path.dirname(folder), mode=0o755, exist_ok=True)
+    if os.path.islink(folder) or (os.path.lexists(folder) and not os.path.isdir(folder)):
+        raise Result(False, f"{folder} isn't a normal folder, which isn't safe. Nothing was changed.", REFUSED)
+    if not os.path.isdir(folder):
+        os.mkdir(folder, 0o755)
+    os.chown(folder, uid, -1, follow_symlinks=False)
+    os.chmod(folder, 0o755)
+    for name in ("blocked-names.txt", "allowed-names.txt"):
+        try:
+            fd = os.open(os.path.join(folder, name), os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o644)
+        except FileExistsError:
+            continue
+        os.fchown(fd, uid, -1)
+        os.close(fd)
+
+
+def shield_installed():
+    return os.path.isfile(SHIELD["program"])
+
+
+def shield_ours():
+    return any(os.path.isfile(path) and not os.path.islink(path)
+               for path in (SHIELD["marker"], OLD_SHIELD["marker"]))
+
+
+def shield_on():
+    for path in (SHIELD["resolved_dropin"], OLD_SHIELD["resolved_dropin"]):
+        text = read_text(path)
+        if text is not None and (text.startswith(SHIELD_HEADER) or text.startswith(OLD_SHIELD_HEADER)):
+            return True
+    return False
+
+
+def remove_old_shield_files():
+    """Horizon's shield files from before the rename: removed, except the note that
+    Everstead installed dnscrypt-proxy, which becomes Everstead's note. Returns True
+    if Horizon's DNS file was there (DNS then needs restarting)."""
+    old_marker = OLD_SHIELD["marker"]
+    if os.path.isfile(old_marker) and not os.path.islink(old_marker):
+        if not os.path.exists(SHIELD["marker"]):
+            write_root_file(SHIELD["marker"], read_text(old_marker) or "dnscrypt-proxy\n")
+        os.unlink(old_marker)
+    files, dirs = browser_record(OLD_SHIELD["browser_record"])
+    texts = {path: text for _name, _signs, path, text in OLD_SHIELD_BROWSERS + SHIELD_BROWSERS}
+    for path in files:
+        if path in texts and read_text(path) == texts[path] and not os.path.islink(path):
+            os.unlink(path)
+    for folder in sorted(dirs, key=len, reverse=True):
+        try:
+            os.rmdir(folder)
+        except OSError:
+            pass
+    if os.path.lexists(OLD_SHIELD["browser_record"]) and not os.path.islink(OLD_SHIELD["browser_record"]):
+        os.unlink(OLD_SHIELD["browser_record"])
+    dns = remove_ours(OLD_SHIELD["resolved_dropin"])
+    for key in ("service_dropin", "config"):
+        remove_ours(OLD_SHIELD[key])
+    folder = OLD_SHIELD["lists_dir"]
+    if os.path.isdir(folder) and not os.path.islink(folder):
+        for name in ("blocked-names.txt", "allowed-names.txt"):
+            path = os.path.join(folder, name)
+            if os.path.lexists(path):
+                os.unlink(path)
+    log = OLD_SHIELD["blocked_log"]
+    if os.path.isfile(log) and not os.path.islink(log):
+        os.unlink(log)
+    for path in (OLD_SHIELD["config_dir"], OLD_SHIELD["lists_dir"]) + OLD_SYSTEM_FOLDERS:
+        try:
+            os.rmdir(path)
+        except OSError:
+            pass
+    return dns
+
+
+def systemctl(*args, timeout=60):
+    code, _output = run([SYSTEMCTL] + list(args), timeout)
+    return code == 0
+
+
+def dns_works(tries=3):
+    """One test lookup through systemd-resolved (a few tries while it warms up)."""
+    for attempt in range(tries):
+        code, _output = run([RESOLVECTL, "query", "--cache=no", "--legend=no", SHIELD_TEST_NAME], 15)
+        if code == 0:
+            return True
+        if attempt + 1 < tries:
+            time.sleep(2)
+    return False
+
+
+def protect_blocked_log():
+    """A blocked-names log left by an earlier Everstead is for root only
+    (dnscrypt-proxy made the file readable by everyone: found Dec 12)."""
+    path = SHIELD["blocked_log"]
+    try:
+        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW)
+    except OSError:
+        return
+    try:
+        os.fchmod(fd, 0o600)
+    finally:
+        os.close(fd)
+
+
+def clear_blocked_log():
+    """A blocked-names log left by an earlier Everstead goes when the shield is off."""
+    path = SHIELD["blocked_log"]
+    if os.path.isfile(path) and not os.path.islink(path):
+        os.truncate(path, 0)
+
+
+# ----------------------------------------------------------------------
+# Browser policy files from earlier Everstead versions, which turned off
+# Firefox, Chrome and Brave's own "secure DNS" while the shield was on. This
+# version never writes them; it only removes Everstead's own whenever DNS goes
+# back (Off, fallback, Remove, uninstall). A policy file someone else wrote is kept.
+# ----------------------------------------------------------------------
+
+FIREFOX_POLICY_TEXT = json.dumps(
+    {"policies": {"DNSOverHTTPS": {"Enabled": False, "Locked": True}}}, indent=2) + "\n"
+CHROMIUM_POLICY_TEXT = json.dumps({"DnsOverHttpsMode": "off"}, indent=2) + "\n"
+FLATPAK_ARCH = {"x86_64": "x86_64", "aarch64": "aarch64"}.get(os.uname().machine, os.uname().machine)
+
+# (name, any of these means it's installed, Everstead's policy file, its text)
+SHIELD_BROWSERS = [
+    ("Firefox", ("/var/lib/flatpak/app/org.mozilla.firefox",),
+     f"/var/lib/flatpak/extension/org.mozilla.firefox.systemconfig/{FLATPAK_ARCH}/stable/policies/policies.json",
+     FIREFOX_POLICY_TEXT),
+    ("Firefox", ("/usr/lib/firefox/firefox", "/snap/firefox"),
+     "/etc/firefox/policies/policies.json", FIREFOX_POLICY_TEXT),
+    ("Chrome", ("/var/lib/flatpak/app/com.google.Chrome", "/opt/google/chrome"),
+     "/etc/opt/chrome/policies/managed/everstead-shield.json", CHROMIUM_POLICY_TEXT),
+    ("Chromium", ("/usr/lib/chromium",),
+     "/etc/chromium/policies/managed/everstead-shield.json", CHROMIUM_POLICY_TEXT),
+    ("Chromium", ("/snap/chromium",),
+     "/etc/chromium-browser/policies/managed/everstead-shield.json", CHROMIUM_POLICY_TEXT),
+    ("Brave", ("/opt/brave.com/brave",),
+     "/etc/brave/policies/managed/everstead-shield.json", CHROMIUM_POLICY_TEXT),
+]
+
+# Horizon's policy files from before the rename (removed only if unchanged).
+OLD_SHIELD_BROWSERS = [
+    ("Firefox", ("/var/lib/flatpak/app/org.mozilla.firefox",),
+     f"/var/lib/flatpak/extension/org.mozilla.firefox.systemconfig/{FLATPAK_ARCH}/stable/policies/policies.json",
+     FIREFOX_POLICY_TEXT),
+    ("Firefox", ("/usr/lib/firefox/firefox", "/snap/firefox"),
+     "/etc/firefox/policies/policies.json", FIREFOX_POLICY_TEXT),
+    ("Chrome", ("/var/lib/flatpak/app/com.google.Chrome", "/opt/google/chrome"),
+     "/etc/opt/chrome/policies/managed/horizon-shield.json", CHROMIUM_POLICY_TEXT),
+    ("Chromium", ("/usr/lib/chromium",),
+     "/etc/chromium/policies/managed/horizon-shield.json", CHROMIUM_POLICY_TEXT),
+    ("Chromium", ("/snap/chromium",),
+     "/etc/chromium-browser/policies/managed/horizon-shield.json", CHROMIUM_POLICY_TEXT),
+    ("Brave", ("/opt/brave.com/brave",),
+     "/etc/brave/policies/managed/horizon-shield.json", CHROMIUM_POLICY_TEXT),
+]
+
+
+def browser_record(path=None):
+    try:
+        data = json.loads(read_text(path or SHIELD["browser_record"]) or "{}")
+    except ValueError:
+        data = {}
+    files = [f for f in data.get("files", []) if isinstance(f, str)]
+    dirs = [d for d in data.get("dirs", []) if isinstance(d, str)]
+    return files, dirs
+
+
+def unprotect_browsers():
+    """Remove only Everstead's own policy files, and only the folders it made."""
+    files, dirs = browser_record()
+    texts = {path: text for _name, _signs, path, text in SHIELD_BROWSERS}
+    for path in files:
+        if path in texts and read_text(path) == texts[path] and not os.path.islink(path):
+            os.unlink(path)
+    for folder in sorted(dirs, key=len, reverse=True):
+        try:
+            os.rmdir(folder)
+        except OSError:
+            pass
+    if os.path.lexists(SHIELD["browser_record"]):
+        os.unlink(SHIELD["browser_record"])
+
+
+def point_dns_back():
+    """Delete Everstead's resolved file and stop dnscrypt-proxy: DNS is as before."""
+    unprotect_browsers()
+    removed = remove_ours(SHIELD["resolved_dropin"])
+    removed = remove_old_shield_files() or removed
+    if removed:
+        systemctl("restart", "systemd-resolved.service")
+    if shield_ours():
+        systemctl("disable", "--now", "dnscrypt-proxy.service", "dnscrypt-proxy.socket")
+    clear_blocked_log()
+    return removed
+
+
+def write_shield_setup():
+    """Everstead's own files for dnscrypt-proxy (none of the package's are edited)."""
+    # Always rewritten (keeping the provider), so a config from an earlier
+    # version loses its blocked-names log.
+    write_root_file(SHIELD["config"], shield_config(current_provider()))
+    write_root_file(SHIELD["service_dropin"], SHIELD_SERVICE_TEXT)
+    mask = SHIELD["resolvconf_mask"]
+    if not os.path.lexists(mask):
+        os.symlink("/dev/null", mask)
+    systemctl("daemon-reload")
+
+
+def current_provider():
+    text = read_text(SHIELD["config"]) or ""
+    found = re.search(r"^server_names = \['([a-z0-9]+)'\]$", text, re.MULTILINE)
+    return found.group(1) if found and found.group(1) in SHIELD_PROVIDERS else SHIELD_DEFAULT_PROVIDER
+
+
+def install_dnscrypt():
+    check_apt_lock()
+    say("Installing the blocker (dnscrypt-proxy)…")
+    write_root_file(SHIELD["marker"], SHIELD_HEADER + "\n")
+    code, output = run([APT_GET, "install", "-y", "--no-install-recommends", "dnscrypt-proxy"], None)
+    if code != 0 or not shield_installed():
+        if not shield_installed():
+            remove_shield_files()
+        if apt_lock_error(output):
+            raise Result(False, APT_BUSY_MESSAGE, APT_BUSY)
+        if network_problem(output):
+            raise Result(False, "Couldn't download the blocker. Check that you're online, then "
+                         "try again. Your DNS wasn't changed.", FAILED)
+        raise Result(False, "Couldn't install the blocker. Your DNS wasn't changed.", FAILED)
+    # Belt and braces: if anything still registered dnscrypt-proxy on the
+    # loopback link (the resolvconf companion), take it off again.
+    code, output = run([RESOLVECTL, "dns", "lo"], 15)
+    if code == 0 and SHIELD_LISTEN in output:
+        run([RESOLVECTL, "revert", "lo"], 15)
+
+
+def remove_shield_files(keep_marker=False):
+    """Delete Everstead's shield files. keep_marker keeps the note that Everstead installed
+    dnscrypt-proxy (package removal while dnscrypt-proxy stays installed)."""
+    for key in ("service_dropin", "config") + (() if keep_marker else ("marker",)):
+        remove_ours(SHIELD[key])
+    for folder in (os.path.dirname(SHIELD["service_dropin"]), SHIELD["config_dir"],
+                   os.path.dirname(SHIELD["config_dir"])):
+        try:
+            os.rmdir(folder)
+        except OSError:
+            pass
+    mask = SHIELD["resolvconf_mask"]
+    if os.path.islink(mask) and os.readlink(mask) == "/dev/null":
+        os.unlink(mask)
+    folder = SHIELD["lists_dir"]
+    if os.path.isdir(folder) and not os.path.islink(folder):
+        for name in ("blocked-names.txt", "allowed-names.txt"):
+            path = os.path.join(folder, name)
+            if os.path.lexists(path):
+                os.unlink(path)
+        for path in (folder, os.path.dirname(folder)):
+            try:
+                os.rmdir(path)
+            except OSError:
+                pass
+    log = SHIELD["blocked_log"]
+    if os.path.isfile(log) and not os.path.islink(log):
+        os.unlink(log)
+    systemctl("daemon-reload")
+
+
+def start_dnscrypt():
+    systemctl("enable", "dnscrypt-proxy.socket")
+    systemctl("start", "dnscrypt-proxy.socket")
+    return systemctl("restart", "dnscrypt-proxy.service")
+
+
+def do_shield_turn_on():
+    uid = shield_owner()
+    if shield_installed() and not shield_ours():
+        raise Result(False, SHIELD_NOT_OURS_MESSAGE, FAILED)
+    say("Setting up Tracker Shield…")
+    remove_old_shield_files()          # Horizon's, from before the rename
+    write_shield_setup()
+    ensure_lists(uid)
+    if not shield_installed():
+        install_dnscrypt()
+    say("Starting the blocker…")
+    if not start_dnscrypt():
+        point_dns_back()
+        raise Result(False, "The blocker didn't start, so your DNS wasn't changed.", FAILED)
+    protect_blocked_log()
+    say("Pointing your PC's DNS at the shield…")
+    write_root_file(SHIELD["resolved_dropin"], SHIELD_RESOLVED_TEXT)
+    systemctl("restart", "systemd-resolved.service")
+    say("Checking that websites still work…")
+    if not dns_works():
+        point_dns_back()
+        raise Result(False, SHIELD_FALLBACK_MESSAGE, FAILED, extra={"fell_back": True})
+    return Result(True, "Tracker Shield is on. Ads and trackers are blocked for every app on "
+                        "this PC.", DONE)
+
+
+def do_shield_turn_off():
+    if not shield_on():
+        point_dns_back()
+        return Result(True, "Tracker Shield is off. Your DNS is how it was before.", DONE)
+    say("Putting your normal DNS back…")
+    point_dns_back()
+    return Result(True, "Tracker Shield is off. Your DNS is back to exactly how it was.", DONE)
+
+
+def do_shield_reload():
+    """Read the lists again (after Everstead changed them). Falls back if DNS breaks."""
+    if not shield_ours():
+        raise Result(False, SHIELD_NOT_SET_UP_MESSAGE, FAILED)
+    if not shield_on():
+        return Result(True, "Saved. It takes effect when Tracker Shield is on.", DONE)
+    say("Reloading the lists…")
+    if not systemctl("restart", "dnscrypt-proxy.service") or not dns_works():
+        point_dns_back()
+        raise Result(False, SHIELD_FALLBACK_MESSAGE, FAILED, extra={"fell_back": True})
+    protect_blocked_log()
+    return Result(True, "Done. Tracker Shield is using the new lists.", DONE)
+
+
+def use_provider(provider):
+    if not shield_ours():
+        raise Result(False, SHIELD_NOT_SET_UP_MESSAGE, FAILED)
+    name = SHIELD_PROVIDER_NAMES[provider]
+    before = current_provider()
+    write_root_file(SHIELD["config"], shield_config(provider))
+    if not shield_on():
+        return Result(True, f"Tracker Shield will use {name} when it's on.", DONE)
+    say(f"Switching to {name}…")
+    if systemctl("restart", "dnscrypt-proxy.service") and dns_works():
+        return Result(True, f"Tracker Shield now uses {name}.", DONE)
+    write_root_file(SHIELD["config"], shield_config(before))
+    if systemctl("restart", "dnscrypt-proxy.service") and dns_works():
+        raise Result(False, f"Couldn't reach {name}, so Tracker Shield stays with "
+                            f"{SHIELD_PROVIDER_NAMES[before]}.", FAILED)
+    point_dns_back()
+    raise Result(False, SHIELD_FALLBACK_MESSAGE, FAILED, extra={"fell_back": True})
+
+
+def do_shield_remove():
+    if shield_installed() and not shield_ours():
+        point_dns_back()
+        raise Result(False, SHIELD_NOT_OURS_MESSAGE, FAILED)
+    say("Putting your normal DNS back…")
+    point_dns_back()
+    if shield_installed():
+        check_apt_lock()
+        say("Removing the blocker (dnscrypt-proxy)…")
+        code, output = run([APT_GET, "purge", "-y", "dnscrypt-proxy"], None)
+        if code != 0:
+            if apt_lock_error(output):
+                raise Result(False, APT_BUSY_MESSAGE, APT_BUSY)
+            raise Result(False, "Tracker Shield is off and your DNS is as before, but the blocker "
+                                "couldn't be removed. Try again later.", FAILED)
+    remove_shield_files()
+    return Result(True, "Tracker Shield and its blocker are removed. Your DNS is exactly how it "
+                        "was before.", DONE)
+
+
+SHIELD_HANDLERS = {
+    "turn_on_tracker_shield": do_shield_turn_on,
+    "turn_off_tracker_shield": do_shield_turn_off,
+    "remove_tracker_shield": do_shield_remove,
+    "reload_tracker_shield": do_shield_reload,
+    "shield_use_quad9": lambda: use_provider("quad9"),
+    "shield_use_mullvad": lambda: use_provider("mullvad"),
+    "shield_use_adguard": lambda: use_provider("adguard"),
+}
+
+
+# ----------------------------------------------------------------------
+# A restore point before updates (Dec 13: keep the user's Timeshift setup as it
+# is; mark Everstead's own points and remove only those, keeping the last 3)
+# ----------------------------------------------------------------------
+
+UPDATE_POINT_TAG = "Everstead: before updates"
+# Points Horizon made before the rename still count for "keep the last 3".
+UPDATE_POINT_TAGS = (UPDATE_POINT_TAG, "Horizon: before updates")
+UPDATE_POINTS_KEPT = 3
+UPDATE_POINTS = {"record": "/var/lib/everstead/update-restore-points.json",
+                 "old_record": "/var/lib/horizon/update-restore-points.json"}
+UPDATE_POINT_TIMEOUT = 3 * 3600
+UPDATE_POINT_POLL = 30.0
+LISTED_POINT = re.compile(r"^\s*\d+\s+>\s+(\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2})(.*)$")
+TAG_WORD = re.compile(r"[OBHDWM]{1,6}")
+PERCENT_DONE = re.compile(
+    r"(\d{1,3})(?:\.\d+)?\s*%\s*complete(?:\s*\(([^)]{1,40}?)(?:\s+remaining)?\))?")
+TIMESHIFT_BUSY_MESSAGE = "Timeshift is open or busy. Close it (or wait for its snapshot to finish), then try again."
+UPDATE_POINT_SEEN = {"proc": "/proc", "mounts": "/proc/self/mounts"}
+
+
+def timeshift_busy():
+    """Timeshift's own window or a snapshot is running (it then holds the backup drive
+    mounted at /run/timeshift/<pid>/backup, so --list can't reach it; Dec 14)."""
+    me = os.getpid()
+    try:
+        names = os.listdir(UPDATE_POINT_SEEN["proc"])
+    except OSError:
+        names = []
+    for name in names:
+        if not name.isdigit() or int(name) == me:
+            continue
+        comm = read_text(os.path.join(UPDATE_POINT_SEEN["proc"], name, "comm")) or ""
+        if comm.strip().startswith("timeshift"):
+            return True
+    mounts = read_text(UPDATE_POINT_SEEN["mounts"]) or ""
+    return any(len(line.split()) > 1 and line.split()[1].startswith("/run/timeshift/")
+               for line in mounts.splitlines())
+
+
+NO_DRIVE_MESSAGE = (
+    "Couldn't reach the drive your restore points are saved on. Check that it's connected "
+    "and switched on. No restore point was made."
+)
+
+
+def listed_points(output):
+    """[(name, tags, description)] from timeshift --list output."""
+    found = []
+    for line in output.splitlines():
+        match = LISTED_POINT.match(line)
+        if not match:
+            continue
+        words = match.group(2).split()
+        tags = set()
+        while words and TAG_WORD.fullmatch(words[0]):
+            tags.update(words.pop(0))
+        found.append((match.group(1), frozenset(tags), " ".join(words)))
+    return found
+
+
+def list_points():
+    code, output = run(ACTIONS["list_restore_points"], TIMEOUTS["list_restore_points"])
+    if code != 0:
+        raise Result(False, TIMESHIFT_BUSY_MESSAGE if timeshift_busy() else NO_DRIVE_MESSAGE,
+                     NO_RESTORE_POINT)
+    return listed_points(output)
+
+
+def read_update_record():
+    """The restore points made before updates: Everstead's record, plus Horizon's
+    from before the rename (until the package's scripts merge it)."""
+    names = []
+    for key in ("record", "old_record"):
+        try:
+            data = json.loads(read_text(UPDATE_POINTS[key]) or "{}")
+        except ValueError:
+            continue
+        for name in (data.get("points", []) if isinstance(data, dict) else []):
+            if isinstance(name, str) and SNAPSHOT_NAME.fullmatch(name) and name not in names:
+                names.append(name)
+    return names
+
+
+def make_point_with_progress():
+    """Run timeshift --create, passing on how far it is. Returns (code, output)."""
+    argv = [TIMESHIFT, "--create", "--comments", UPDATE_POINT_TAG, "--scripted"]
+    if not os.path.isfile(argv[0]):
+        return None, ""
+    try:
+        process = subprocess.Popen(argv, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                                   stderr=subprocess.STDOUT, env=dict(CLEAN_ENV), cwd="/")
+    except OSError:
+        return None, ""
+    seen, shown = [], []
+
+    def read():
+        buffer = b""
+        while True:
+            chunk = process.stdout.read1(4096) if hasattr(process.stdout, "read1") else process.stdout.read(4096)
+            if not chunk:
+                break
+            buffer += chunk
+            parts = re.split(rb"[\r\n]", buffer)
+            buffer = parts.pop()
+            for part in parts:
+                text = part.decode("utf-8", "replace").strip()
+                if not text:
+                    continue
+                seen.append(text)
+                if not PERCENT_DONE.search(text) or len(seen) % 50 == 0:
+                    print("  " + text, flush=True)          # for "Show details"
+                match = PERCENT_DONE.search(text)
+                if match and match.group(1) not in shown:
+                    shown.append(match.group(1))
+                    left = f" (about {match.group(2)} left)" if match.group(2) else ""
+                    say(f"Making a restore point: {match.group(1)}%{left}")
+        if buffer.strip():
+            seen.append(buffer.decode("utf-8", "replace").strip())
+
+    reader = threading.Thread(target=read, daemon=True)
+    reader.start()
+    started = time.monotonic()
+    while reader.is_alive():
+        reader.join(UPDATE_POINT_POLL)
+        minutes = int((time.monotonic() - started) // 60)
+        if time.monotonic() - started > UPDATE_POINT_TIMEOUT:
+            process.kill()
+            reader.join(5)
+            return None, "\n".join(seen)
+        if reader.is_alive() and not shown and minutes >= 1:
+            say(f"Making a restore point… {minutes} min so far. "
+                "This usually takes a few minutes; the first one can take much longer.")
+    process.wait()
+    return process.returncode, "\n".join(seen)
+
+
+def do_create_update_restore_point():
+    if not timeshift_ready():
+        raise Result(False, "Restore points aren't set up, so no restore point was made.",
+                     NO_RESTORE_POINT)
+    if timeshift_busy():
+        raise Result(False, TIMESHIFT_BUSY_MESSAGE, NO_RESTORE_POINT)
+    say("Checking the drive your restore points are saved on…")
+    before = {name for name, _tags, _text in list_points()}
+    say("Making a restore point. This usually takes a few minutes…")
+    code, output = make_point_with_progress()
+    if code != 0:
+        raise Result(False, "Couldn't make a restore point. If your restore points are saved "
+                            "on another drive, check that it's connected and switched on.",
+                     NO_RESTORE_POINT)
+    after = list_points()
+    made = [name for name, _tags, text in after if name not in before and text == UPDATE_POINT_TAG]
+    record = read_update_record()
+    record += [name for name in made if name not in record]
+    # Only points Everstead made itself, still with its own description and
+    # only the "on demand" tag (not also one of Timeshift's scheduled ones).
+    mine = sorted(name for name, tags, text in after
+                  if name in record and text in UPDATE_POINT_TAGS and tags == {"O"})
+    removed = []
+    for name in mine[:-UPDATE_POINTS_KEPT]:
+        say("Removing an older “before updates” restore point…")
+        gone, _ = run([TIMESHIFT, "--delete", "--snapshot", name, "--scripted"], 1800)
+        if gone == 0:
+            removed.append(name)
+    present = {name for name, _tags, _text in after}
+    record = [name for name in record if name in present and name not in removed]
+    write_root_file(UPDATE_POINTS["record"], json.dumps({"points": record}, indent=2) + "\n")
+    if os.path.isfile(UPDATE_POINTS["old_record"]) and not os.path.islink(UPDATE_POINTS["old_record"]):
+        os.unlink(UPDATE_POINTS["old_record"])      # merged into Everstead's record above
+    message = "Restore point made."
+    if removed:
+        message += (f" {len(removed)} older “before updates” restore point"
+                    f"{'s were' if len(removed) > 1 else ' was'} removed; Everstead keeps its last "
+                    f"{UPDATE_POINTS_KEPT}.")
+    return Result(True, message, DONE, restore_point=True,
+                  extra={"made": made, "removed": removed})
+
+
+HANDLERS = {
+    "clean_package_cache": do_clean_package_cache,
+    "remove_unused_packages": do_remove_unused_packages,
+    "refresh_software_lists": do_refresh_software_lists,
+    "create_restore_point": do_create_restore_point,
+    "list_restore_points": do_list_restore_points,
+    "vacuum_journal": do_vacuum_journal,
+}
+HANDLERS.update(SHIELD_HANDLERS)
+HANDLERS["create_update_restore_point"] = do_create_update_restore_point
+
+
+def do_package_cleanup():
+    """Run by the .deb when Everstead is removed (dpkg prerm, as root; Dec 14).
+
+    Undoes Tracker Shield's system-wide changes: normal DNS back, Everstead's
+    browser policies removed, dnscrypt-proxy switched off, and Everstead's own
+    files for it deleted (and any of Horizon's left from before the rename). apt is busy removing Everstead at that moment, so
+    dnscrypt-proxy itself can't be uninstalled here: it is left switched off.
+    Restore points, the vault and every user's files are never touched.
+    """
+    installed_by_us = shield_installed() and shield_ours()
+    point_dns_back()
+    # Keep the note that Everstead installed dnscrypt-proxy while it stays installed, so a
+    # reinstalled Everstead can use it again (Dec 14). It goes on "apt purge everstead",
+    # or when dnscrypt-proxy itself is removed (the package's trigger).
+    remove_shield_files(keep_marker=installed_by_us)
+    if installed_by_us:
+        message = ("Tracker Shield is off and your DNS is as before. dnscrypt-proxy, which Everstead "
+                   "installed for it, is switched off and kept, so Everstead can use it again if you "
+                   "reinstall it. To uninstall it too, type in Terminal: sudo apt purge dnscrypt-proxy")
+        notify_desktop("Everstead is uninstalled", message)
+        return Result(True, message, DONE)
+    return Result(True, "Everstead's system changes are undone. Your DNS is as before.", DONE)
+
+
+def do_package_migrate():
+    """Run by the .deb after installing Everstead over Horizon (postinst, as root;
+    Dec 19). Moves Horizon's system records to Everstead's names: the note
+    that dnscrypt-proxy was installed by Horizon, and the list of restore points
+    made before updates (so "keep the last 3" still counts Everstead's). Any of
+    Horizon's shield files still in use are left alone: Off and Turn on clean
+    them up. Empty Horizon system folders are removed."""
+    old_marker = OLD_SHIELD["marker"]
+    if os.path.isfile(old_marker) and not os.path.islink(old_marker):
+        if os.path.exists(DNSCRYPT) and not os.path.exists(SHIELD["marker"]):
+            write_root_file(SHIELD["marker"], read_text(old_marker) or "dnscrypt-proxy\n")
+        os.unlink(old_marker)
+    old_record = UPDATE_POINTS["old_record"]
+    if os.path.isfile(old_record) and not os.path.islink(old_record):
+        write_root_file(UPDATE_POINTS["record"],
+                        json.dumps({"points": read_update_record()}, indent=2) + "\n")
+        os.unlink(old_record)
+    for path in (OLD_SHIELD["config_dir"], OLD_SHIELD["lists_dir"]) + OLD_SYSTEM_FOLDERS:
+        try:
+            os.rmdir(path)
+        except OSError:
+            pass
+    return Result(True, "Horizon's system records now belong to Everstead.", DONE)
+
+
+def notify_desktop(title, body):
+    """Show a desktop notification to each signed-in person. The Software app hides
+    messages from package scripts, so this is how they see it. Fixed text only;
+    quietly skipped when there's no desktop. Returns how many were shown."""
+    assert '"' not in title + body and "\\" not in title + body
+    if not os.path.isfile(GDBUS):
+        return 0
+    try:
+        names = sorted(os.listdir(RUN_USER))
+    except OSError:
+        return 0
+    shown = 0
+    for name in names:
+        if not name.isdigit() or int(name) < 1000:
+            continue
+        bus = os.path.join(RUN_USER, name, "bus")
+        if not os.path.exists(bus):
+            continue
+        try:
+            user = pwd.getpwuid(int(name)).pw_name
+        except KeyError:
+            continue
+        code, _output = run([RUNUSER, "-u", user, "--", ENV, "DBUS_SESSION_BUS_ADDRESS=unix:path=" + bus,
+                             GDBUS, "call", "--session", "--dest", "org.freedesktop.Notifications",
+                             "--object-path", "/org/freedesktop/Notifications",
+                             "--method", "org.freedesktop.Notifications.Notify",
+                             '"Everstead"', "0", '"com.honeyhenhomestead.Everstead"', '"' + title + '"', '"' + body + '"',
+                             "[]", "{}", "0"], 10)
+        shown += code == 0
+    return shown
+
+
+# Only for the .deb's removal script, run directly as root by dpkg: never through
+# pkexec (so never from Everstead or by a user), and not in the polkit policy.
+PACKAGE_HANDLERS = {"package_cleanup": do_package_cleanup, "package_migrate": do_package_migrate}
+
+
+def main(argv, euid=None):
+    os.umask(0o022)
+    if (len(argv) == 2 and argv[1] in PACKAGE_HANDLERS and "PKEXEC_UID" not in os.environ
+            and (os.geteuid() if euid is None else euid) == 0):
+        try:
+            return finish(PACKAGE_HANDLERS[argv[1]]())
+        except Result as raised:
+            return finish(raised)
+        except Exception as error:  # Always end with the JSON line.
+            print("  " + type(error).__name__ + ": " + str(error), flush=True)
+            return finish(Result(False, "Something went wrong in Everstead's helper.", FAILED))
+    if len(argv) != 2 or argv[1] not in HANDLERS:
+        return finish(Result(False, "Everstead's helper refused an unknown request. Nothing was changed.", REFUSED))
+    if (os.geteuid() if euid is None else euid) != 0:
+        return finish(Result(False, "Everstead's helper must be started with pkexec. Nothing was changed.", REFUSED))
+    try:
+        result = HANDLERS[argv[1]]()
+    except Result as raised:
+        result = raised
+    except Exception as error:  # Always end with the JSON line.
+        print("  " + type(error).__name__ + ": " + str(error), flush=True)
+        result = Result(False, "Something went wrong in Everstead's helper.", FAILED)
+    return finish(result)
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

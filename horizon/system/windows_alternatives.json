@@ -1,0 +1,1244 @@
+{
+  "about": "Common Windows programs and what to use on Linux instead. 'match' words are compared with the program's file name and its version information (a trailing * means 'starts with'). 'kind': alternative (use a Linux app), same (the same app exists for Linux), steam (works best through Steam), horizon (Everstead does this itself). App ids are AppStream ids, checked against the Ubuntu and Flathub catalogs on Zorin OS 18 on Dec 5, 2026.",
+  "programs": [
+    {
+      "name": "Notepad++",
+      "match": [
+        "notepad++",
+        "notepad plus plus",
+        "npp*"
+      ],
+      "kind": "alternative",
+      "reason": "Kate and Text Editor are free text and code editors that open the same files.",
+      "alternatives": [
+        {
+          "id": "org.kde.kate",
+          "name": "Kate",
+          "same_files": true
+        },
+        {
+          "id": "org.gnome.TextEditor",
+          "name": "Text Editor",
+          "same_files": true
+        }
+      ],
+      "company": [
+        "Don HO"
+      ]
+    },
+    {
+      "name": "Notepad",
+      "match": [
+        "notepad"
+      ],
+      "kind": "alternative",
+      "reason": "Text Editor is the simple Linux equivalent.",
+      "alternatives": [
+        {
+          "id": "org.gnome.TextEditor",
+          "name": "Text Editor",
+          "same_files": true
+        },
+        {
+          "id": "org.kde.kate",
+          "name": "Kate",
+          "same_files": true
+        }
+      ]
+    },
+    {
+      "name": "Paint.NET",
+      "match": [
+        "paint.net",
+        "paint net",
+        "paintdotnet"
+      ],
+      "kind": "alternative",
+      "reason": "Pinta was made to work like Paint.NET.",
+      "alternatives": [
+        {
+          "id": "com.github.PintaProject.Pinta",
+          "name": "Pinta",
+          "same_files": false
+        },
+        {
+          "id": "org.kde.krita",
+          "name": "Krita",
+          "same_files": false
+        }
+      ],
+      "company": [
+        "dotPDN"
+      ]
+    },
+    {
+      "name": "Microsoft Paint",
+      "match": [
+        "mspaint",
+        "paint"
+      ],
+      "kind": "alternative",
+      "reason": "Pinta is a simple drawing and photo app.",
+      "alternatives": [
+        {
+          "id": "com.github.PintaProject.Pinta",
+          "name": "Pinta",
+          "same_files": false
+        },
+        {
+          "id": "org.kde.kolourpaint",
+          "name": "KolourPaint",
+          "same_files": false
+        }
+      ]
+    },
+    {
+      "name": "Adobe Photoshop",
+      "match": [
+        "photoshop"
+      ],
+      "kind": "alternative",
+      "reason": "GIMP edits photos and opens Photoshop files (most layers); Krita is made for drawing.",
+      "alternatives": [
+        {
+          "id": "org.gimp.GIMP",
+          "name": "GIMP",
+          "same_files": true
+        },
+        {
+          "id": "org.kde.krita",
+          "name": "Krita",
+          "same_files": false
+        }
+      ]
+    },
+    {
+      "name": "Adobe Lightroom",
+      "match": [
+        "lightroom"
+      ],
+      "kind": "alternative",
+      "reason": "darktable and RawTherapee edit camera photos (RAW).",
+      "alternatives": [
+        {
+          "id": "org.darktable.Darktable",
+          "name": "darktable",
+          "same_files": true
+        },
+        {
+          "id": "com.rawtherapee.RawTherapee",
+          "name": "RawTherapee",
+          "same_files": true
+        }
+      ]
+    },
+    {
+      "name": "Adobe Illustrator",
+      "match": [
+        "illustrator"
+      ],
+      "kind": "alternative",
+      "reason": "Inkscape draws vector graphics and opens SVG and PDF.",
+      "alternatives": [
+        {
+          "id": "org.inkscape.Inkscape",
+          "name": "Inkscape",
+          "same_files": false
+        }
+      ]
+    },
+    {
+      "name": "Adobe Acrobat Reader",
+      "match": [
+        "acrobat",
+        "acrord*",
+        "adobe reader",
+        "reader dc"
+      ],
+      "kind": "alternative",
+      "reason": "Your computer can already open PDF files; Okular can also fill in forms and add notes.",
+      "alternatives": [
+        {
+          "id": "org.gnome.Papers",
+          "name": "Papers",
+          "same_files": true
+        },
+        {
+          "id": "org.kde.okular",
+          "name": "Okular",
+          "same_files": true
+        }
+      ]
+    },
+    {
+      "name": "Foxit PDF Reader",
+      "match": [
+        "foxit"
+      ],
+      "kind": "alternative",
+      "reason": "Okular reads PDFs, fills in forms and adds notes.",
+      "alternatives": [
+        {
+          "id": "org.kde.okular",
+          "name": "Okular",
+          "same_files": true
+        },
+        {
+          "id": "org.gnome.Papers",
+          "name": "Papers",
+          "same_files": true
+        }
+      ]
+    },
+    {
+      "name": "Adobe Premiere",
+      "match": [
+        "premiere"
+      ],
+      "kind": "alternative",
+      "reason": "Kdenlive and Shotcut are free video editors.",
+      "alternatives": [
+        {
+          "id": "org.kde.kdenlive",
+          "name": "Kdenlive",
+          "same_files": false
+        },
+        {
+          "id": "org.shotcut.Shotcut",
+          "name": "Shotcut",
+          "same_files": false
+        }
+      ]
+    },
+    {
+      "name": "Microsoft Office",
+      "match": [
+        "microsoft office",
+        "office setup",
+        "officesetup",
+        "office365*",
+        "o365*",
+        "microsoft word",
+        "winword",
+        "microsoft excel",
+        "excel",
+        "powerpoint"
+      ],
+      "kind": "alternative",
+      "reason": "LibreOffice and ONLYOFFICE open and save Word, Excel and PowerPoint files.",
+      "alternatives": [
+        {
+          "id": "org.libreoffice.LibreOffice",
+          "name": "LibreOffice",
+          "same_files": true
+        },
+        {
+          "id": "org.onlyoffice.desktopeditors",
+          "name": "ONLYOFFICE",
+          "same_files": true
+        }
+      ]
+    },
+    {
+      "name": "Microsoft Outlook",
+      "match": [
+        "outlook"
+      ],
+      "kind": "alternative",
+      "reason": "Thunderbird and Evolution handle email, calendars and contacts.",
+      "alternatives": [
+        {
+          "id": "org.mozilla.Thunderbird",
+          "name": "Thunderbird",
+          "same_files": false
+        },
+        {
+          "id": "org.gnome.Evolution",
+          "name": "Evolution",
+          "same_files": false
+        }
+      ]
+    },
+    {
+      "name": "Microsoft Teams",
+      "match": [
+        "teams",
+        "msteams*"
+      ],
+      "kind": "alternative",
+      "reason": "Teams works in your web browser; Teams for Linux is a free app for it.",
+      "alternatives": [
+        {
+          "id": "com.github.IsmaelMartinez.teams_for_linux",
+          "name": "Teams for Linux",
+          "same_files": false
+        }
+      ]
+    },
+    {
+      "name": "Microsoft Visio",
+      "match": [
+        "visio"
+      ],
+      "kind": "alternative",
+      "reason": "draw.io makes diagrams and flowcharts.",
+      "alternatives": [
+        {
+          "id": "com.jgraph.drawio.desktop",
+          "name": "draw.io",
+          "same_files": false
+        }
+      ]
+    },
+    {
+      "name": "iTunes",
+      "match": [
+        "itunes*"
+      ],
+      "kind": "alternative",
+      "reason": "Rhythmbox and Strawberry play and organise your music.",
+      "alternatives": [
+        {
+          "id": "org.gnome.Rhythmbox3",
+          "name": "Rhythmbox",
+          "same_files": false
+        },
+        {
+          "id": "org.strawberrymusicplayer.strawberry",
+          "name": "Strawberry",
+          "same_files": false
+        }
+      ]
+    },
+    {
+      "name": "Windows Media Player",
+      "match": [
+        "wmplayer",
+        "windows media player"
+      ],
+      "kind": "alternative",
+      "reason": "VLC plays almost every video and music file.",
+      "alternatives": [
+        {
+          "id": "org.videolan.VLC",
+          "name": "VLC",
+          "same_files": true
+        },
+        {
+          "id": "org.gnome.Totem",
+          "name": "Videos",
+          "same_files": false
+        }
+      ]
+    },
+    {
+      "name": "Winamp",
+      "match": [
+        "winamp*"
+      ],
+      "kind": "alternative",
+      "reason": "Strawberry and Rhythmbox are music players.",
+      "alternatives": [
+        {
+          "id": "org.strawberrymusicplayer.strawberry",
+          "name": "Strawberry",
+          "same_files": false
+        },
+        {
+          "id": "org.gnome.Rhythmbox3",
+          "name": "Rhythmbox",
+          "same_files": false
+        }
+      ]
+    },
+    {
+      "name": "foobar2000",
+      "match": [
+        "foobar2000*"
+      ],
+      "kind": "alternative",
+      "reason": "Strawberry is a music player for large collections.",
+      "alternatives": [
+        {
+          "id": "org.strawberrymusicplayer.strawberry",
+          "name": "Strawberry",
+          "same_files": false
+        },
+        {
+          "id": "org.gnome.Rhythmbox3",
+          "name": "Rhythmbox",
+          "same_files": false
+        }
+      ]
+    },
+    {
+      "name": "7-Zip",
+      "match": [
+        "7-zip",
+        "7zip",
+        "7z*"
+      ],
+      "kind": "alternative",
+      "reason": "Your computer can already open zip files; PeaZip also opens 7z and RAR.",
+      "alternatives": [
+        {
+          "id": "org.gnome.FileRoller",
+          "name": "Archive Manager",
+          "same_files": true
+        },
+        {
+          "id": "io.github.peazip.PeaZip",
+          "name": "PeaZip",
+          "same_files": true
+        }
+      ],
+      "company": [
+        "Igor Pavlov"
+      ]
+    },
+    {
+      "name": "WinRAR",
+      "match": [
+        "winrar*",
+        "wrar*"
+      ],
+      "kind": "alternative",
+      "reason": "PeaZip and Archive Manager open RAR and zip files.",
+      "alternatives": [
+        {
+          "id": "io.github.peazip.PeaZip",
+          "name": "PeaZip",
+          "same_files": true
+        },
+        {
+          "id": "org.gnome.FileRoller",
+          "name": "Archive Manager",
+          "same_files": true
+        }
+      ]
+    },
+    {
+      "name": "WinZip",
+      "match": [
+        "winzip*"
+      ],
+      "kind": "alternative",
+      "reason": "Your computer can already open zip files.",
+      "alternatives": [
+        {
+          "id": "org.gnome.FileRoller",
+          "name": "Archive Manager",
+          "same_files": true
+        },
+        {
+          "id": "io.github.peazip.PeaZip",
+          "name": "PeaZip",
+          "same_files": true
+        }
+      ]
+    },
+    {
+      "name": "PuTTY",
+      "match": [
+        "putty*"
+      ],
+      "kind": "alternative",
+      "reason": "Remmina connects to other computers (SSH, remote desktop).",
+      "alternatives": [
+        {
+          "id": "org.remmina.Remmina",
+          "name": "Remmina",
+          "same_files": false
+        }
+      ]
+    },
+    {
+      "name": "WinSCP",
+      "match": [
+        "winscp*"
+      ],
+      "kind": "alternative",
+      "reason": "FileZilla copies files to and from servers.",
+      "alternatives": [
+        {
+          "id": "org.filezillaproject.Filezilla",
+          "name": "FileZilla",
+          "same_files": false
+        }
+      ]
+    },
+    {
+      "name": "TeamViewer",
+      "match": [
+        "teamviewer*"
+      ],
+      "kind": "alternative",
+      "reason": "AnyDesk and Remmina give remote help and remote desktop.",
+      "alternatives": [
+        {
+          "id": "com.anydesk.Anydesk",
+          "name": "AnyDesk",
+          "same_files": false
+        },
+        {
+          "id": "org.remmina.Remmina",
+          "name": "Remmina",
+          "same_files": false
+        }
+      ]
+    },
+    {
+      "name": "IrfanView",
+      "match": [
+        "irfanview*",
+        "iview*"
+      ],
+      "kind": "alternative",
+      "reason": "Image Viewer and nomacs show your photos.",
+      "alternatives": [
+        {
+          "id": "org.gnome.Loupe",
+          "name": "Image Viewer",
+          "same_files": false
+        },
+        {
+          "id": "org.nomacs.ImageLounge",
+          "name": "nomacs",
+          "same_files": false
+        }
+      ]
+    },
+    {
+      "name": "uTorrent",
+      "match": [
+        "utorrent*",
+        "bittorrent"
+      ],
+      "kind": "alternative",
+      "reason": "qBittorrent is a free download app without adverts.",
+      "alternatives": [
+        {
+          "id": "org.qbittorrent.qBittorrent",
+          "name": "qBittorrent",
+          "same_files": false
+        },
+        {
+          "id": "com.transmissionbt.Transmission",
+          "name": "Transmission",
+          "same_files": false
+        }
+      ]
+    },
+    {
+      "name": "ImgBurn",
+      "match": [
+        "imgburn*"
+      ],
+      "kind": "alternative",
+      "reason": "Brasero burns CDs and DVDs.",
+      "alternatives": [
+        {
+          "id": "org.gnome.Brasero",
+          "name": "Brasero",
+          "same_files": false
+        }
+      ]
+    },
+    {
+      "name": "Rufus",
+      "match": [
+        "rufus*"
+      ],
+      "kind": "alternative",
+      "reason": "Impression writes a system image to a USB stick.",
+      "alternatives": [
+        {
+          "id": "io.gitlab.adhami3310.Impression",
+          "name": "Impression",
+          "same_files": false
+        }
+      ]
+    },
+    {
+      "name": "balenaEtcher",
+      "match": [
+        "balenaetcher*",
+        "etcher"
+      ],
+      "kind": "alternative",
+      "reason": "Impression writes a system image to a USB stick.",
+      "alternatives": [
+        {
+          "id": "io.gitlab.adhami3310.Impression",
+          "name": "Impression",
+          "same_files": false
+        }
+      ]
+    },
+    {
+      "name": "Snipping Tool / Greenshot",
+      "match": [
+        "greenshot*",
+        "snagit*",
+        "lightshot*"
+      ],
+      "kind": "alternative",
+      "reason": "Flameshot takes screenshots and lets you draw on them.",
+      "alternatives": [
+        {
+          "id": "org.flameshot.Flameshot",
+          "name": "Flameshot",
+          "same_files": false
+        }
+      ]
+    },
+    {
+      "name": "WinDirStat / TreeSize",
+      "match": [
+        "windirstat*",
+        "treesize*",
+        "wiztree*"
+      ],
+      "kind": "alternative",
+      "reason": "Disk Usage Analyzer shows what's taking up space.",
+      "alternatives": [
+        {
+          "id": "org.gnome.baobab",
+          "name": "Disk Usage Analyzer",
+          "same_files": false
+        },
+        {
+          "id": "org.kde.filelight",
+          "name": "Filelight",
+          "same_files": false
+        }
+      ]
+    },
+    {
+      "name": "KeePass",
+      "match": [
+        "keepass*"
+      ],
+      "kind": "alternative",
+      "reason": "KeePassXC opens the same password files (.kdbx).",
+      "alternatives": [
+        {
+          "id": "org.keepassxc.KeePassXC",
+          "name": "KeePassXC",
+          "same_files": true
+        }
+      ]
+    },
+    {
+      "name": "WhatsApp",
+      "match": [
+        "whatsapp*"
+      ],
+      "kind": "alternative",
+      "reason": "WhatsApp works in your web browser; ZapZap is an app for it.",
+      "alternatives": [
+        {
+          "id": "com.rtosta.zapzap",
+          "name": "ZapZap",
+          "same_files": false
+        }
+      ]
+    },
+    {
+      "name": "Epic Games Launcher",
+      "match": [
+        "epicinstaller*",
+        "epic games",
+        "epicgameslauncher*"
+      ],
+      "kind": "alternative",
+      "reason": "Heroic Games Launcher installs and runs your Epic (and GOG) games.",
+      "alternatives": [
+        {
+          "id": "com.heroicgameslauncher.hgl",
+          "name": "Heroic Games Launcher",
+          "same_files": false
+        },
+        {
+          "id": "net.lutris.Lutris",
+          "name": "Lutris",
+          "same_files": false
+        }
+      ]
+    },
+    {
+      "name": "GOG Galaxy",
+      "match": [
+        "gog galaxy",
+        "goggalaxy*",
+        "setup_galaxy*"
+      ],
+      "kind": "alternative",
+      "reason": "Heroic Games Launcher installs and runs your GOG games.",
+      "alternatives": [
+        {
+          "id": "com.heroicgameslauncher.hgl",
+          "name": "Heroic Games Launcher",
+          "same_files": false
+        },
+        {
+          "id": "net.lutris.Lutris",
+          "name": "Lutris",
+          "same_files": false
+        }
+      ]
+    },
+    {
+      "name": "Minecraft Launcher",
+      "match": [
+        "minecraft*"
+      ],
+      "kind": "alternative",
+      "reason": "Prism Launcher runs Minecraft: Java Edition on Linux.",
+      "alternatives": [
+        {
+          "id": "org.prismlauncher.PrismLauncher",
+          "name": "Prism Launcher",
+          "same_files": false
+        }
+      ]
+    },
+    {
+      "name": "Battle.net",
+      "match": [
+        "battle.net",
+        "battle net",
+        "battlenet*",
+        "battle.net-setup*"
+      ],
+      "kind": "steam",
+      "reason": "Battle.net usually crashes when run on its own, but works when added to Steam, which runs it with Proton.",
+      "alternatives": [
+        {
+          "id": "com.valvesoftware.Steam",
+          "name": "Steam",
+          "same_files": false
+        },
+        {
+          "id": "net.lutris.Lutris",
+          "name": "Lutris",
+          "same_files": false
+        }
+      ]
+    },
+    {
+      "name": "EA app",
+      "match": [
+        "ea app",
+        "eaappinstaller*",
+        "originsetup*",
+        "originthinsetup*"
+      ],
+      "kind": "steam",
+      "reason": "EA app usually crashes when run on its own, but works when added to Steam, which runs it with Proton.",
+      "alternatives": [
+        {
+          "id": "com.valvesoftware.Steam",
+          "name": "Steam",
+          "same_files": false
+        },
+        {
+          "id": "net.lutris.Lutris",
+          "name": "Lutris",
+          "same_files": false
+        }
+      ]
+    },
+    {
+      "name": "Ubisoft Connect",
+      "match": [
+        "ubisoft*",
+        "uplay*"
+      ],
+      "kind": "steam",
+      "reason": "Ubisoft Connect usually crashes when run on its own, but works when added to Steam, which runs it with Proton.",
+      "alternatives": [
+        {
+          "id": "com.valvesoftware.Steam",
+          "name": "Steam",
+          "same_files": false
+        },
+        {
+          "id": "net.lutris.Lutris",
+          "name": "Lutris",
+          "same_files": false
+        }
+      ]
+    },
+    {
+      "name": "VLC",
+      "match": [
+        "vlc",
+        "vlc 3*",
+        "vlc 4*"
+      ],
+      "kind": "same",
+      "reason": "VLC is made for Linux too, so you don't need the Windows version.",
+      "alternatives": [
+        {
+          "id": "org.videolan.VLC",
+          "name": "VLC",
+          "same_files": true
+        }
+      ],
+      "company": [
+        "VideoLAN"
+      ]
+    },
+    {
+      "name": "Zoom",
+      "match": [
+        "zoom",
+        "zoominstaller*",
+        "zoomusinstaller*",
+        "zoominstallerfull*"
+      ],
+      "kind": "same",
+      "reason": "Zoom is made for Linux too, so you don't need the Windows version.",
+      "alternatives": [
+        {
+          "id": "us.zoom.Zoom",
+          "name": "Zoom",
+          "same_files": false
+        }
+      ],
+      "company": [
+        "Zoom Video Communications"
+      ]
+    },
+    {
+      "name": "Discord",
+      "match": [
+        "discord*"
+      ],
+      "kind": "same",
+      "reason": "Discord is made for Linux too, so you don't need the Windows version.",
+      "alternatives": [
+        {
+          "id": "com.discordapp.Discord",
+          "name": "Discord",
+          "same_files": false
+        }
+      ],
+      "company": [
+        "Discord Inc."
+      ]
+    },
+    {
+      "name": "Steam",
+      "match": [
+        "steamsetup*",
+        "steam"
+      ],
+      "kind": "same",
+      "reason": "Steam is made for Linux too, so you don't need the Windows version.",
+      "alternatives": [
+        {
+          "id": "com.valvesoftware.Steam",
+          "name": "Steam",
+          "same_files": false
+        }
+      ],
+      "company": [
+        "Valve"
+      ]
+    },
+    {
+      "name": "Spotify",
+      "match": [
+        "spotify*"
+      ],
+      "kind": "same",
+      "reason": "Spotify is made for Linux too, so you don't need the Windows version.",
+      "alternatives": [
+        {
+          "id": "com.spotify.Client",
+          "name": "Spotify",
+          "same_files": false
+        }
+      ]
+    },
+    {
+      "name": "Google Chrome",
+      "match": [
+        "chromesetup*",
+        "google chrome",
+        "googlechromestandaloneenterprise*"
+      ],
+      "kind": "same",
+      "reason": "Google Chrome is made for Linux too, so you don't need the Windows version.",
+      "alternatives": [
+        {
+          "id": "com.google.Chrome",
+          "name": "Google Chrome",
+          "same_files": false
+        }
+      ]
+    },
+    {
+      "name": "Firefox",
+      "match": [
+        "firefox*"
+      ],
+      "kind": "same",
+      "reason": "Firefox is made for Linux too, so you don't need the Windows version.",
+      "alternatives": [
+        {
+          "id": "org.mozilla.firefox",
+          "name": "Firefox",
+          "same_files": false
+        }
+      ],
+      "company": [
+        "Mozilla"
+      ]
+    },
+    {
+      "name": "Microsoft Edge",
+      "match": [
+        "microsoftedgesetup*",
+        "microsoft edge",
+        "msedge*"
+      ],
+      "kind": "same",
+      "reason": "Microsoft Edge is made for Linux too, so you don't need the Windows version.",
+      "alternatives": [
+        {
+          "id": "com.microsoft.Edge",
+          "name": "Microsoft Edge",
+          "same_files": false
+        }
+      ]
+    },
+    {
+      "name": "Brave",
+      "match": [
+        "brave",
+        "bravebrowsersetup*"
+      ],
+      "kind": "same",
+      "reason": "Brave is made for Linux too, so you don't need the Windows version.",
+      "alternatives": [
+        {
+          "id": "com.brave.Browser",
+          "name": "Brave",
+          "same_files": false
+        }
+      ]
+    },
+    {
+      "name": "Opera",
+      "match": [
+        "opera",
+        "operasetup*",
+        "opera gx",
+        "operagxsetup*"
+      ],
+      "kind": "same",
+      "reason": "Opera is made for Linux too, so you don't need the Windows version.",
+      "alternatives": [
+        {
+          "id": "com.opera.Opera",
+          "name": "Opera",
+          "same_files": false
+        }
+      ]
+    },
+    {
+      "name": "Thunderbird",
+      "match": [
+        "thunderbird*"
+      ],
+      "kind": "same",
+      "reason": "Thunderbird is made for Linux too, so you don't need the Windows version.",
+      "alternatives": [
+        {
+          "id": "org.mozilla.Thunderbird",
+          "name": "Thunderbird",
+          "same_files": false
+        }
+      ]
+    },
+    {
+      "name": "OBS Studio",
+      "match": [
+        "obs-studio*",
+        "obs studio"
+      ],
+      "kind": "same",
+      "reason": "OBS Studio is made for Linux too, so you don't need the Windows version.",
+      "alternatives": [
+        {
+          "id": "com.obsproject.Studio",
+          "name": "OBS Studio",
+          "same_files": false
+        }
+      ]
+    },
+    {
+      "name": "Audacity",
+      "match": [
+        "audacity*"
+      ],
+      "kind": "same",
+      "reason": "Audacity is made for Linux too, so you don't need the Windows version.",
+      "alternatives": [
+        {
+          "id": "org.audacityteam.Audacity",
+          "name": "Audacity",
+          "same_files": false
+        }
+      ]
+    },
+    {
+      "name": "GIMP",
+      "match": [
+        "gimp*"
+      ],
+      "kind": "same",
+      "reason": "GIMP is made for Linux too, so you don't need the Windows version.",
+      "alternatives": [
+        {
+          "id": "org.gimp.GIMP",
+          "name": "GIMP",
+          "same_files": true
+        }
+      ]
+    },
+    {
+      "name": "Blender",
+      "match": [
+        "blender*"
+      ],
+      "kind": "same",
+      "reason": "Blender is made for Linux too, so you don't need the Windows version.",
+      "alternatives": [
+        {
+          "id": "org.blender.Blender",
+          "name": "Blender",
+          "same_files": false
+        }
+      ]
+    },
+    {
+      "name": "LibreOffice",
+      "match": [
+        "libreoffice*"
+      ],
+      "kind": "same",
+      "reason": "LibreOffice is made for Linux too, so you don't need the Windows version.",
+      "alternatives": [
+        {
+          "id": "org.libreoffice.LibreOffice",
+          "name": "LibreOffice",
+          "same_files": true
+        }
+      ]
+    },
+    {
+      "name": "Bitwarden",
+      "match": [
+        "bitwarden*"
+      ],
+      "kind": "same",
+      "reason": "Bitwarden is made for Linux too, so you don't need the Windows version.",
+      "alternatives": [
+        {
+          "id": "com.bitwarden.desktop",
+          "name": "Bitwarden",
+          "same_files": false
+        }
+      ]
+    },
+    {
+      "name": "Telegram",
+      "match": [
+        "telegram*",
+        "tsetup*"
+      ],
+      "kind": "same",
+      "reason": "Telegram is made for Linux too, so you don't need the Windows version.",
+      "alternatives": [
+        {
+          "id": "org.telegram.desktop",
+          "name": "Telegram",
+          "same_files": false
+        }
+      ]
+    },
+    {
+      "name": "Signal",
+      "match": [
+        "signal",
+        "signal desktop*",
+        "signalsetup*"
+      ],
+      "kind": "same",
+      "reason": "Signal is made for Linux too, so you don't need the Windows version.",
+      "alternatives": [
+        {
+          "id": "org.signal.Signal",
+          "name": "Signal",
+          "same_files": false
+        }
+      ]
+    },
+    {
+      "name": "Dropbox",
+      "match": [
+        "dropbox*"
+      ],
+      "kind": "same",
+      "reason": "Dropbox is made for Linux too, so you don't need the Windows version.",
+      "alternatives": [
+        {
+          "id": "com.dropbox.Client",
+          "name": "Dropbox",
+          "same_files": false
+        }
+      ]
+    },
+    {
+      "name": "Visual Studio Code",
+      "match": [
+        "vscode*",
+        "vscodeusersetup*",
+        "visual studio code"
+      ],
+      "kind": "same",
+      "reason": "Visual Studio Code is made for Linux too, so you don't need the Windows version.",
+      "alternatives": [
+        {
+          "id": "com.visualstudio.code",
+          "name": "Visual Studio Code",
+          "same_files": false
+        }
+      ]
+    },
+    {
+      "name": "Calibre",
+      "match": [
+        "calibre*"
+      ],
+      "kind": "same",
+      "reason": "Calibre is made for Linux too, so you don't need the Windows version.",
+      "alternatives": [
+        {
+          "id": "com.calibre_ebook.calibre",
+          "name": "calibre",
+          "same_files": false
+        }
+      ]
+    },
+    {
+      "name": "HandBrake",
+      "match": [
+        "handbrake*"
+      ],
+      "kind": "same",
+      "reason": "HandBrake is made for Linux too, so you don't need the Windows version.",
+      "alternatives": [
+        {
+          "id": "fr.handbrake.ghb",
+          "name": "HandBrake",
+          "same_files": false
+        }
+      ]
+    },
+    {
+      "name": "qBittorrent",
+      "match": [
+        "qbittorrent*"
+      ],
+      "kind": "same",
+      "reason": "qBittorrent is made for Linux too, so you don't need the Windows version.",
+      "alternatives": [
+        {
+          "id": "org.qbittorrent.qBittorrent",
+          "name": "qBittorrent",
+          "same_files": false
+        }
+      ]
+    },
+    {
+      "name": "FileZilla",
+      "match": [
+        "filezilla*"
+      ],
+      "kind": "same",
+      "reason": "FileZilla is made for Linux too, so you don't need the Windows version.",
+      "alternatives": [
+        {
+          "id": "org.filezillaproject.Filezilla",
+          "name": "FileZilla",
+          "same_files": false
+        }
+      ]
+    },
+    {
+      "name": "AnyDesk",
+      "match": [
+        "anydesk*"
+      ],
+      "kind": "same",
+      "reason": "AnyDesk is made for Linux too, so you don't need the Windows version.",
+      "alternatives": [
+        {
+          "id": "com.anydesk.Anydesk",
+          "name": "AnyDesk",
+          "same_files": false
+        }
+      ]
+    },
+    {
+      "name": "CCleaner",
+      "match": [
+        "ccleaner*",
+        "ccsetup*"
+      ],
+      "kind": "horizon",
+      "reason": "Everstead's Health page has a Cleanup card that frees space safely. BleachBit can clean more if you want.",
+      "alternatives": [
+        {
+          "id": "org.bleachbit.BleachBit",
+          "name": "BleachBit",
+          "same_files": false
+        }
+      ],
+      "company": [
+        "Piriform"
+      ],
+      "page": "health"
+    },
+    {
+      "name": "Revo Uninstaller",
+      "match": [
+        "revouninstaller*",
+        "revo uninstaller",
+        "revosetup*"
+      ],
+      "kind": "horizon",
+      "reason": "Right-click an app in Everstead's Applications and choose Uninstall.",
+      "alternatives": [],
+      "page": "applications"
+    },
+    {
+      "name": "Driver updaters",
+      "match": [
+        "driver booster*",
+        "driverbooster*",
+        "driver easy*",
+        "drivereasy*"
+      ],
+      "kind": "horizon",
+      "reason": "Linux includes drivers for most hardware, and they arrive with normal updates. Everstead's Health page shows when updates are waiting.",
+      "alternatives": [],
+      "page": "health"
+    }
+  ]
+}

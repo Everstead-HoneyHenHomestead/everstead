@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Everstead
+GenericName=Computer helper
+Comment=Look after your computer in plain English
+Exec=everstead
+Icon=com.honeyhenhomestead.Everstead
+Terminal=false
+Categories=System;
+Keywords=help;health;settings;files;passwords;privacy;horizon;
+StartupWMClass=com.honeyhenhomestead.Everstead

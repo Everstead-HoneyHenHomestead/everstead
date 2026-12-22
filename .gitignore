@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.py[cod]
+.env
+build/
+dist/
+.pytest_cache/
+
+# The clipboard probe's last result (tools/clipboard_probe.py)
+tools/clipboard_probe_last.txt
+
+# Overwritten each task, never committed (CLAUDE.md)
+docs/LAST_REPORT.md
