@@ -442,6 +442,20 @@ def drive(app):
         report["steps"]["settings section"] = bool(visible("vaultSettingsSection"))
         click("settingsAutoLock5")
         report["steps"]["auto lock"] = vault.property("autoLockMinutes")
+        # Screen lock heard or not (e.g. XFCE without xfce4-screensaver).
+        watcher = next(o for o in gc.get_objects() if type(o).__name__ == "ScreenLockWatcher")
+        note = named("settingsScreenLockNote")[0]
+        real = watcher._detected
+        watcher._detected = True
+        watcher.lockDetectedChanged.emit()
+        report["steps"]["lock note when heard"] = note.property("visible")
+        watcher._detected = False
+        watcher.lockDetectedChanged.emit()
+        report["steps"]["lock note when not heard"] = note.property("visible")
+        report["steps"]["lock note text"] = note.property("text")
+        shot("10b-settings-no-screen-lock")
+        watcher._detected = real
+        watcher.lockDetectedChanged.emit()
         ev("stack.pop(null)", window)
         home = named("homePage")[0]
         ev('homeSearchField.text = "open my passwords"; askAssistant(homeSearchField.text)', home)

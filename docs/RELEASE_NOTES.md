@@ -1,5 +1,10 @@
 # Everstead release notes
 
+## 0.6.9 (Dec 22, 2026): Safer on other desktops
+
+- On a desktop Everstead doesn't recognise (such as XFCE on Zorin OS Lite, Xubuntu or Linux Mint XFCE), "My desktop's" background no longer risks showing GNOME's old picture. Everstead shows its own scenery and says why.
+- The password vault now also locks when XFCE's screen locker locks the screen. If Everstead can't tell when the screen locks on your desktop, Settings and the Passwords page say so: the vault then locks itself after the time you choose, and still locks when the PC sleeps or you log out.
+
 ## 0.6.8 (Dec 22, 2026): Home's search sits with the tiles
 
 - The greeting, search bar and suggestions now sit just above the tiles, and the whole group is centred up and down in the window, so a big window no longer has a gap between the search bar and the tiles. The tiles keep their size; the title stays top left and the buttons top right. On the smallest window nothing moves.

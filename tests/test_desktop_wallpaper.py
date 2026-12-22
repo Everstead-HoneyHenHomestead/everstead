@@ -25,7 +25,7 @@ def found(_name):
 
 # Where each desktop keeps it -------------------------------------------------
 
-@pytest.mark.parametrize("desktop", ["zorin:GNOME", "ubuntu:GNOME", "pop:GNOME", "GNOME", ""])
+@pytest.mark.parametrize("desktop", ["zorin:GNOME", "ubuntu:GNOME", "pop:GNOME", "GNOME", "Budgie:GNOME"])
 def test_gnome_family_reads_light_and_dark_keys(desktop):
     assert dw.read_commands(desktop, which=found) == {
         "light": ["/usr/bin/gsettings", "get", "org.gnome.desktop.background", "picture-uri"],
@@ -39,6 +39,15 @@ def test_mint_cinnamon_has_one_picture_for_both():
     commands = dw.read_commands("X-Cinnamon", which=found)
     assert commands["light"] == commands["dark"] == [
         "/usr/bin/gsettings", "get", "org.cinnamon.desktop.background", "picture-uri"]
+
+
+@pytest.mark.parametrize("desktop", ["XFCE", "zorin:XFCE", "KDE", "COSMIC", "MATE", "LXQt", ""])
+def test_unknown_desktop_never_borrows_gnomes_picture(desktop):
+    """XFCE (Zorin Lite, Xubuntu, Mint XFCE) and others may still have GNOME's
+    keys installed, holding an old picture: nothing is read at all."""
+    assert dw.keys_for(desktop) is None
+    assert dw.read_commands(desktop, which=found) == {}
+    assert dw.monitor_command(desktop, which=found) == []
 
 
 def test_no_gsettings_means_nothing_to_read():
@@ -377,3 +386,21 @@ def test_a_choice_already_made_is_kept(qt_app, private_settings):
     QSettings(brand.SETTINGS_ORG, brand.SETTINGS_APP).setValue("appearance/theme", "Dark")
     theme = theme_with(FakeWallpaper("file:///w.png?v=1"))
     assert theme.backgroundSource == "wallpaper" and theme.backgroundTip == ""
+
+
+def test_xfce_shows_everstead_scenery_not_gnomes_old_picture(qt_app, tmp_path):
+    """gsettings is installed and GNOME's key holds a real picture, but the
+    desktop is XFCE: Everstead never asks, and explains why it shows its own."""
+    old = str(picture(tmp_path / "gnome-default.png"))
+    asked: list = []
+
+    def run(command, done):
+        asked.append(command)
+        done(f"'file://{old}'\n")
+
+    wallpaper = dws.DesktopWallpaper(desktop="XFCE", run=run, which=lambda _: "/usr/bin/gsettings",
+                                     start_monitor=lambda c, f: asked.append(c))
+    wallpaper.start()
+    assert wait_for(lambda: wallpaper.checked)
+    assert asked == []
+    assert not wallpaper.available and "doesn't share" in wallpaper.reason

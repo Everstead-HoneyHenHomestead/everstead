@@ -835,9 +835,24 @@ Page {
                         Label {
                             Layout.fillWidth: true
                             text: "Lock the vault after not using it for this long. It also locks whenever "
-                                + "your screen locks, the PC sleeps, or you log out."
+                                + (screenLock.lockDetected ? "your screen locks, the PC sleeps, or you log out."
+                                                           : "the PC sleeps or you log out.")
                             font.pixelSize: 14
                             color: horizonTheme.muted
+                            wrapMode: Text.WordWrap
+                        }
+
+                        // No screen locker Everstead can hear (an unknown desktop,
+                        // or a locker that keeps quiet): the timer is the guard.
+                        Label {
+                            objectName: "settingsScreenLockNote"
+                            Layout.fillWidth: true
+                            visible: !screenLock.lockDetected
+                            text: "Everstead can't tell when your screen locks on this desktop, so locking "
+                                + "the screen won't lock the vault. It locks itself after the time you "
+                                + "choose here. A shorter time is safer."
+                            font.pixelSize: 14
+                            color: horizonTheme.textStrong
                             wrapMode: Text.WordWrap
                         }
 

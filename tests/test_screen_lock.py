@@ -94,9 +94,9 @@ def send(bus, path, interface, name, args):
 WATCHERS: list = []
 
 
-def watch(connect):
+def watch(connect, desktop="GNOME"):
     bus = connect("watcher")
-    watcher = screen_lock.ScreenLockWatcher(session_bus=bus, system_bus=bus)
+    watcher = screen_lock.ScreenLockWatcher(session_bus=bus, system_bus=bus, desktop=desktop)
     heard: list[str] = []
     watcher.lockRequested.connect(heard.append)
     assert len(watcher.start()) == len(screen_lock.SOURCES)
@@ -162,4 +162,71 @@ def test_no_bus_at_all_is_fine(qt_app):
             return False
     watcher = screen_lock.ScreenLockWatcher(session_bus=NoBus(), system_bus=NoBus())
     assert watcher.start() == []
+    watcher.deleteLater()
+
+
+# XFCE (Zorin OS Lite, Xubuntu, Mint XFCE) and lock detection -----------------
+
+def test_xfce_screensaver_lock_is_heard(private_bus):
+    watcher, heard = watch(private_bus, desktop="XFCE")
+    sender = private_bus("sender")
+    assert sender.registerService("org.xfce.ScreenSaver")
+    pump(0.2)
+    send(sender, "/org/xfce/ScreenSaver", "org.xfce.ScreenSaver", "ActiveChanged", [True])
+    pump()
+    assert heard == ["the screen locked"]
+
+
+@pytest.mark.parametrize("running, desktop, expected", [
+    ({"org.gnome.ScreenSaver"}, "zorin:GNOME", True),
+    ({"org.cinnamon.ScreenSaver"}, "X-Cinnamon", True),
+    ({"org.xfce.ScreenSaver"}, "XFCE", True),
+    ({"org.mate.ScreenSaver"}, "MATE", True),
+    (set(), "COSMIC", True),                        # logind's Lock starts COSMIC's lock screen
+    (set(), "KDE", True),                           # KDE announces on org.freedesktop.ScreenSaver
+    (set(), "XFCE", False),                         # no locker running, e.g. light-locker
+    ({"org.freedesktop.ScreenSaver"}, "XFCE", False),   # XFCE's power manager: never announces a lock
+    (set(), "zorin:GNOME", False),                  # GNOME's locker isn't up (yet)
+    (set(), "", False),
+])
+def test_lock_detectable(running, desktop, expected):
+    assert screen_lock.lock_detectable(running, desktop) is expected
+
+
+def test_lock_detected_follows_the_locker_starting_and_stopping(private_bus):
+    watcher, _ = watch(private_bus, desktop="XFCE")
+    changes: list[bool] = []
+    watcher.lockDetectedChanged.connect(lambda: changes.append(watcher.lockDetected))
+    pump(0.2)
+    assert watcher.lockDetected is False
+    locker = private_bus("locker")
+    assert locker.registerService("org.freedesktop.ScreenSaver")   # doesn't count on XFCE
+    pump()
+    assert watcher.lockDetected is False
+    assert locker.registerService("org.xfce.ScreenSaver")
+    pump()
+    assert watcher.lockDetected is True
+    assert locker.unregisterService("org.xfce.ScreenSaver")
+    pump()
+    assert watcher.lockDetected is False
+    assert changes == [True, False]
+
+
+def test_a_locker_already_running_is_found_at_start(private_bus):
+    locker = private_bus("locker")
+    assert locker.registerService("org.gnome.ScreenSaver")
+    pump(0.2)
+    watcher, _ = watch(private_bus, desktop="zorin:GNOME")
+    pump(0.2)
+    assert watcher.lockDetected is True
+
+
+@pytest.mark.parametrize("desktop, expected", [("XFCE", False), ("COSMIC", True)])
+def test_lock_detected_without_a_bus(qt_app, desktop, expected):
+    class NoBus:
+        def isConnected(self):
+            return False
+    watcher = screen_lock.ScreenLockWatcher(session_bus=NoBus(), system_bus=NoBus(), desktop=desktop)
+    watcher.start()
+    assert watcher.lockDetected is expected
     watcher.deleteLater()

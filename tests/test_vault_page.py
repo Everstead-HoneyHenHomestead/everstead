@@ -94,6 +94,10 @@ def test_new_kit_can_be_cancelled(run):
 
 def test_settings_and_assistant(run):
     assert run["settings section"] and run["auto lock"] == 5
+    # Where the screen lock can't be heard, Settings says the timer is the guard.
+    assert run["lock note when heard"] is False
+    assert run["lock note when not heard"] is True
+    assert "can't tell when your screen locks" in run["lock note text"]
     assert run["assistant"] == {"intent": "password_vault", "page": "vault"}
 
 

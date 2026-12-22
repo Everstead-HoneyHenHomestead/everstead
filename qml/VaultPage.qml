@@ -942,7 +942,10 @@ Page {
 
                         Note {
                             text: "It locks by itself after " + vault.autoLockMinutes
-                                + " minutes without use, and whenever your screen locks or the PC sleeps."
+                                + (screenLock.lockDetected
+                                   ? " minutes without use, and whenever your screen locks or the PC sleeps."
+                                   : " minutes without use, and when the PC sleeps. (Everstead can't tell "
+                                     + "when the screen locks on this desktop.)")
                         }
                     }
 

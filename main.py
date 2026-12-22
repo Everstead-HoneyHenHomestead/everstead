@@ -176,7 +176,7 @@ assistant = AssistantService(health=health_service)
 error_explainer = ErrorExplainer()
 
 # The password vault (KeePass KDBX 4). It locks after the chosen idle time,
-# when the screen locks, the PC sleeps or shuts down, and when Everstead quits.
+# when the screen locks (where that can be heard: screenLock.lockDetected), the PC sleeps or shuts down, and when Everstead quits.
 # "Open in KeePassXC" passes an activation token so KeePassXC can come to the front.
 vault = VaultService(token_source=_activation_token)
 vault.notify.connect(notification_manager.show)
@@ -344,6 +344,8 @@ engine.rootContext().setContextProperty(
 )
 engine.rootContext().setContextProperty("errorExplainer", error_explainer)
 engine.rootContext().setContextProperty("vault", vault)
+# Whether a screen lock can be heard here (Settings says so when it can't).
+engine.rootContext().setContextProperty("screenLock", screen_lock)
 engine.rootContext().setContextProperty("autofill", autofill)
 engine.rootContext().setContextProperty("trackerShield", tracker_shield)
 engine.rootContext().setContextProperty("privacy", privacy_service)
