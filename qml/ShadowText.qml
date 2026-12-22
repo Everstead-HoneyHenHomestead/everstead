@@ -14,7 +14,9 @@ Canvas {
     property color color: horizonTheme.isDark ? horizonTheme.text : horizonTheme.textStrong
     property color halo: horizonTheme.isDark ? Qt.rgba(0, 0, 0, 0.85) : Qt.rgba(1, 1, 1, 0.95)
     property real blur: 8
-    readonly property string family: Qt.application.font.family
+    // An installed family (horizon/fonts.py): a Canvas keeps its last font when
+    // given a name that isn't installed, e.g. XFCE's Cantarell on Zorin.
+    readonly property string family: (typeof canvasFontFamily !== "undefined" && canvasFontFamily) ? canvasFontFamily : Qt.application.font.family
     readonly property int pad: Math.ceil(blur) + 2
 
     Accessible.role: Accessible.StaticText

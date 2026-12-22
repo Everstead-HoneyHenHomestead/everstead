@@ -1,5 +1,9 @@
 # Everstead release notes
 
+## 0.6.10 (Dec 22, 2026): Home's title and greeting on other desktops
+
+- On desktops that name a font your system doesn't have (such as XFCE on Wayland, which asks for Cantarell), Home's tagline under the gold title no longer comes out huge and clipped, and the greeting no longer comes out tiny and off-centre. Both now always use a font that's really installed, at their own sizes.
+
 ## 0.6.9 (Dec 22, 2026): Safer on other desktops
 
 - On a desktop Everstead doesn't recognise (such as XFCE on Zorin OS Lite, Xubuntu or Linux Mint XFCE), "My desktop's" background no longer risks showing GNOME's old picture. Everstead shows its own scenery and says why.

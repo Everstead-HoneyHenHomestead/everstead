@@ -33,7 +33,7 @@ from horizon.device_discovery import DeviceDiscovery
 from horizon.drive_service import DriveService
 from horizon.software_service import SoftwareService
 from horizon.theme_manager import ThemeManager
-from horizon.fonts import load_title_font
+from horizon.fonts import canvas_font_family, load_title_font
 from horizon.greeting import Greeting
 from horizon.desktop_wallpaper_service import DesktopWallpaper
 from horizon.wallpaper_mode import WallpaperMode
@@ -333,6 +333,8 @@ engine.rootContext().setContextProperty("busyWatch", busy_watch_service)
 engine.rootContext().setContextProperty("tempMonitor", temp_monitor)
 engine.rootContext().setContextProperty("wallpaperMode", wallpaper_mode)
 engine.rootContext().setContextProperty("titleFontFamily", title_font_family)
+# The installed family for Canvas text (title tagline, greeting): see horizon/fonts.py.
+engine.rootContext().setContextProperty("canvasFontFamily", canvas_font_family())
 # Home's "Good evening, Alex" (the account's own full name, read locally).
 greeting = Greeting()
 engine.rootContext().setContextProperty("greeting", greeting)

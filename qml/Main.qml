@@ -1468,7 +1468,8 @@ ApplicationWindow {
                             objectName: "homeTitleText"
                             readonly property string title: "Everstead"
                             readonly property string tagline: "A computer that works the way you think."
-                            readonly property string family: Qt.application.font.family
+                            // Installed for sure (horizon/fonts.py), never the desktop's wish.
+                            readonly property string family: (typeof canvasFontFamily !== "undefined" && canvasFontFamily) ? canvasFontFamily : Qt.application.font.family
                             // Mulish ExtraBold (bundled, OFL), slightly wider spaced;
                             // the system font if it couldn't be loaded.
                             readonly property string titleFamily: titleFontFamily || family
