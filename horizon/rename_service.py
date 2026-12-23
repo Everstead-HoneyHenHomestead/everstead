@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Settings → "Old Horizon files" (Horizon was renamed Everstead, Dec 19).
+"""Settings → "Files from an older version" (Horizon was renamed Everstead, Dec 19).
 
-Says whether the old Horizon folders copied to Everstead are still there. A few
-quick checks of whether folders exist, nothing more."""
+Says whether old Horizon files copied to Everstead are still there, and only
+counts folders that really hold a file. A few quick folder checks, nothing more."""
 
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ class RenameService(QObject):
     def __init__(self, find: Optional[Callable[[], list[Path]]] = None,
                  parent: Optional[QObject] = None) -> None:
         super().__init__(parent)
-        self._find = find or migration.old_files
+        self._find = find or migration.old_files_to_show
         self._found: list[Path] = []
         self.refresh()
 
@@ -42,7 +42,10 @@ class RenameService(QObject):
     def summary(self) -> str:
         if not self._found:
             return ""
-        names = ", ".join(str(path).replace(str(Path.home()), "~", 1) for path in self._found)
-        return ("Horizon is now called Everstead. Your things were copied to Everstead's own "
-                "folders, and the old Horizon copies are still here in case you need them: "
-                + names + ". When Everstead looks right to you, you can remove them.")
+        return ("Everstead used to be called Horizon. Its old copies of your settings are "
+                "still on this PC, but Everstead already has its own and doesn't use them.")
+
+    @Property(str, notify=changed)
+    def paths(self) -> str:
+        """Where they are, for "Show details" (~ for the home folder)."""
+        return "\n".join(str(path).replace(str(Path.home()), "~", 1) for path in self._found)

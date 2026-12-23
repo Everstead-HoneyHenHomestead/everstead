@@ -15,7 +15,8 @@ once and is skipped after that. Nothing is ever lost:
 - Paths inside the copied settings and records are pointed at the new folders.
 - The app's settings, online-AI keys in the keyring and the start-up entry are
   copied too. The Horizon folders, settings and keys stay until the person
-  removes them in Settings ("Remove old Horizon files", an approval card).
+  removes them in Settings ("Remove files from an older version (Horizon)",
+  an approval card, shown only while an old file is really there).
 - One line goes in History.
 - If Tracker Shield was on when Horizon was replaced, the Shield page offers to
   turn it back on (the old package's uninstall switched it off; that was
@@ -389,7 +390,7 @@ def migrate(home: Optional[Path] = None, environ: Optional[Mapping[str, str]] = 
 
 
 # ----------------------------------------------------------------------
-# "Remove old Horizon files" (Settings; an approval card)
+# "Remove files from an older version (Horizon)" (Settings; an approval card)
 # ----------------------------------------------------------------------
 
 def old_files(home: Optional[Path] = None, environ: Optional[Mapping[str, str]] = None,
@@ -413,6 +414,32 @@ def old_files(home: Optional[Path] = None, environ: Optional[Mapping[str, str]] 
     return found
 
 
+def _holds_a_file(path: Path, limit: int = 10_000) -> bool:
+    """True if ``path`` is a file, or a folder with at least one file somewhere
+    inside (links aren't followed). Empty folders alone don't count."""
+    try:
+        if path.is_file():
+            return True
+        seen = 0
+        for _root, _dirs, files in os.walk(path, followlinks=False):
+            if files:
+                return True
+            seen += 1
+            if seen > limit:
+                return True                # a huge tree: assume something's there
+    except OSError:
+        return False
+    return False
+
+
+def old_files_to_show(home: Optional[Path] = None, environ: Optional[Mapping[str, str]] = None,
+                      settings: Optional[tuple[Path, Path]] = None) -> list[Path]:
+    """The old files worth telling the person about: ``old_files`` that really
+    hold something. Settings shows its section only when this isn't empty (the
+    removal itself still tidies empty old folders too)."""
+    return [path for path in old_files(home, environ, settings) if _holds_a_file(path)]
+
+
 def remove_old_files(home: Optional[Path] = None, environ: Optional[Mapping[str, str]] = None,
                      keys=None, mountinfo: Optional[str] = None,
                      settings: Optional[tuple[Path, Path]] = None) -> tuple[bool, str]:
@@ -421,7 +448,8 @@ def remove_old_files(home: Optional[Path] = None, environ: Optional[Mapping[str,
     targets = old_files(home, environ, settings)
     busy = open_private_folders(brand.old_dir("data", home, environ) / "private", mountinfo)
     if busy:
-        return False, "A private folder is still open from the old Horizon files. Lock it first, then try again."
+        return False, ("A private folder is still open from the older version's files. "
+                       "Lock it first, then try again.")
     problems = []
     for path in targets:
         try:
@@ -441,7 +469,7 @@ def remove_old_files(home: Optional[Path] = None, environ: Optional[Mapping[str,
         except Exception:  # noqa: BLE001
             problems.append("keyring")
     if problems:
-        return False, "Some old Horizon files couldn't be removed. Your Everstead files are fine."
+        return False, "Some files from the older version couldn't be removed. Your Everstead files are fine."
     if not targets:
-        return True, "There were no old Horizon files left to remove."
-    return True, "Old Horizon files removed. Everything is in Everstead's own folders."
+        return True, "There were no files from the older version left to remove."
+    return True, "Files from the older version removed. Everything is in Everstead's own folders."

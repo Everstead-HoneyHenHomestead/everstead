@@ -456,6 +456,18 @@ def drive(app):
         shot("10b-settings-no-screen-lock")
         watcher._detected = real
         watcher.lockDetectedChanged.emit()
+        # Files from an older version (Horizon): hidden with none, shown with one.
+        rename = ctx.contextProperty("renameInfo")
+        section = named("oldHorizonFilesSection")[0]
+        report["steps"]["old files hidden when none"] = not section.property("visible")
+        from pathlib import Path as _Path
+        rename._found = [_Path(DATA) / "horizon"]
+        rename.changed.emit()
+        report["steps"]["old files shown when present"] = section.property("visible")
+        report["steps"]["old files button"] = named("removeOldHorizonFiles")[0].property("text")
+        report["steps"]["old files explanation"] = named("oldFilesExplanation")[0].property("text")
+        rename._found = []
+        rename.changed.emit()
         ev("stack.pop(null)", window)
         home = named("homePage")[0]
         ev('homeSearchField.text = "open my passwords"; askAssistant(homeSearchField.text)', home)

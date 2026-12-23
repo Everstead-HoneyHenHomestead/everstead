@@ -299,7 +299,7 @@ def test_removing_old_files_keeps_everything_in_everstead(home):
     keys.old_keys = {"openai": "sk-test-not-real"}
     run(home, keys=keys)
     done, message = migration.remove_old_files(home, {}, keys=keys, mountinfo=NO_MOUNTS)
-    assert done and "Old Horizon files removed" in message
+    assert done and "Files from the older version removed" in message
     for kind in migration.KINDS:
         assert not brand.old_dir(kind, home, {}).exists()
         assert brand.new_dir(kind, home, {}).is_dir()
@@ -324,7 +324,7 @@ def test_the_settings_card_action(home):
 
     run(home)
     action = registry.UNINSTALL_ACTIONS["remove_old_horizon_files"]
-    assert action.risk.value == "low" and not action.needs_admin and action.title == "Remove old Horizon files"
+    assert action.risk.value == "low" and not action.needs_admin and action.title == "Remove files from an older version (Horizon)"
     import threading
     outcome = local.remove_old_horizon_files(local.ActionContext(home=home), lambda *a: None, threading.Event())
     assert outcome.status == "done" and not (home / ".config/horizon").exists()
@@ -333,11 +333,39 @@ def test_the_settings_card_action(home):
 def test_the_settings_section_knows_when_to_show(home, qt_app):
     from horizon.rename_service import RenameService
 
-    service = RenameService(find=lambda: migration.old_files(home, {}))
+    service = RenameService(find=lambda: migration.old_files_to_show(home, {}))
     assert not service.present                                        # nothing copied yet
     run(home)
     service.refresh()
-    assert service.present and "Horizon is now called Everstead" in service.summary
+    assert service.present and service.summary.startswith("Everstead used to be called Horizon.")
+    assert "\n" not in service.summary and service.summary.count(". ") <= 1     # one line
+    assert "~/.config/horizon" in service.paths or str(home) in service.paths
+
+
+def test_empty_old_folders_alone_dont_show_the_section(tmp_path, qt_app):
+    from horizon.rename_service import RenameService
+
+    home = tmp_path / "empty-home"
+    settings = (home / "old.conf", home / "new.conf")      # neither exists
+    for kind in migration.KINDS:                       # both names present, old ones empty
+        brand.old_dir(kind, home, {}).mkdir(parents=True, exist_ok=True)
+        brand.new_dir(kind, home, {}).mkdir(parents=True, exist_ok=True)
+    (brand.old_dir("data", home, {}) / "vault").mkdir()              # an empty sub-folder too
+    assert migration.old_files(home, {}, settings)                    # removal would tidy them
+    assert migration.old_files_to_show(home, {}, settings) == []
+    service = RenameService(find=lambda: migration.old_files_to_show(home, {}, settings))
+    assert not service.present
+    (brand.old_dir("state", home, {}) / "drive_health.json").write_text("{}")
+    service.refresh()
+    assert service.present
+
+
+def test_the_card_names_the_old_settings_file_not_everstead_s():
+    from horizon.actions import registry
+
+    operation = registry.UNINSTALL_ACTIONS["remove_old_horizon_files"].operation
+    assert "Project Horizon/Project Horizon.conf" in operation
+    assert "Everstead.conf" not in operation
 
 
 @pytest.fixture

@@ -1,5 +1,10 @@
 # Everstead release notes
 
+## 0.6.11 (Dec 22, 2026): Clearer clean-up of the old Horizon files
+
+- Settings' "Remove old Horizon files" is now "Remove files from an older version (Horizon)", with a one-line explanation: Everstead used to be called Horizon, and its old copies of your settings aren't used any more. The section shows only while an old file is really on your PC (empty old folders alone no longer count).
+- The approval card's exact operation (Preview mode) now names the old Horizon settings file it removes, instead of wrongly naming Everstead's own.
+
 ## 0.6.10 (Dec 22, 2026): Home's title and greeting on other desktops
 
 - On desktops that name a font your system doesn't have (such as XFCE on Wayland, which asks for Cantarell), Home's tagline under the gold title no longer comes out huge and clipped, and the greeting no longer comes out tiny and off-centre. Both now always use a font that's really installed, at their own sizes.

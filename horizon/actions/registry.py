@@ -626,10 +626,11 @@ UNINSTALL_ACTIONS: dict[str, Action] = {
         # kept after the move until the person removes them here.
         Action(
             id="remove_old_horizon_files",
-            title="Remove old Horizon files",
+            title="Remove files from an older version (Horizon)",
             what_it_does=(
-                "Deletes the old Horizon folders and settings that were copied to Everstead "
-                "when Horizon was renamed, and Horizon's old online-AI keys in your keyring. "
+                "Everstead used to be called Horizon. This deletes Horizon's old folders and "
+                "settings, which were copied to Everstead when it was renamed, and Horizon's "
+                "old online-AI keys in your keyring. "
                 "Everstead keeps its own copies: your vault, history and settings stay."
             ),
             risk=Risk.LOW,
@@ -637,10 +638,10 @@ UNINSTALL_ACTIONS: dict[str, Action] = {
             snapshot_first=False,
             undo_hint="Can't be undone, but Everstead already has its own copy of everything.",
             estimated_time="A few seconds",
-            progress_text="Removing old Horizon files…",
+            progress_text="Removing files from the older version…",
             operation=("Delete ~/.config/horizon, ~/.local/share/horizon, ~/.local/state/horizon, "
                        "~/.cache/horizon (only those copied to Everstead), "
-                       "~/.config/Everstead/Everstead.conf and the keyring entries "
+                       "~/.config/Project Horizon/Project Horizon.conf and the keyring entries "
                        "for application=horizon"),
             local_function="remove_old_horizon_files",
         ),

@@ -188,7 +188,7 @@ def _inside(path: Path, folder: Path) -> bool:
 
 
 def remove_old_horizon_files(ctx: ActionContext, report: Report, stop: threading.Event) -> ActionOutcome:
-    """Settings → Old Horizon files: delete what was copied to Everstead (Dec 19)."""
+    """Settings → Files from an older version: delete Horizon's old copies (Dec 19)."""
     from horizon import migration
     from horizon.system.key_store import SecretServiceStore
 

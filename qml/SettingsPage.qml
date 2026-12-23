@@ -617,12 +617,12 @@ Page {
                     }
                 }
 
-                // Settings → Old Horizon files (renamed Everstead, Dec 19): shown only
-                // while the copied Everstead folders are still there.
+                // Settings → Files from an older version (Horizon was renamed Everstead,
+                // Dec 19): shown only while an old Horizon file is really on this PC.
                 Rectangle {
                     objectName: "oldHorizonFilesSection"
                     visible: renameInfo.present && settingsPage.matchesSearch(
-                        "horizon old files everstead rename renamed remove delete"
+                        "horizon old older version files everstead rename renamed remove delete"
                     )
 
                     Layout.fillWidth: true
@@ -640,7 +640,7 @@ Page {
                         spacing: 12
 
                         Label {
-                            text: "Old Horizon files"
+                            text: "Files from an older version"
                             font.pixelSize: 21
                             font.weight: Font.DemiBold
                             color: horizonTheme.textStrong
@@ -648,6 +648,7 @@ Page {
 
                         Label {
                             Layout.fillWidth: true
+                            objectName: "oldFilesExplanation"
                             text: renameInfo.summary
                             font.pixelSize: 14
                             color: horizonTheme.muted
@@ -656,7 +657,7 @@ Page {
 
                         ChipButton {
                             objectName: "removeOldHorizonFiles"
-                            text: "Remove old Horizon files…"
+                            text: "Remove files from an older version (Horizon)…"
                             onClicked: settingsPage.requestAction("remove_old_horizon_files")
                         }
 

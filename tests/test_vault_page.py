@@ -98,6 +98,11 @@ def test_settings_and_assistant(run):
     assert run["lock note when heard"] is False
     assert run["lock note when not heard"] is True
     assert "can't tell when your screen locks" in run["lock note text"]
+    # Files from an older version (Horizon): only when there really are some.
+    assert run["old files hidden when none"] is True
+    assert run["old files shown when present"] is True
+    assert run["old files button"] == "Remove files from an older version (Horizon)…"
+    assert run["old files explanation"].startswith("Everstead used to be called Horizon.")
     assert run["assistant"] == {"intent": "password_vault", "page": "vault"}
 
 
