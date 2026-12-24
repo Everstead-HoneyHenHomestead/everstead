@@ -90,6 +90,30 @@ Page {
         onCancelled: function(actionId) { actionRunner.cancel(actionId) }
     }
 
+    // What Everstead changed just for this person and puts back before an
+    // uninstall (undo_my_horizon_changes), or null while that is still being checked.
+    function changesForYou() {
+        var st = (typeof autofill !== "undefined" && autofill.status) ? autofill.status : null
+        if (!st || st.setUpByHorizon === undefined)
+            return null
+        return st.setUpByHorizon === true ? ["the KeePassXC autofill setup"] : []
+    }
+
+    function changesForYouText() {
+        var changes = changesForYou()
+        if (changes === null)
+            return "Anything Everstead changed just for you stays unless you undo it first."
+        if (changes.length === 0)
+            return "Everstead hasn't changed anything else just for you, so there's nothing to undo first."
+        return "One change Everstead made just for you stays unless you undo it first: "
+            + changes[0] + "."
+    }
+
+    Component.onCompleted: {
+        if (typeof autofill !== "undefined")
+            autofill.refresh()
+    }
+
     background: Rectangle {
         color: horizonTheme.pageBackground
     }
@@ -709,9 +733,18 @@ Page {
                             Layout.fillWidth: true
                             text: "Uninstalling Everstead (in Software, or \u201csudo apt remove everstead\u201d) "
                                 + "turns Tracker Shield off and puts your internet settings back by itself. "
-                                + "Your vault, files and settings are never deleted.\n\n"
-                                + "One change Everstead made just for you stays unless you undo it "
-                                + "first: the KeePassXC autofill setup."
+                                + "Your vault, files and settings are never deleted."
+                            font.pixelSize: 14
+                            color: horizonTheme.muted
+                            wrapMode: Text.WordWrap
+                        }
+
+                        // Names only the changes Everstead really made for this person
+                        // (Dec 23: it said "one change stays" on a fresh PC).
+                        Label {
+                            objectName: "uninstallChangesText"
+                            Layout.fillWidth: true
+                            text: settingsPage.changesForYouText()
                             font.pixelSize: 14
                             color: horizonTheme.muted
                             wrapMode: Text.WordWrap
@@ -722,6 +755,10 @@ Page {
 
                             ChipButton {
                                 objectName: "undoMyChanges"
+                                visible: {
+                                    var changes = settingsPage.changesForYou()
+                                    return changes === null || changes.length > 0
+                                }
                                 text: "Undo Everstead's changes for you"
                                 onClicked: settingsPage.requestAction("undo_my_horizon_changes")
                             }

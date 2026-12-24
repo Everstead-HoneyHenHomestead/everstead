@@ -296,10 +296,10 @@ def steam_card(path: Path, name: str, shortcuts: Path, kind: str) -> dict[str, A
         "notes": ["Steam is closed, so its list of games can be changed safely.",
                   "Everstead keeps a copy of Steam's list first, next to it, and checks the new list afterwards."],
         "undoHint": ("In Steam, right-click it, then Manage › Remove non-Steam game from your library. "
-                     "Or put back the copy Everstead keeps (shortcuts.vdf.horizon-backup-…)."),
+                     "Or put back the copy Everstead keeps (shortcuts.vdf.everstead-backup-…)."),
         "estimatedTime": "A moment.",
         "operation": (f"Add a non-Steam game to {shortcuts} ({st.KIND_TEXT.get(kind, 'Steam')}); "
-                      f"a copy is kept as {shortcuts.name}.horizon-backup-<date>"),
+                      f"a copy is kept as {shortcuts.name}.everstead-backup-<date>"),
         "needsAdmin": False,
         "canApprove": True,
     }

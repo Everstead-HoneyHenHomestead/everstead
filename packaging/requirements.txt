@@ -1,4 +1,6 @@
-# What the .deb bundles in /usr/lib/horizon/lib (Dec 14: bundled, pinned).
+# What the .deb bundles in /opt/everstead/lib (Dec 14: bundled, pinned).
+# lxml and cffi are downloaded with them but removed again: the package uses the
+# system's python3-lxml and python3-cffi, built for its own Python (Dec 23).
 # Only Qt's core part (PySide6-Essentials): Everstead uses no Qt add-ons.
 PySide6-Essentials==6.12.0
 shiboken6==6.12.0

@@ -146,3 +146,20 @@ def test_everstead_replaces_horizon():                             # Dec 19
     assert '"$ROOT/usr/libexec/everstead/everstead-helper"' in build
     assert "com.honeyhenhomestead.everstead.policy" in build
     assert "horizon-helper" not in build and "org.horizon" not in build
+
+
+def test_one_deb_runs_on_every_supported_python():                # Dec 23 (Ubuntu 26.04)
+    """Ubuntu 26.04 has Python 3.14: no upper limit, and nothing bundled that is built
+    for one Python version. lxml and cffi come from the system instead."""
+    control = (PACKAGING / "debian" / "control.in").read_text()
+    depends = next(line for line in control.splitlines() if line.startswith("Depends:"))
+    assert "python3 (>= 3.12)" in depends and "<<" not in depends
+    for name in ("python3-lxml", "python3-cffi", "python3-cffi-backend"):
+        assert re.search(rf"[ ,]{name}(,|$)", depends), name
+    build = (PACKAGING / "build-deb.sh").read_text()
+    removed = build.split('rm -rf "$APP/lib/bin"', 1)[1].split("QT=", 1)[0]
+    for part in ("lib/lxml ", "lib/cffi ", "lib/_cffi_backend.*", "lib/pycparser "):
+        assert part in removed, part
+    check = build.index("find \"$APP\" -name '*.cpython-3*'")
+    assert build.index("-name __pycache__") < check < build.index("dpkg-deb --root-owner-group")
+    assert "exit 1" in build[check:check + 400]

@@ -602,3 +602,17 @@ def test_check_for_answers_puts_back_a_deleted_answers_file(service, qt_app):
     settle(tester, qt_app)
     assert answers.read_text().endswith("Q1 kept\n")
     tester.shutdown()
+
+
+def test_the_tester_guide_names_everstead_s_files():               # Dec 23 (0.6.12)
+    """The package and the data folder are Everstead's since 0.6.0."""
+    import json
+    from pathlib import Path
+    root = Path(__file__).resolve().parent.parent
+    guide = (root / "tester" / "START HERE.html").read_text()
+    assert "everstead_…_amd64.deb" in guide and "horizon_" not in guide
+    assert "share → everstead" in guide and "share → horizon" not in guide
+    plan = json.loads((root / "horizon" / "tester_plan.json").read_text())
+    commands = [step.get("terminal", "") for group in plan["groups"] for step in group["steps"]]
+    assert "dpkg -s everstead | grep Version" in commands
+    assert not any("horizon" in command for command in commands)

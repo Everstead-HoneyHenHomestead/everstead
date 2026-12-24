@@ -381,7 +381,7 @@ def test_add_shortcut_keeps_a_copy_and_checks_the_result(tmp_path):
     result = st.add_shortcut(file, "EA app", program, running=lambda: False, clock=lambda: 1764930000)
     assert result.added and result.name == "EA app"
     backup = Path(result.backup)
-    assert backup.read_bytes() == SAMPLE and backup.name.startswith("shortcuts.vdf.horizon-backup-")
+    assert backup.read_bytes() == SAMPLE and backup.name.startswith("shortcuts.vdf.everstead-backup-")
     parsed = vdf.parse_binary(file.read_bytes())
     entries = parsed.get("shortcuts").value
     assert [e.name for e in entries] == ["0", "1", "2"]
@@ -660,7 +660,7 @@ def test_steam_part_states(tmp_path):
 def test_steam_approval_card():
     card = wp.steam_card(Path("/home/u/Downloads/x.exe"), "X", Path("/s/shortcuts.vdf"), "deb")
     assert card["risk"] == "low" and card["canApprove"] and not card["needsAdmin"]
-    assert "shortcuts.vdf.horizon-backup" in card["operation"] and "Remove non-Steam game" in card["undoHint"]
+    assert "shortcuts.vdf.everstead-backup" in card["operation"] and "Remove non-Steam game" in card["undoHint"]
 
 
 @pytest.fixture(scope="module")
@@ -718,7 +718,7 @@ def test_card_includes_the_steam_part(tmp_path):
 
 
 def test_open_with_steam_asks_then_adds(app, tmp_path):
-    spy = SpyAdd(st.AddResult(True, "EA app", "123", "/s/shortcuts.vdf.horizon-backup-1"))
+    spy = SpyAdd(st.AddResult(True, "EA app", "123", "/s/shortcuts.vdf.everstead-backup-1"))
     service, path, history, pool = steam_service(tmp_path, lambda h: status_for(h), spy)
     cards, results = [], []
     service.steamReady.connect(cards.append)
@@ -731,7 +731,7 @@ def test_open_with_steam_asks_then_adds(app, tmp_path):
     assert service.addToSteam(card["token"])
     pool.waitForDone()
     assert wait_for(app, lambda: results)
-    assert results[0]["ok"] and results[0]["added"] and "shortcuts.vdf.horizon-backup-1" in results[0]["message"]
+    assert results[0]["ok"] and results[0]["added"] and "shortcuts.vdf.everstead-backup-1" in results[0]["message"]
     assert spy.calls == [(tmp_path / "home" / "steam" / "shortcuts.vdf", "EA app", path.resolve())]
     assert not service.addToSteam(card["token"])                  # a token works once
     text = (tmp_path / "history.jsonl").read_text()

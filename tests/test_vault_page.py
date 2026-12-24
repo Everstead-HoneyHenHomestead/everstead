@@ -103,6 +103,14 @@ def test_settings_and_assistant(run):
     assert run["old files shown when present"] is True
     assert run["old files button"] == "Remove files from an older version (Horizon)…"
     assert run["old files explanation"].startswith("Everstead used to be called Horizon.")
+    assert run["changes while checking"] == [
+        "Anything Everstead changed just for you stays unless you undo it first.", True]
+    assert run["changes none"] == [
+        "Everstead hasn't changed anything else just for you, so there's nothing to undo first.", False]
+    assert run["changes autofill"] == [
+        "One change Everstead made just for you stays unless you undo it first: "
+        "the KeePassXC autofill setup.", True]
+    assert run["band at rest"] is False and run["band scrolled"] is True
     assert run["assistant"] == {"intent": "password_vault", "page": "vault"}
 
 

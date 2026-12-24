@@ -1,5 +1,15 @@
 # Everstead release notes
 
+## 0.6.12 (Dec 23, 2026): Works on Ubuntu 26.04
+
+- Everstead now installs and runs on Ubuntu 26.04 and other systems with a newer Python. It uses your system's own lxml and cffi libraries instead of copies built for one Python version, so the same package works on Ubuntu 24.04 and 26.04.
+- A success now clears that action's earlier error message from the screen (for example "Couldn't install the blocker" after Tracker Shield turns on). Both stay in Notifications.
+- Settings → Before you uninstall names only the changes Everstead really made for you, and says so when there's nothing to undo.
+- When a page is scrolled, text fades out under a soft band at the top instead of running under the Notifications button.
+- Preview mode shows Everstead's real file and helper names in every approval card (some still showed names from before the rename).
+- New safety copies Everstead keeps are named after Everstead (for example keepassxc.ini.before-everstead). Copies you already have keep their names and still count.
+- Coming in 0.7.0: the old `horizon` command and `man horizon` will be removed. Use `everstead`.
+
 ## 0.6.11 (Dec 22, 2026): Clearer clean-up of the old Horizon files
 
 - Settings' "Remove old Horizon files" is now "Remove files from an older version (Horizon)", with a one-line explanation: Everstead used to be called Horizon, and its old copies of your settings aren't used any more. The section shows only while an old file is really on your PC (empty old folders alone no longer count).

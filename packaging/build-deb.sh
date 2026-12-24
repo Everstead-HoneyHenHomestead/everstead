@@ -11,7 +11,7 @@ set -euo pipefail
 PROJECT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PACKAGING="$PROJECT/packaging"
 VERSION="${1:-$(cat "$PACKAGING/VERSION")}"
-PYTHON=/usr/bin/python3            # the system Python 3.12 the package runs on
+PYTHON=/usr/bin/python3            # the system Python the build runs on
 PIP=("$PROJECT/.venv/bin/python" -m pip)
 
 if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(~[a-z]+[0-9]+)?$ ]]; then
@@ -19,7 +19,7 @@ if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(~[a-z]+[0-9]+)?$ ]]; then
 fi
 case "$("$PYTHON" -c 'import sys; print("%d.%d" % sys.version_info[:2])')" in
     3.12) ;;
-    *) echo "This builds for Python 3.12 (Ubuntu 24.04 family)."; exit 1 ;;
+    *) echo "Build this on Python 3.12 (Ubuntu 24.04 family). The .deb runs on 3.12 and newer."; exit 1 ;;
 esac
 
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/everstead-deb.XXXXXX")"
@@ -47,6 +47,12 @@ echo "2/6 Bundled libraries (pinned, from PyPI)…"
     --target "$APP/lib" -r "$PACKAGING/requirements.txt" -c "$PACKAGING/constraints.txt"
 # Not needed to run Everstead: command-line tools, Qt's developer tools and headers.
 rm -rf "$APP/lib/bin"
+# Parts built for one Python version only come from the system instead
+# (python3-lxml, python3-cffi, python3-cffi-backend in the package's Depends),
+# so the same .deb runs on Ubuntu 24.04 (Python 3.12) and 26.04 (3.14).
+# Dec 23.
+rm -rf "$APP"/lib/lxml "$APP"/lib/lxml-*.dist-info "$APP"/lib/cffi "$APP"/lib/cffi-*.dist-info \
+    "$APP"/lib/_cffi_backend.* "$APP"/lib/pycparser "$APP"/lib/pycparser-*.dist-info
 for name in designer assistant linguist lupdate lrelease qmlformat qmllint qmlls qmlcachegen \
             qmltyperegistrar qmlimportscanner qsb balsam balsamui rcc uic svgtoqml \
             androiddeployqt androidtestrunner include typesystems glue scripts examples; do
@@ -64,6 +70,14 @@ rm -rf "$QT/plugins/designer" "$QT/plugins/sqldrivers" "$QT/plugins/qmltooling" 
     "$QT"/lib/libQt6WaylandCompositor*.so* "$QT"/lib/libQt6WaylandEglCompositorHwIntegration.so*
 rm -rf "$APP/lib/Cryptodome/SelfTest"
 find "$APP/lib" -depth -type d -name __pycache__ -exec rm -rf {} +
+# Nothing may be tied to one Python version (a "cpython-312" file would stop
+# Everstead starting on any other Python).
+ONE_VERSION="$(find "$APP" -name '*.cpython-3*' | sed "s|^$APP/||")"
+if [ -n "$ONE_VERSION" ]; then
+    echo "These files only work on one Python version, so the .deb would break on others:"
+    echo "$ONE_VERSION"
+    exit 1
+fi
 # Debugging symbols aren't needed to run (and make the libraries much bigger).
 find "$APP/lib" -type f \( -name '*.so' -o -name '*.so.*' \) -exec strip --strip-unneeded {} +
 

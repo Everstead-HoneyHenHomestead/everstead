@@ -3,7 +3,7 @@ Version: @VERSION@
 Architecture: amd64
 Maintainer: @MAINTAINER@
 Installed-Size: @SIZE@
-Depends: python3 (>= 3.12), python3 (<< 3.13), pkexec | policykit-1, @LIBS@
+Depends: python3 (>= 3.12), python3-lxml, python3-cffi, python3-cffi-backend, pkexec | policykit-1, @LIBS@
 Replaces: horizon (<< 0.6.0~)
 Conflicts: horizon (<< 0.6.0~)
 Provides: horizon (= @VERSION@)
@@ -21,4 +21,5 @@ Description: plain-language helper for Ubuntu-based Linux
  the horizon package and keeps everyone's settings, vault and history.
  .
  Everstead's own Python libraries (Qt for Python and the vault libraries)
- are bundled, pinned to the versions it is tested with.
+ are bundled, pinned to the versions it is tested with. lxml and cffi come
+ from the system, built for its own Python.

@@ -116,7 +116,7 @@ def write(folder: Path, data: bytes, when: float, keep: int = KEEP,
             break
     if target is None:
         raise BackupFailed("Everstead couldn't find a free name for the backup.")
-    temporary = folder / f".horizon-vault-backup-{secrets.token_hex(6)}.tmp"
+    temporary = folder / f".everstead-vault-backup-{secrets.token_hex(6)}.tmp"
     try:
         descriptor = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
         with os.fdopen(descriptor, "wb") as handle:

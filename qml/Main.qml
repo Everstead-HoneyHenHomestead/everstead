@@ -429,12 +429,13 @@ ApplicationWindow {
             // The Home answer panel shows the result itself too.
             var onAnswer = page && page.objectName === "homePage" && page.assistantOpen
 
-            if (!onHealth && !onAnswer)
-                notificationManager.show(
-                    result.message + (result.nextActionId
-                        ? " Open Health to choose what to do." : ""),
-                    result.status === "done" ? "success"
-                        : result.status === "failed" ? "error" : "info")
+            // A success also takes down that action's earlier error popup.
+            notificationManager.showActionResult(
+                result.actionId || "",
+                (onHealth || onAnswer) ? "" : result.message + (result.nextActionId
+                    ? " Open Health to choose what to do." : ""),
+                result.status === "done" ? "success"
+                    : result.status === "failed" ? "error" : "info")
         }
     }
     property bool confirmClearHistory: false
@@ -525,6 +526,56 @@ ApplicationWindow {
     }
 
     // Persistent notification-center access.
+    // While a page is scrolled, a soft band behind the top-right buttons, so text
+    // fades out under it instead of running under "Notifications" (Dec 23,
+    // Ubuntu 26.04 test). At rest it's hidden and pages look as before.
+    property Item pageFlickable: null
+
+    function findPageFlickable(item, depth) {
+        if (!item || depth > 6)
+            return null
+        if (item.contentY !== undefined && item.contentHeight !== undefined
+                && item.flicking !== undefined && item.height > 200)
+            return item
+        var kids = item.children || []
+        for (var i = 0; i < kids.length; i++) {
+            var found = root.findPageFlickable(kids[i], depth + 1)
+            if (found)
+                return found
+        }
+        return null
+    }
+
+    Connections {
+        target: stack
+        function onCurrentItemChanged() {
+            root.pageFlickable = root.findPageFlickable(stack.currentItem, 0)
+        }
+    }
+
+    Rectangle {
+        id: scrolledTopBand
+        objectName: "scrolledTopBand"
+
+        readonly property bool scrolled: !!root.pageFlickable && root.pageFlickable.contentY > 4
+
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.rightMargin: root.testerWidth
+        height: notificationCenterButton.y + notificationCenterButton.height + 16
+        z: 900
+        opacity: scrolled ? 1 : 0
+        visible: opacity > 0
+        gradient: Gradient {
+            GradientStop { position: 0.0; color: horizonTheme.background }
+            GradientStop { position: 0.65; color: horizonTheme.background }
+            GradientStop { position: 1.0; color: "transparent" }
+        }
+
+        Behavior on opacity { NumberAnimation { duration: 150 } }
+    }
+
     ToolButton {
         id: notificationCenterButton
         objectName: "notificationCenterButton"

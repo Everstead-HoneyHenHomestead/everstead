@@ -44,7 +44,7 @@ class Action:
     operation: str             # the exact operation, for experts ("Show details")
     uses_internet: bool = False
     # Runs through the helper without a password (Tracker Shield's turn off,
-    # reload and count: see helper/org.horizon.helper.policy).
+    # reload and count: see helper/com.honeyhenhomestead.everstead.policy).
     password_free: bool = False
     # Name of the function in horizon.actions.local for non-admin actions.
     local_function: Optional[str] = None
@@ -268,7 +268,7 @@ AUTOFILL_ACTIONS: dict[str, Action] = {
             progress_text="Setting up KeePassXC for Brave…",
             operation=(
                 "Set Enabled=true under [Browser] in ~/.config/keepassxc/keepassxc.ini (a copy "
-                "is kept as keepassxc.ini.before-horizon), and write "
+                "is kept as keepassxc.ini.before-everstead), and write "
                 "~/.config/BraveSoftware/Brave-Browser/NativeMessagingHosts/"
                 "org.keepassxc.keepassxc_browser.json pointing at keepassxc-proxy"
             ),
@@ -317,8 +317,8 @@ AUTOFILL_ACTIONS: dict[str, Action] = {
 
 # Tracker Shield (horizon/system/tracker_shield.py; Dec 12). Started only
 # from the Tracker Shield page, so they are kept out of ACTIONS. The helper
-# (helper/horizon-helper, SHIELD_HANDLERS) knows exactly these ids.
-_SHIELD_DROPIN = "/etc/systemd/resolved.conf.d/90-horizon-shield.conf"
+# (helper/everstead-helper, SHIELD_HANDLERS) knows exactly these ids.
+_SHIELD_DROPIN = "/etc/systemd/resolved.conf.d/90-everstead-shield.conf"
 
 
 def _use_provider(provider_id: str, name: str) -> "Action":
@@ -337,7 +337,7 @@ def _use_provider(provider_id: str, name: str) -> "Action":
         estimated_time="A few seconds",
         progress_text=f"Switching to {name}…",
         operation=(
-            f"pkexec horizon-helper shield_use_{provider_id}: rewrite /etc/horizon/shield/"
+            f"pkexec everstead-helper shield_use_{provider_id}: rewrite /etc/everstead/shield/"
             "dnscrypt-proxy.toml, restart dnscrypt-proxy, test a lookup (put the old file "
             "back if it fails)"
         ),
@@ -367,9 +367,9 @@ SHIELD_ACTIONS: dict[str, Action] = {
             progress_text="Turning on Tracker Shield…",
             operation=(
                 "Download https://raw.githubusercontent.com/StevenBlack/hosts/master/hosts into "
-                "/var/lib/horizon/shield/blocked-names.txt; pkexec horizon-helper "
+                "/var/lib/everstead/shield/blocked-names.txt; pkexec everstead-helper "
                 "turn_on_tracker_shield: mask dnscrypt-proxy-resolvconf.service, apt-get install "
-                "dnscrypt-proxy (first time), write /etc/horizon/shield/dnscrypt-proxy.toml and "
+                "dnscrypt-proxy (first time), write /etc/everstead/shield/dnscrypt-proxy.toml and "
                 "a dnscrypt-proxy.service drop-in, write " + _SHIELD_DROPIN + " (DNS=127.0.2.1, "
                 "Domains=~.), restart systemd-resolved, test a lookup and undo it all if it fails; "
                 "then write Everstead's browser policy files (Firefox DNSOverHTTPS off, locked; "
@@ -394,7 +394,7 @@ SHIELD_ACTIONS: dict[str, Action] = {
             estimated_time="A few seconds",
             progress_text="Turning off Tracker Shield…",
             operation=(
-                "pkexec horizon-helper turn_off_tracker_shield: delete " + _SHIELD_DROPIN + ", "
+                "pkexec everstead-helper turn_off_tracker_shield: delete " + _SHIELD_DROPIN + ", "
                 "restart systemd-resolved, systemctl disable --now dnscrypt-proxy.service "
                 "dnscrypt-proxy.socket"
             ),
@@ -413,9 +413,9 @@ SHIELD_ACTIONS: dict[str, Action] = {
             estimated_time="Up to a minute",
             progress_text="Removing Tracker Shield…",
             operation=(
-                "pkexec horizon-helper remove_tracker_shield: turn off, apt-get purge "
-                "dnscrypt-proxy (only if Everstead installed it), delete /etc/horizon/shield, "
-                "/var/lib/horizon/shield, the dnscrypt-proxy.service drop-in and the "
+                "pkexec everstead-helper remove_tracker_shield: turn off, apt-get purge "
+                "dnscrypt-proxy (only if Everstead installed it), delete /etc/everstead/shield, "
+                "/var/lib/everstead/shield, the dnscrypt-proxy.service drop-in and the "
                 "dnscrypt-proxy-resolvconf.service mask"
             ),
         ),
@@ -432,7 +432,7 @@ SHIELD_ACTIONS: dict[str, Action] = {
             progress_text="Updating the blocklist…",
             operation=(
                 "Download https://raw.githubusercontent.com/StevenBlack/hosts/master/hosts into "
-                "/var/lib/horizon/shield/blocked-names.txt; pkexec horizon-helper "
+                "/var/lib/everstead/shield/blocked-names.txt; pkexec everstead-helper "
                 "reload_tracker_shield"
             ),
             uses_internet=True,
@@ -442,7 +442,7 @@ SHIELD_ACTIONS: dict[str, Action] = {
         _use_provider("mullvad", "Mullvad"),
         _use_provider("adguard", "AdGuard"),
         # Used by Everstead itself, never offered as buttons: no password (see
-        # helper/org.horizon.helper.policy) and nothing on them to approve.
+        # helper/com.honeyhenhomestead.everstead.policy) and nothing on them to approve.
         Action(
             id="reload_tracker_shield",
             password_free=True,
@@ -454,7 +454,7 @@ SHIELD_ACTIONS: dict[str, Action] = {
             undo_hint="",
             estimated_time="A few seconds",
             progress_text="Reloading the lists…",
-            operation="pkexec horizon-helper reload_tracker_shield",
+            operation="pkexec everstead-helper reload_tracker_shield",
         ),
     )
 }
@@ -486,7 +486,7 @@ UPDATE_ACTIONS: dict[str, Action] = {
             estimated_time="Usually a few minutes (the first restore point can take much longer)",
             progress_text="Making a restore point…",
             operation=(
-                "pkexec horizon-helper create_update_restore_point: timeshift --create --comments "
+                "pkexec everstead-helper create_update_restore_point: timeshift --create --comments "
                 "'Everstead: before updates' --scripted, then timeshift --delete only for Everstead's "
                 "own older 'before updates' points beyond the last 3; then open update-manager, "
                 "mintupdate or gnome-software --mode=updates. First, without a password: check "
@@ -511,7 +511,7 @@ UPDATE_ACTIONS: dict[str, Action] = {
             estimated_time="Usually a few minutes (the first restore point can take much longer)",
             progress_text="Making a restore point…",
             operation=(
-                "pkexec horizon-helper create_update_restore_point: timeshift --create --comments "
+                "pkexec everstead-helper create_update_restore_point: timeshift --create --comments "
                 "'Everstead: before updates' --scripted, then timeshift --delete only for Everstead's "
                 "own older 'before updates' points beyond the last 3"
             ),

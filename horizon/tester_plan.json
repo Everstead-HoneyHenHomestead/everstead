@@ -25,8 +25,8 @@
           "id": "1.4",
           "do": "Type the Terminal check below in a Terminal window.",
           "expect": "It prints the Everstead version you installed.",
-          "terminal": "dpkg -s horizon | grep Version",
-          "terminal_expect": "Version: 0.5.2 (or newer)"
+          "terminal": "dpkg -s everstead | grep Version",
+          "terminal_expect": "Version: 0.6.12 (or newer)"
         }
       ]
     },

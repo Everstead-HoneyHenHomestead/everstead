@@ -33,6 +33,10 @@ class NotificationManager(QObject):
         self._undo_timer.setSingleShot(True)
         self._undo_timer.timeout.connect(self._expireUndo)
 
+        # The error popup each action last showed, so a later success can
+        # take it down (Dec 23).
+        self._action_errors: dict[str, int] = {}
+
         self._load_history()
 
     def _load_history(self):
@@ -137,6 +141,25 @@ class NotificationManager(QObject):
             notification_id, message, notification_type
         )
 
+        return notification_id
+
+    @Slot(str, str, str, result=int)
+    def showActionResult(self, action_id, message, notification_type="info"):
+        """Show an action's result. When the action succeeds, its earlier error
+        popup (if still on screen) goes away: "Couldn't install the blocker"
+        shouldn't stay up once the shield is on. History keeps both."""
+
+        notification_type = notification_type.lower().strip()
+        if notification_type == "success":
+            earlier = self._action_errors.pop(action_id, None)
+            if earlier is not None:
+                self.dismiss(earlier)
+        notification_id = self.show(message, notification_type) if message.strip() else -1
+        if notification_type == "error" and notification_id > 0:
+            earlier = self._action_errors.get(action_id)
+            if earlier is not None:
+                self.dismiss(earlier)
+            self._action_errors[action_id] = notification_id
         return notification_id
 
     @Slot()

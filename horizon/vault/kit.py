@@ -110,7 +110,7 @@ def _private_temp_folder() -> Path:
     on Ubuntu-family systems), or the normal temporary folder if there's none."""
     runtime = os.environ.get("XDG_RUNTIME_DIR", "")
     base = runtime if runtime and os.path.isdir(runtime) else None
-    return Path(tempfile.mkdtemp(prefix="horizon-print-", dir=base))
+    return Path(tempfile.mkdtemp(prefix="everstead-print-", dir=base))
 
 
 def print_pdf(printers, printer: str, data: bytes) -> None:

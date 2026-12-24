@@ -533,7 +533,7 @@ def add_shortcut(file: Path, name: str, program: Path, running: Callable[[], boo
 
     1. Steam is closed (it rewrites this file when it quits).
     2. The file is read and understood (a file Everstead can't read is left alone).
-    3. A copy is kept next to it: shortcuts.vdf.horizon-backup-<date>.
+    3. A copy is kept next to it: shortcuts.vdf.everstead-backup-<date>.
     4. The new file is written to a temporary file and swapped in at once.
     5. It's read back: the new game is there and every old entry is unchanged.
        If not, the copy is put back.
@@ -582,11 +582,11 @@ def add_shortcut(file: Path, name: str, program: Path, running: Callable[[], boo
     backup = ""
     if data is not None:
         stamp = time.strftime("%Y%m%d-%H%M%S", time.localtime(clock()))
-        backup_path = file.with_name(f"{file.name}.horizon-backup-{stamp}")
+        backup_path = file.with_name(f"{file.name}.everstead-backup-{stamp}")
         number = 1
         while backup_path.exists():
             number += 1
-            backup_path = file.with_name(f"{file.name}.horizon-backup-{stamp}-{number}")
+            backup_path = file.with_name(f"{file.name}.everstead-backup-{stamp}-{number}")
         try:
             with open(backup_path, "xb") as handle:
                 handle.write(data)
@@ -598,7 +598,7 @@ def add_shortcut(file: Path, name: str, program: Path, running: Callable[[], boo
 
     if running():                                  # checked again just before writing
         raise SteamError("Steam was opened, so Everstead changed nothing.")
-    temp = file.with_name(f".{file.name}.horizon-{os.getpid()}.tmp")
+    temp = file.with_name(f".{file.name}.everstead-{os.getpid()}.tmp")
     try:
         with open(temp, "wb") as handle:
             handle.write(new_data)
@@ -637,7 +637,7 @@ def _restore(file: Path, data: bytes | None, backup: str) -> None:
         if data is None:
             file.unlink()
         elif backup:
-            temp = file.with_name(f".{file.name}.horizon-restore.tmp")
+            temp = file.with_name(f".{file.name}.everstead-restore.tmp")
             with open(temp, "wb") as handle:
                 handle.write(data)
             os.replace(temp, file)

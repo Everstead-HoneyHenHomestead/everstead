@@ -114,6 +114,18 @@ def brave(tmp_path):
     return ba.find_browsers(which_for({"brave-browser": "/usr/bin/brave-browser"}), flatpaks(tmp_path))
 
 
+def test_a_copy_from_before_the_rename_still_counts(home, proxy, tmp_path):
+    """A keepassxc.ini.before-horizon from before 0.6.12 is the person's original
+    settings: no second copy, and it's never renamed (Dec 23)."""
+    settings = ba.keepassxc_settings_file(home)
+    settings.parent.mkdir(parents=True)
+    settings.write_text(KEEPASSXC_INI)
+    (settings.parent / "keepassxc.ini.before-horizon").write_text("the original")
+    assert ba.set_up(home, "system", brave(tmp_path), which_for({"keepassxc-proxy": proxy}), never).ok
+    assert (settings.parent / "keepassxc.ini.before-horizon").read_text() == "the original"
+    assert not (settings.parent / "keepassxc.ini.before-everstead").exists()
+
+
 def test_set_up_then_turn_off_puts_everything_back(home, proxy, tmp_path):
     settings = ba.keepassxc_settings_file(home)
     settings.parent.mkdir(parents=True)
@@ -122,7 +134,8 @@ def test_set_up_then_turn_off_puts_everything_back(home, proxy, tmp_path):
     assert result.ok
     assert ba.integration_on(home) and ba.connection_ok(home)
     assert settings.read_text() == KEEPASSXC_INI.replace("Enabled=false", "Enabled=true")
-    assert (settings.parent / "keepassxc.ini.before-horizon").read_text() == KEEPASSXC_INI
+    assert (settings.parent / "keepassxc.ini.before-everstead").read_text() == KEEPASSXC_INI
+    assert not (settings.parent / "keepassxc.ini.before-horizon").exists()
     data = json.loads(ba.connection_file(home).read_text())
     assert data["path"] == proxy and data["name"] == "org.keepassxc.keepassxc_browser"
     assert "chrome-extension://oboonakemofpalcgghocfoadofidjkkk/" in data["allowed_origins"]

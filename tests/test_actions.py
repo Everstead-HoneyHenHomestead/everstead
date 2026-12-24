@@ -730,3 +730,23 @@ def test_helper_output_ends_when_the_helper_exits(tmp_path, monkeypatch):
     assert time.time() - started < 10
     assert outcome.status == "failed" and outcome.message == "The journal is in use."
     assert seen == ["Tidying the journal: 5%"]
+
+
+def test_no_card_names_horizon_s_old_files():                     # Dec 23 (0.6.12)
+    """Preview mode shows each card's exact operation: it names Everstead's real
+    files and helper. Only the card that removes the older version's files may
+    name Horizon's."""
+    import re
+    from horizon.actions import registry
+    tables = [value for name, value in vars(registry).items()
+              if name.endswith("ACTIONS") and isinstance(value, dict)]
+    old = re.compile(r"horizon-helper|/horizon\b|horizon/|-horizon-|horizon-shield|before-horizon"
+                     r"|horizon-backup")
+    seen = 0
+    for table in tables:
+        for action in table.values():
+            if action.id == "remove_old_horizon_files":
+                continue
+            seen += 1
+            assert not old.search(action.operation or ""), (action.id, action.operation)
+    assert seen > 20

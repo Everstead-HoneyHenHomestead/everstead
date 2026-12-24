@@ -94,6 +94,11 @@ class InstalledBrowser:
         return self.info.name + how
 
 
+# The copy of keepassxc.ini kept before Everstead first changes it: the new name,
+# then the name used before 0.6.12 (Horizon's).
+KEEPASSXC_BACKUPS = ("keepassxc.ini.before-everstead", "keepassxc.ini.before-horizon")
+
+
 def find_browsers(which: Callable[[str], Optional[str]] = shutil.which,
                   flatpak_folders: Sequence[Path] = FLATPAK_FOLDERS) -> list[InstalledBrowser]:
     """Every known browser on this PC, each way it is installed."""
@@ -262,7 +267,7 @@ def _read_record(path: Path) -> dict:
 
 def _write_atomic(path: Path, text: str, mode: int = 0o600) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    temp = path.with_name(path.name + ".horizon-new")
+    temp = path.with_name(path.name + ".everstead-new")
     with open(temp, "w", encoding="utf-8") as handle:
         handle.write(text)
         handle.flush()
@@ -325,8 +330,10 @@ def set_up(home: Path, keepassxc_kind: str, browsers: Iterable[InstalledBrowser]
         "wrote_connection": False,
     }
     if (old_value or "").lower() != "true":
-        if existed and not (settings.parent / "keepassxc.ini.before-horizon").exists():
-            shutil.copy2(settings, settings.parent / "keepassxc.ini.before-horizon")
+        # One safety copy of the person's own settings, ever. Copies made before
+        # 0.6.12 have Horizon's name; either one counts (Dec 23).
+        if existed and not any((settings.parent / name).exists() for name in KEEPASSXC_BACKUPS):
+            shutil.copy2(settings, settings.parent / KEEPASSXC_BACKUPS[0])
         _write_atomic(settings, set_ini_value(text, "Browser", "Enabled", "true"))
     if not connection_ok(home):
         contents = json.dumps(connection_contents(proxy), indent=4) + "\n"

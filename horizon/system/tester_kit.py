@@ -205,7 +205,7 @@ def write_atomic(path: Path, data: bytes | str) -> None:
     """Write a whole file at once, so a pulled-out stick never leaves half a file."""
     path.parent.mkdir(parents=True, exist_ok=True)
     raw = data.encode("utf-8") if isinstance(data, str) else data
-    fd, temp = tempfile.mkstemp(prefix=".horizon-", dir=str(path.parent))
+    fd, temp = tempfile.mkstemp(prefix=".everstead-", dir=str(path.parent))
     try:
         with os.fdopen(fd, "wb") as handle:
             handle.write(raw)

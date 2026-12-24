@@ -468,6 +468,28 @@ def drive(app):
         report["steps"]["old files explanation"] = named("oldFilesExplanation")[0].property("text")
         rename._found = []
         rename.changed.emit()
+        # Before you uninstall: names only the changes really made (Dec 23).
+        autofill = ctx.contextProperty("autofill")
+        changes_text, undo = named("uninstallChangesText")[0], named("undoMyChanges")[0]
+        real = dict(autofill._status)
+        autofill._status = {}
+        autofill.statusChanged.emit()
+        report["steps"]["changes while checking"] = [changes_text.property("text"), undo.property("visible")]
+        autofill._status = {"setUpByHorizon": False}
+        autofill.statusChanged.emit()
+        report["steps"]["changes none"] = [changes_text.property("text"), undo.property("visible")]
+        autofill._status = {"setUpByHorizon": True}
+        autofill.statusChanged.emit()
+        report["steps"]["changes autofill"] = [changes_text.property("text"), undo.property("visible")]
+        autofill._status = real
+        autofill.statusChanged.emit()
+        # Scrolled: the band behind Notifications shows; at the top it doesn't.
+        band = named("scrolledTopBand")[0]
+        report["steps"]["band at rest"] = band.property("scrolled")
+        ev("root.pageFlickable.contentY = 600", window)
+        report["steps"]["band scrolled"] = band.property("scrolled")
+        report["steps"]["band found"] = type(window.property("pageFlickable")).__name__ if window.property("pageFlickable") else ""
+        ev("root.pageFlickable.contentY = 0", window)
         ev("stack.pop(null)", window)
         home = named("homePage")[0]
         ev('homeSearchField.text = "open my passwords"; askAssistant(homeSearchField.text)', home)
