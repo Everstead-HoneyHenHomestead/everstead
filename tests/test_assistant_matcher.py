@@ -183,6 +183,11 @@ REWORDINGS = {
         "how do I update the firmware",
         "new firmware for my ssd",
     ],
+    "send_file": [
+        "how do I send a really big video",
+        "this file is too large to email",
+        "get files from my laptop to my phone",
+    ],
     "printer_problem": [
         "my printer isn't printing",
         "the printer shows offline",

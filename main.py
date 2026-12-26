@@ -64,6 +64,7 @@ from horizon.window_state import WindowState
 from horizon.printer_service import PrinterService
 from horizon.drivers_service import DriversService
 from horizon.firmware_service import FirmwareService
+from horizon.send_file_service import SendFileService
 
 
 # QApplication (not only QGuiApplication) for the tray icon and its menu.
@@ -144,7 +145,7 @@ application_actions = ApplicationActions(applications)
 device_discovery = DeviceDiscovery()
 # Health's background app watch (free; Dec 20): one shared BusyWatch,
 # measured once a minute by its service and shown by the Health checks.
-busy_watch_service = BusyWatchService()
+busy_watch_service = BusyWatchService(guard=application_launcher.guard)
 health_service = HealthService(HealthContext(busy_watch=busy_watch_service.watch))
 busy_watch_service.changed.connect(lambda: health_service.recheck(["busy_apps", "temperatures"]))
 app.aboutToQuit.connect(busy_watch_service.stop)
@@ -348,6 +349,10 @@ engine.rootContext().setContextProperty("driversService", drivers_service)
 # Firmware (0.6.19): read from the list the system already has, only when the page opens.
 firmware_service = FirmwareService()
 engine.rootContext().setContextProperty("firmwareService", firmware_service)
+# Send a big file (0.6.20): which sharing apps are installed (read from the app list).
+send_file_service = SendFileService(lambda: list(application_launcher.applications),
+                                    guard=application_launcher.guard)
+engine.rootContext().setContextProperty("sendFileService", send_file_service)
 engine.rootContext().setContextProperty("titleFontFamily", title_font_family)
 # The installed family for Canvas text (title tagline, greeting): see horizon/fonts.py.
 engine.rootContext().setContextProperty("canvasFontFamily", canvas_font_family())

@@ -70,8 +70,9 @@ class BusyWatchService(QObject):
                  measure: Callable[[], tuple] = default_measure,
                  clock: Callable[[], float] = time.monotonic,
                  pool: Optional[QThreadPool] = None, interval_ms: int = CHECK_SECONDS * 1000,
-                 parent: Optional[QObject] = None) -> None:
+                 guard=None, parent: Optional[QObject] = None) -> None:
         super().__init__(parent)
+        self.guard = guard            # LaunchGuard: apps Everstead opened (0.6.22)
         self._settings = settings or QSettings(brand.SETTINGS_ORG, brand.SETTINGS_APP)
         saved = str(self._settings.value(SETTINGS_KEY, DEFAULT_SENSITIVITY))
         self.watch = watch or BusyWatch()
@@ -114,18 +115,29 @@ class BusyWatchService(QObject):
                 result = self._measure()
             except Exception:  # noqa: BLE001 - a failed check just waits for the next
                 result = None
-            self._measured.emit(result)
+            stuck = ([], set())
+            if self.guard is not None:
+                try:
+                    stuck = (self.guard.sample(), self.guard.stuck_names())
+                except Exception:  # noqa: BLE001
+                    pass
+            self._measured.emit((result, stuck))
 
         self._pool.start(_Task(job))
 
     @Slot(object)
     def _on_measured(self, result: object) -> None:
         self._running = False
+        if isinstance(result, tuple) and len(result) == 2 and isinstance(result[1], tuple):
+            result, (news, still) = result
+        else:
+            news, still = [], set()
         if self._stopped or not result:
             return
         usage, idle_ms, temperature = result
         was_alerting = self.watch.alerting
         alerts = self.watch.feed(usage, idle_ms, self._clock(), temperature)
+        alerts += self.watch.feed_stuck(news, still, self._clock())
         for alert in alerts:
             self.alertRaised.emit(alert.title, alert.message, HELP_TOPIC if alert.browser else "")
         if alerts or was_alerting != self.watch.alerting:

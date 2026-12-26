@@ -1,5 +1,26 @@
 # Everstead release notes
 
+## 0.6.22 (Dec 26, 2026): No second copies, busy-app watch, Before you uninstall, VPN note
+
+- **Opening an app twice no longer starts a second copy.** If an app Everstead opened is still running, "Open" says it's already open instead of starting another. If it seems stuck (it has kept a processor core busy for minutes), "Open" says so and how to close it. Apps that bring their own window to the front when opened again still open as usual.
+- **The busy-app watch** now names an app that stays busy for 15 minutes even while you're using the PC (before, it waited for you to step away). It also names an app Everstead opened that keeps a processor core busy for 3 minutes ("LocalSend may be stuck… If you can't see its window…").
+- **Settings → Before you uninstall** says "Checking what Everstead changed just for you…" while it looks.
+- **Send a big file:** while a VPN is on, the same-Wi-Fi choice notes that a VPN, or its kill switch, can stop devices finding each other, and suggests allowing local network access. Everstead only reads whether a VPN is on.
+
+## 0.6.21 (Dec 26, 2026): Send a big file, fixes from the retest
+
+- **Send a big file** now finds Zorin Connect (and GSConnect or KDE Connect) whenever it's installed. If no phone is paired yet, it says so, and **Pair your phone first** opens its settings.
+- After installing LocalSend or Warp (from Install apps or elsewhere), the page shows **Open LocalSend** / **Open Warp** straight away. It looks again when you come back to the page and when the Everstead window comes back into focus. Apps installed as system or per-user Flatpaks, or as Snaps, are all found.
+
+## 0.6.20 (Dec 26, 2026): Send a big file
+
+- New: **Send a big file** (from Home search: "send a big file", "send files to my phone", "file too big for email", "WeTransfer", "AirDrop", "Nearby Share"…). Everstead doesn't send files itself: it asks where the other person is and points to a free app that does.
+  - **Same Wi-Fi:** LocalSend sends to phones and computers (Windows, Mac, Android, iPhone), with no internet or account. If your phone is paired with Zorin Connect (or GSConnect / KDE Connect), you can use that too. If the firewall is on, the page says it can stop LocalSend finding devices; Everstead never changes the firewall.
+  - **Somewhere else:** Warp sends with a short code phrase. The page says plainly that it uses the internet, and that an interrupted transfer starts again from the beginning.
+  - Not installed yet? "Get LocalSend…" / "Get Warp…" opens Install apps on that app, with the usual approval card.
+- **Pages that scroll:** once you scroll down, a small round button appears at the bottom right. It opens "Back to top", "Back" and "Home". It sits in a strip kept free at the bottom, so it never covers the page, even in the smallest window. Keys: **Home** goes to the top of the page (in a text box it still moves to the start of the line), **Alt+Home** goes Home, **Alt+Left** goes back.
+- **Settings → Before you uninstall** now names each change Everstead made for you ("Zoom: you stopped it opening everything in your home folder"), not just what kind of change it is.
+
 ## 0.6.19 (Dec 26, 2026): Firmware updates
 
 - **Drivers** is now **Drivers & firmware** (in Devices, and from Home search: "firmware", "bios update", "update firmware"…).

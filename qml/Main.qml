@@ -344,6 +344,31 @@ ApplicationWindow {
         }
     }
 
+    // Alt+Home: straight to Home (Dec 26, 0.6.20). Same rules as Alt+Left.
+    Shortcut {
+        objectName: "homeShortcut"
+        sequences: ["Alt+Home"]
+        context: Qt.WindowShortcut
+        enabled: stack.depth > 1 && !stack.busy
+        onActivated: {
+            if (root.openPopupCount() === 0 && Date.now() - root.popupClosedAt > 800)
+                Navigation.goHome(stack)
+        }
+    }
+
+    // Home key: top of the page. A focused text box keeps Home for itself
+    // (start of the line): it claims the key before this shortcut.
+    Shortcut {
+        objectName: "topShortcut"
+        sequences: ["Home"]
+        context: Qt.WindowShortcut
+        enabled: root.pageScrolls && !stack.busy
+        onActivated: {
+            if (root.openPopupCount() === 0)
+                root.scrollToTop()
+        }
+    }
+
     property bool notificationCenterOpen: false
     // Set when the user closed Everstead while an admin fix was running.
     property bool quitWhenFixFinishes: false
@@ -423,7 +448,8 @@ ApplicationWindow {
             "devices": devicesComponent, "settings": settingsComponent,
             "explainError": errorExplainerComponent, "vault": vaultComponent,
             "trackerShield": trackerShieldComponent, "privacy": privacyComponent,
-            "printerFix": printerFixComponent, "drivers": driversComponent
+            "printerFix": printerFixComponent, "drivers": driversComponent,
+            "sendFile": sendFileComponent
         }
         if (page === "recentProblems")
             stack.push(errorExplainerComponent, { showRecent: true })
@@ -590,25 +616,147 @@ ApplicationWindow {
     // Ubuntu 26.04 test). At rest it's hidden and pages look as before.
     property Item pageFlickable: null
 
+    // The page's main scrolling area: the tallest one (at the smallest window
+    // size a page's scrolling area can be short, under its title and buttons).
     function findPageFlickable(item, depth) {
-        if (!item || depth > 6)
+        if (!item || depth > 6 || item.visible === false)
             return null
         if (item.contentY !== undefined && item.contentHeight !== undefined
-                && item.flicking !== undefined && item.height > 200)
+                && item.flicking !== undefined && item.height > 100)
             return item
+        var best = null
         var kids = item.children || []
         for (var i = 0; i < kids.length; i++) {
             var found = root.findPageFlickable(kids[i], depth + 1)
-            if (found)
-                return found
+            if (found && (!best || found.height > best.height))
+                best = found
         }
-        return null
+        return best
     }
 
     Connections {
         target: stack
         function onCurrentItemChanged() {
             root.pageFlickable = root.findPageFlickable(stack.currentItem, 0)
+            Qt.callLater(root.reserveScrollSpace)
+        }
+    }
+
+    // Pages that scroll (Dec 26, 0.6.20): once scrolled down, a small
+    // round button at the bottom right opens "Back to top", "Back" and "Home".
+    // It sits in a strip kept free at the bottom of the page (the page's own
+    // bottom padding), so it never covers the page's text or buttons, at any
+    // window size. The strip is kept once a page scrolls (no jumping about).
+    readonly property int scrollMenuSpace: 60
+    readonly property bool pageScrolls: !!pageFlickable
+        && pageFlickable.contentHeight > pageFlickable.height + 8
+    readonly property bool pageScrolledDown: pageScrolls
+        && pageFlickable.contentY - pageFlickable.originY > 60
+
+    // Later, not inside the change: keeping the strip changes the page's
+    // height, which this very value depends on.
+    onPageScrollsChanged: Qt.callLater(root.reserveScrollSpace)
+
+    // A page's scrolling area can appear after it opens (results, a list
+    // that fills in): look again now and then. Cheap: a few levels deep.
+    Timer {
+        interval: 1000
+        repeat: true
+        running: root.visible
+        onTriggered: {
+            var found = root.findPageFlickable(stack.currentItem, 0)
+            if (found !== root.pageFlickable)
+                root.pageFlickable = found
+        }
+    }
+
+    function reserveScrollSpace() {
+        var page = stack.currentItem
+        if (page && root.pageScrolls && page.bottomPadding !== undefined
+                && page.bottomPadding < root.scrollMenuSpace)
+            page.bottomPadding = root.scrollMenuSpace
+    }
+
+    function scrollToTop() {
+        var flick = root.pageFlickable
+        if (!flick)
+            return
+        scrollTopAnimation.target = flick
+        scrollTopAnimation.to = flick.originY
+        scrollTopAnimation.restart()
+    }
+
+    NumberAnimation {
+        id: scrollTopAnimation
+        property: "contentY"
+        duration: 220
+        easing.type: Easing.OutCubic
+    }
+
+    RoundButton {
+        id: scrollMenuButton
+        objectName: "scrollMenuButton"
+
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        anchors.rightMargin: 24 + root.testerWidth
+        anchors.bottomMargin: (root.scrollMenuSpace - height) / 2
+        width: 44
+        height: 44
+        z: 1002
+        visible: root.pageScrolledDown && !stack.busy
+        // Never takes keyboard focus (Home, Alt+Home and Alt+Left do the same).
+        focusPolicy: Qt.NoFocus
+
+        text: "↑"
+        font.pixelSize: 20
+        Accessible.name: "Page menu: back to top, back or home"
+        ToolTip.text: "Back to top, Back or Home"
+        ToolTip.visible: hovered && !scrollMenu.visible
+        ToolTip.delay: 600
+        onClicked: scrollMenu.visible ? scrollMenu.close() : scrollMenu.open()
+
+        background: Rectangle {
+            radius: width / 2
+            color: horizonTheme.surface
+            border.color: horizonTheme.borderStrong
+        }
+
+        Menu {
+            id: scrollMenu
+            objectName: "scrollMenu"
+
+            x: scrollMenuButton.width - width
+            y: -height - 8
+            width: 200
+
+            component BigItem: MenuItem {
+                implicitHeight: visible ? 48 : 0
+                height: implicitHeight
+                leftPadding: 18
+                rightPadding: 18
+                font.pixelSize: 16
+            }
+
+            BigItem {
+                objectName: "scrollMenuTop"
+                text: "Back to top"
+                onTriggered: root.scrollToTop()
+            }
+
+            BigItem {
+                objectName: "scrollMenuBack"
+                text: "Back"
+                visible: stack.depth > 1
+                onTriggered: Navigation.goBack(stack)
+            }
+
+            BigItem {
+                objectName: "scrollMenuHome"
+                text: "Home"
+                visible: stack.depth > 1
+                onTriggered: Navigation.goHome(stack)
+            }
         }
     }
 
@@ -1165,6 +1313,21 @@ ApplicationWindow {
         }
     }
 
+    // Send a big file (0.6.20).
+    Component {
+        id: sendFileComponent
+
+        SendFilePage {
+            pageStack: stack
+
+            // "Get LocalSend…" / "Get Warp…": Install apps, on that app's page.
+            onSoftwareRequested: function(search, appId) {
+                stack.push(installAppsComponent, { initialSearch: search, openAppId: appId })
+            }
+        }
+    }
+
+
     Component {
         id: welcomeComponent
 
@@ -1348,6 +1511,8 @@ ApplicationWindow {
                     stack.push(printerFixComponent)
                 else if (page === "drivers")
                     stack.push(driversComponent)
+                else if (page === "sendFile")
+                    stack.push(sendFileComponent)
             }
 
             // The eight Home tiles: big while nothing is asked, a compact row

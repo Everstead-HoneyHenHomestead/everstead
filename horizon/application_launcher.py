@@ -7,7 +7,7 @@ from pathlib import Path
 
 from PySide6.QtCore import QObject, QRunnable, QThreadPool, Qt, Signal, Slot
 
-from horizon.system import steam
+from horizon.system import launch_guard, steam
 from horizon.system.settings_app import SETTINGS_PANELS, open_settings_panel
 
 
@@ -37,8 +37,13 @@ class ApplicationLauncher(QObject):
         popen=subprocess.Popen,
         which=shutil.which,
         home=None,
+        guard=None,
     ):
         super().__init__()
+
+        # Never a second copy of an app Everstead opened (Dec 26, 0.6.22).
+        self.guard = guard if guard is not None else launch_guard.LaunchGuard()
+        self._files = {}
 
         self._notifier = notifier
         self._open_panel = open_panel
@@ -57,6 +62,7 @@ class ApplicationLauncher(QObject):
         """Use a new list of installed apps (after installing or uninstalling one)."""
         found = {}
         games = {}
+        files = {}
 
         for application in applications:
             installations = application.get("installations", [])
@@ -68,11 +74,13 @@ class ApplicationLauncher(QObject):
 
             if desktop_id:
                 found[desktop_id] = application["name"]
+                files[desktop_id] = installations[0].get("source_file", "")
                 game = application.get("steam")
                 if game:
                     games[desktop_id] = (game.get("kind", ""), str(game.get("gameId", "")))
 
         self.applications = found
+        self._files = files
         # Steam games: desktop id -> (which Steam, game number). They start
         # only through Steam, never the game's own program.
         self.games = games
@@ -106,6 +114,12 @@ class ApplicationLauncher(QObject):
                 return "Could not open {}: Steam couldn't be started.".format(application_name)
             return "Launch request sent: {} (through Steam)".format(application_name)
 
+        launcher = launch_guard.read_desktop_file(self._files.get(desktop_id, "")) if self._files.get(desktop_id) else {}
+        exec_line = launcher.get("Exec", "")
+        state = self.guard.check(desktop_id, exec_line, launcher.get("DBusActivatable", "").lower() == "true")
+        if state:
+            return launch_guard.message(state, application_name, self.guard.minutes_busy(desktop_id))
+
         try:
             self._popen(
                 ["gtk-launch", desktop_id],
@@ -115,6 +129,7 @@ class ApplicationLauncher(QObject):
                 start_new_session=True,
             )
 
+            self.guard.opened(desktop_id, application_name, exec_line)
             return "Launch request sent: {}".format(application_name)
 
         except FileNotFoundError:

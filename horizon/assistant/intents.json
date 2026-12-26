@@ -411,6 +411,51 @@
       "page": "installApps"
     },
     {
+      "id": "send_file",
+      "phrases": [
+        "send a large file",
+        "send a big file",
+        "send big files",
+        "send files to my phone",
+        "send a file to my phone",
+        "transfer video to my phone",
+        "send photos to my phone",
+        "transfer files to my phone",
+        "share without google drive",
+        "send a file to a friend",
+        "receive a file",
+        "file too big for email",
+        "wetransfer",
+        "airdrop",
+        "nearby share",
+        "quick share",
+        "share files between computers",
+        "send files to another computer",
+        "too large to email",
+        "too big to email",
+        "send a big video",
+        "send a large video",
+        "get files to my phone",
+        "files from my computer to my phone",
+        "files from my laptop to my phone",
+        "file is too large to email",
+        "file is too big to email",
+        "file too large for email"
+      ],
+      "keywords": [
+        "wetransfer",
+        "airdrop",
+        "localsend",
+        "wormhole"
+      ],
+      "answer": "Everstead doesn't send files itself, but free apps can send files of any size with no account. On the same Wi-Fi, LocalSend sends to phones and computers, including Windows, Mac, Android and iPhone. For someone somewhere else, Warp sends with a short code phrase. Everstead helps you pick one and install it.",
+      "steps": [
+        "Open Send a big file and say where the other person is.",
+        "Install the app it suggests (it asks first), then send from there."
+      ],
+      "page": "sendFile"
+    },
+    {
       "id": "find_files",
       "phrases": [
         "where are my files",

@@ -80,6 +80,7 @@ PAGE_TITLES = {
     "privacy": "Open Privacy",
     "printerFix": "Fix my printer",
     "drivers": "Open Drivers & firmware",
+    "sendFile": "Open Send a big file",
 }
 
 # "open settings for X": which approved panel the question is about.

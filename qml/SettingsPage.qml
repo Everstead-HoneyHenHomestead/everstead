@@ -96,17 +96,20 @@ Page {
         var st = (typeof autofill !== "undefined" && autofill.status) ? autofill.status : null
         if (!st || st.setUpByHorizon === undefined)
             return null
-        return st.setUpByHorizon === true ? ["the KeePassXC autofill setup"] : []
+        // Each change named on the page itself (0.6.20), not just its kind.
+        return st.setUpByHorizon === true ? ["KeePassXC autofill is set up for your browser"] : []
     }
 
     function changesForYouText() {
         var changes = changesForYou()
         if (changes === null)
-            return "Anything Everstead changed just for you stays unless you undo it first."
+            return "Checking what Everstead changed just for you…"
         if (changes.length === 0)
             return "Everstead hasn't changed anything else just for you, so there's nothing to undo first."
-        return "One change Everstead made just for you stays unless you undo it first: "
-            + changes[0] + "."
+        return (changes.length === 1
+                ? "This change Everstead made just for you stays unless you undo it first:"
+                : "These changes Everstead made just for you stay unless you undo them first:")
+            + "\n• " + changes.join("\n• ")
     }
 
     Component.onCompleted: {
@@ -894,6 +897,7 @@ Page {
                         Label {
                             objectName: "uninstallChangesText"
                             Layout.fillWidth: true
+                            textFormat: Text.PlainText
                             text: settingsPage.changesForYouText()
                             font.pixelSize: 14
                             color: horizonTheme.muted

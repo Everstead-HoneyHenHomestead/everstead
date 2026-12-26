@@ -8,6 +8,12 @@ the service feeds in one measurement a minute and gets back what to say.
   the person was mostly idle (no keyboard or mouse for at least 30 seconds at
   two out of three of those checks). Someone editing a video knows the PC is
   busy; the point is the browser tab working away unnoticed.
+- Even while the person is using the PC, an app busy past the limit for 15
+  checks in a row is named (0.6.22: five stuck LocalSends used five cores for
+  an hour, but the person was at the keyboard, so nothing was said).
+- An app Everstead opened that keeps a core busy for 3 minutes is named
+  whatever the sensitivity (unless Off): it may have started with no window
+  (horizon/system/launch_guard.py).
 - After an alert about an app, that app stays quiet for 15 minutes.
 - The processor's temperature only warns when it stays near its limit for
   several checks while the person is idle, and names the busy app if there is
@@ -27,6 +33,7 @@ IDLE_MS = 30_000
 QUIET_SECONDS = 15 * 60
 TEMPERATURE_QUIET_SECONDS = 30 * 60
 TEMPERATURE_CHECKS = 3
+LONG_CHECKS = 15                 # busy this long: say so even while the PC is in use
 NAMED_CAUSE_PERCENT = 50.0       # an app this busy is named as the likely cause
 
 OFF, LOW, NORMAL, HIGH = "off", "low", "normal", "high"
@@ -120,11 +127,12 @@ class BusyWatch:
             streak.total += usage[app]
             if streak.checks < limits.checks:
                 continue
-            if streak.idle_checks * 3 < streak.checks * 2:          # not mostly idle
+            mostly_idle = streak.idle_checks * 3 >= streak.checks * 2
+            if not mostly_idle and streak.checks < LONG_CHECKS:
                 continue
             if now < self.quiet_until.get(app, 0):
                 continue
-            alert = self._busy_alert(app, streak.total / streak.checks, streak.checks)
+            alert = self._busy_alert(app, streak.total / streak.checks, streak.checks, mostly_idle)
             self.active["busy:" + app] = alert
             self.quiet_until[app] = now + QUIET_SECONDS
             new.append(alert)
@@ -135,13 +143,30 @@ class BusyWatch:
 
     # ------------------------------------------------------------------
 
-    def _busy_alert(self, app: str, average: float, checks: int) -> Alert:
+    def feed_stuck(self, news, still: set, now: float) -> list[Alert]:
+        """Apps Everstead opened that keep a core busy (from LaunchGuard.sample)."""
+        for key in list(self.active):
+            if key.startswith("stuck:") and key[6:] not in still:
+                del self.active[key]
+        if not self.enabled:
+            return []
+        alerts = []
+        for item in news:
+            alert = Alert("busy", item.name, f"{item.name} may be stuck",
+                          f"{item.name}, which you opened from Everstead about {item.minutes} minutes ago, has "
+                          f"kept {cpu_activity.describe_cores(item.percent)} busy ever since. If you can't see "
+                          f"its window, it's probably stuck: type \"app won't open\" in Home to close it.")
+            self.active["stuck:" + item.name] = alert
+            alerts.append(alert)
+        return alerts
+
+    def _busy_alert(self, app: str, average: float, checks: int, mostly_idle: bool = True) -> Alert:
         browser = cpu_activity.is_browser(app)
         minutes = f"{checks} minutes"
         title = (f"{app} is working hard in the background" if browser
                  else f"{app} is keeping your processor busy")
         message = f"{app} has been using {cpu_activity.describe_cores(average)} for {minutes}"
-        message += (" while you weren't using the PC." if self.idle_known else ".")
+        message += (" while you weren't using the PC." if self.idle_known and mostly_idle else ".")
         if browser:
             message += " A tab or extension is usually the cause."
         return Alert("busy", app, title, message, browser)
@@ -186,7 +211,8 @@ class BusyWatch:
         return self.active.get("hot") if self.enabled else None
 
     def busy_alerts(self) -> list[Alert]:
-        return [a for key, a in self.active.items() if key.startswith("busy:")] if self.enabled else []
+        return ([a for key, a in self.active.items() if key.startswith(("busy:", "stuck:"))]
+                if self.enabled else [])
 
 
 def busiest_lines(usage: Mapping[str, float], limit: int = 3, at_least: float = 10.0) -> list[str]:
