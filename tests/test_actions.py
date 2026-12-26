@@ -66,6 +66,7 @@ DESIGN_TABLE = {
     "open_restore_point_setup": (False, Risk.NONE, False),
     "check_restore_point_drive": (False, Risk.NONE, False),
     "reconnect_network": (False, Risk.LOW, False),
+    "start_print_service": (True, Risk.LOW, False),
 }
 
 
@@ -170,7 +171,8 @@ def test_health_checks_only_offer_registered_actions():
     # Updates offer "Make a restore point, then install updates" (its own group);
     # "Open the update tool" is still offered by the assistant and error explainer.
     # "Check again" is offered from Help, Explain an error and the Home bar (Dec 14).
-    assert offered == (set(ACTIONS) - {"check_restore_point_drive"}) | {"install_updates"}
+    # "Start the print service" is offered by Fix my printer (0.6.17), not Health.
+    assert offered == (set(ACTIONS) - {"check_restore_point_drive", "start_print_service"}) | {"install_updates"}
 
 
 # ----------------------------------------------------------------------

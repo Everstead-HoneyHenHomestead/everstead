@@ -36,10 +36,10 @@ ApplicationWindow {
         shownOnce = true
     }
 
-    onVisibilityChanged: {
-        if (visibility === Window.Maximized)
+    onVisibilityChanged: function() {
+        if (root.visibility === Window.Maximized)
             windowState.rememberMaximised(true)
-        else if (visibility === Window.Windowed)
+        else if (root.visibility === Window.Windowed)
             windowState.rememberMaximised(false)
     }
     onWidthChanged: windowSizeSaver.restart()
@@ -422,7 +422,8 @@ ApplicationWindow {
             "installApps": installAppsComponent, "myFiles": myFilesComponent,
             "devices": devicesComponent, "settings": settingsComponent,
             "explainError": errorExplainerComponent, "vault": vaultComponent,
-            "trackerShield": trackerShieldComponent, "privacy": privacyComponent
+            "trackerShield": trackerShieldComponent, "privacy": privacyComponent,
+            "printerFix": printerFixComponent
         }
         if (page === "recentProblems")
             stack.push(errorExplainerComponent, { showRecent: true })
@@ -1146,6 +1147,15 @@ ApplicationWindow {
         }
     }
 
+    // Fix my printer (0.6.17).
+    Component {
+        id: printerFixComponent
+
+        PrinterFixPage {
+            pageStack: stack
+        }
+    }
+
     Component {
         id: welcomeComponent
 
@@ -1325,6 +1335,8 @@ ApplicationWindow {
                     stack.push(trackerShieldComponent)
                 else if (page === "privacy")
                     stack.push(privacyComponent)
+                else if (page === "printerFix")
+                    stack.push(printerFixComponent)
             }
 
             // The eight Home tiles: big while nothing is asked, a compact row

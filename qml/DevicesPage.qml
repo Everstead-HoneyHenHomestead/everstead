@@ -315,6 +315,14 @@ Page {
                                         }
                                     }
 
+                                    // Fix my printer (0.6.17), on the Printers card.
+                                    ChipButton {
+                                        objectName: "devicesFixPrinter"
+                                        visible: categoryCard.modelData.name === "Printers"
+                                        text: "Fix my printer"
+                                        onClicked: devicesPage.pageStack.push(printerFixComponent)
+                                    }
+
                                     Label {
                                         text: categoryCard.modelData.devices.length
                                         font.pixelSize: 14

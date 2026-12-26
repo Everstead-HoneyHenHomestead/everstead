@@ -30,7 +30,7 @@ MAX_QUESTION_LENGTH = 300
 # Pages, settings panels and fields an intent may name (checked on load).
 PAGES = ("health", "applications", "installApps", "myFiles", "devices", "settings", "help",
          "explainError", "recentProblems", "vault", "trackerShield",
-         "privacy")
+         "privacy", "printerFix")
 
 CONTRACTIONS = {
     "isn't": "is not", "aren't": "are not", "won't": "will not", "can't": "can not",

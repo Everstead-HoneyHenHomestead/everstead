@@ -13,6 +13,8 @@ Item {
     property bool preparing: false
     property bool installing: false
     property string token: ""
+    // The button's words before it's pressed (Fix my printer names the driver).
+    property string idleText: "Install it"
 
     signal installed()
 
@@ -26,7 +28,7 @@ Item {
         strong: true
         text: toolButton.installing
             ? (softwareService.progress >= 0 ? "Installing… " + softwareService.progress + "%" : "Installing…")
-            : toolButton.preparing ? "Checking…" : "Install it"
+            : toolButton.preparing ? "Checking…" : toolButton.idleText
         enabled: !toolButton.preparing && !toolButton.installing && !softwareService.working
         Accessible.name: "Install " + toolButton.packageName
         onClicked: {

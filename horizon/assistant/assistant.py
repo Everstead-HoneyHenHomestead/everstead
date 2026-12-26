@@ -78,6 +78,7 @@ PAGE_TITLES = {
     "vault": "Open Passwords",
     "trackerShield": "Open Tracker Shield",
     "privacy": "Open Privacy",
+    "printerFix": "Fix my printer",
 }
 
 # "open settings for X": which approved panel the question is about.

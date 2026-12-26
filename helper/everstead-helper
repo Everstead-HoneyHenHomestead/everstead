@@ -77,6 +77,8 @@ ACTIONS = {
     "create_restore_point": [TIMESHIFT, "--create", "--comments", "Made by Everstead", "--scripted"],
     "list_restore_points": [TIMESHIFT, "--list", "--scripted"],
     "vacuum_journal": [JOURNALCTL, "--vacuum-size=200M"],
+    # Fix my printer (0.6.17): CUPS has stopped.
+    "start_print_service": ["/usr/bin/systemctl", "start", "cups.service"],
 }
 
 # Time limits in seconds. None = never stopped part-way (package changes).
@@ -87,6 +89,7 @@ TIMEOUTS = {
     "create_restore_point": 3600,
     "list_restore_points": 120,
     "vacuum_journal": 300,
+    "start_print_service": 60,
 }
 
 SNAPSHOT_FIRST = {"remove_unused_packages"}
@@ -1195,6 +1198,14 @@ def do_create_update_restore_point():
                   extra={"made": made, "removed": removed})
 
 
+def do_start_print_service():
+    say("Starting the print service…")
+    code, _output = run(ACTIONS["start_print_service"], TIMEOUTS["start_print_service"])
+    if code != 0:
+        raise Result(False, "Couldn't start the print service. Restart your computer, then try again.", FAILED)
+    return Result(True, "The print service is running again. Try printing now.", DONE)
+
+
 HANDLERS = {
     "clean_package_cache": do_clean_package_cache,
     "remove_unused_packages": do_remove_unused_packages,
@@ -1202,6 +1213,7 @@ HANDLERS = {
     "create_restore_point": do_create_restore_point,
     "list_restore_points": do_list_restore_points,
     "vacuum_journal": do_vacuum_journal,
+    "start_print_service": do_start_print_service,
 }
 HANDLERS.update(SHIELD_HANDLERS)
 HANDLERS["create_update_restore_point"] = do_create_update_restore_point

@@ -26,6 +26,19 @@ TOOLS: dict[str, MissingTool] = {tool.package: tool for tool in (
     MissingTool("e2fsprogs", "Linux drive tools", "Lets Everstead format drives for Linux (ext4)."),
     MissingTool("appstream", "App catalog tools", "Lets Everstead search for apps to install."),
     MissingTool("flatpak", "Flatpak", "Lets Everstead install apps from Flathub."),
+    # Printer drivers, offered by Fix my printer for printers that can't print
+    # without one (horizon/system/printer_drivers.py; 0.6.17).
+    MissingTool("hplip", "HP's printer driver (HPLIP)", "Lets HP printers print."),
+    MissingTool("printer-driver-brlaser", "Brother laser printer driver", "Lets Brother laser printers print."),
+    MissingTool("printer-driver-ptouch", "Brother label printer driver", "Lets Brother label printers print."),
+    MissingTool("printer-driver-escpr", "Epson printer driver", "Lets Epson printers print."),
+    MissingTool("printer-driver-splix", "Samsung and Xerox printer driver", "Lets Samsung and Xerox printers print."),
+    MissingTool("printer-driver-gutenprint", "Gutenprint printer drivers", "Lets many inkjet printers print."),
+    MissingTool("printer-driver-dymo", "Dymo label printer driver", "Lets Dymo label printers print."),
+    MissingTool("printer-driver-oki", "OKI printer driver", "Lets OKI printers print."),
+    MissingTool("printer-driver-foo2zjs", "Konica Minolta and older HP laser driver",
+                "Lets Konica Minolta and some older HP laser printers print."),
+    MissingTool("openprinting-ppds", "OpenPrinting printer drivers", "Lets many office printers print."),
 )}
 
 # {os-release ID: {package: that distro's name}}. None needed yet.

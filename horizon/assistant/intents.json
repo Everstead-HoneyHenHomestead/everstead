@@ -263,13 +263,51 @@
       "panel": "network"
     },
     {
-      "id": "printer",
+      "id": "printer_problem",
       "phrases": [
+        "printer not working",
         "printer is not working",
         "my printer won't print",
+        "printer won't print",
+        "can't print",
+        "cannot print",
+        "nothing prints",
+        "printer offline",
+        "printer is offline",
+        "printer says offline",
+        "fix my printer",
+        "printer stuck",
+        "print job stuck",
+        "print jobs stuck",
+        "printer is paused",
+        "printer lost its driver",
+        "printer driver missing",
+        "printer driver",
+        "printer stopped working"
+      ],
+      "keywords": [
+        "offline",
+        "stuck",
+        "paused",
+        "jammed"
+      ],
+      "answer": "Everstead can check your printer and fix the usual problems: a stopped print service, a paused printer, stuck print jobs, or a printer that lost its driver after an update.",
+      "steps": [
+        "Open Fix my printer: Everstead checks for the usual problems and fixes them once you approve.",
+        "Check the printer is switched on, has paper and ink, and its cable or Wi-Fi is connected.",
+        "Switch the printer off and on again, then try printing once more."
+      ],
+      "page": "printerFix",
+      "panel": "printers"
+    },
+    {
+      "id": "printer",
+      "phrases": [
         "add a printer",
         "set up my printer",
-        "can't print"
+        "connect a printer",
+        "install a new printer",
+        "add a wireless printer"
       ],
       "keywords": [
         "printer",
@@ -277,7 +315,7 @@
         "printing",
         "scanner"
       ],
-      "answer": "Everstead can't fix printers by itself yet, but these steps help with most printing problems.",
+      "answer": "Printers settings is where you add a printer or change how it prints. If printing doesn't work, Everstead can check your printer for you.",
       "steps": [
         "Check the printer is switched on and has paper and ink.",
         "Open Printers settings. If your printer isn't listed, choose Add Printer.",

@@ -170,8 +170,13 @@ REWORDINGS = {
         "the wireless isn't working",
     ],
     "printer": [
-        "my printer isn't printing",
         "how do I add my new printer",
+        "connect my new printer to this computer",
+    ],
+    "printer_problem": [
+        "my printer isn't printing",
+        "the printer shows offline",
+        "print jobs are stuck in the queue",
     ],
     "install_app": [
         "how to install zoom",

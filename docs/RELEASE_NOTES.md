@@ -1,5 +1,12 @@
 # Everstead release notes
 
+## 0.6.17 (Dec 26, 2026): Fix my printer
+
+- New: **Fix my printer**. It checks that your computer's print service is running, which printers are set up, whether one is paused, whether print jobs are stuck, whether the printer is plugged in or reachable, and whether a printer lost its driver (this can happen after an update).
+- Each fix asks first: switch a paused printer back on, clear waiting print jobs, start the print service, make a printer your main printer, or set up a printer again without a separate driver (most printers from the last ten years can print that way, over USB too). It also offers a test page.
+- Printers that can't print without their maker's driver: Fix my printer says so plainly, points to Printers settings, and offers the free driver where your system has one (for example HPLIP for HP, or the Brother laser driver), through the usual install approval. Where there isn't one, it says the maker provides it on its website.
+- Open it from Home search ("printer not working", "can't print", "printer offline", "print jobs stuck"…) or from the Printers card in Devices.
+
 ## 0.6.16 (Dec 26, 2026): The window opens the way you left it
 
 - The first time, Everstead opens maximised: it fills the screen, and your taskbar stays visible. After that it opens the way you left it, maximised or at the size you made it.

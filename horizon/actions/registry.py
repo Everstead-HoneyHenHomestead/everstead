@@ -176,6 +176,21 @@ ACTIONS: dict[str, Action] = {
             operation="journalctl --vacuum-size=200M",
         ),
         Action(
+            id="start_print_service",
+            title="Start the print service",
+            what_it_does=(
+                "Starts your computer's print service (CUPS) again, so your printers can print. "
+                "Nothing else is changed."
+            ),
+            risk=Risk.LOW,
+            needs_admin=True,
+            snapshot_first=False,
+            undo_hint="Nothing to undo: the print service normally runs all the time.",
+            estimated_time="A few seconds",
+            progress_text="Starting the print service…",
+            operation="systemctl start cups.service",
+        ),
+        Action(
             id="open_software_updater",
             title="Open the update tool",
             what_it_does="Opens your system's own update tool, where you can install updates.",
@@ -597,6 +612,7 @@ RELATED_CHECKS: dict[str, tuple[str, ...]] = {
     "check_restore_point_drive": ("restore_points",),
     "open_restore_point_setup": ("restore_points",),
     "reconnect_network": ("network",),
+    "start_print_service": (),
 }
 
 
