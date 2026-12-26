@@ -88,6 +88,8 @@ Rectangle {
 
     // A Windows app's name ("Microsoft Word"): the Linux apps to use instead.
     readonly property var windowsApp: confident && answer.windowsApp ? answer.windowsApp : null
+    // A task word ("email", "music"): the app this computer uses for it.
+    readonly property var taskApp: confident && answer.taskApp ? answer.taskApp : null
     signal appDetailsRequested(string appId)
     signal installSearchRequested(string text)
     property string pendingAppId: ""
@@ -217,6 +219,52 @@ Rectangle {
                 wrapMode: Text.WordWrap
             }
 
+            // A task word: open the app this computer uses, or get a free one.
+            ColumnLayout {
+                objectName: "taskAppAnswer"
+                Layout.fillWidth: true
+                Layout.leftMargin: 22
+                Layout.rightMargin: 22
+                spacing: 8
+                visible: panel.taskApp !== null && !assistant.busy
+
+                Flow {
+                    Layout.fillWidth: true
+                    spacing: 8
+
+                    ChipButton {
+                        objectName: "taskAppOpen"
+                        visible: panel.taskApp !== null && !!panel.taskApp.open
+                        text: panel.taskApp && panel.taskApp.open ? "Open " + panel.taskApp.open.name : ""
+                        strong: true
+                        onClicked: {
+                            var result = applicationLauncher.launch(panel.taskApp.open.id)
+                            notificationManager.show(result, result.indexOf("Launch request sent") === 0
+                                                     ? "success" : "error")
+                        }
+                    }
+
+                    ChipButton {
+                        objectName: "taskAppGet"
+                        visible: panel.taskApp !== null && !!panel.taskApp.install
+                        text: panel.taskApp && panel.taskApp.install ? "Get " + panel.taskApp.install.name + "…" : ""
+                        strong: true
+                        onClicked: panel.openAppDetails(panel.taskApp.install.id, panel.taskApp.install.name)
+                    }
+                }
+
+                Label {
+                    objectName: "taskAppInstallNote"
+                    Layout.fillWidth: true
+                    visible: panel.taskApp !== null && !!panel.taskApp.install
+                    text: "“Get” opens the app in Install apps. Nothing is installed until you approve it there."
+                    textFormat: Text.PlainText
+                    font.pixelSize: 13
+                    color: horizonTheme.muted
+                    wrapMode: Text.WordWrap
+                }
+            }
+
             // A Windows app's name: open the Linux app, or see it in Install apps.
             // A website only when there's no Linux app, and it says so.
             ColumnLayout {
@@ -310,6 +358,17 @@ Rectangle {
                 font.pixelSize: 12
                 color: horizonTheme.muted
                 wrapMode: Text.WordWrap
+            }
+
+            // Not sure: offer a web search first (only on click).
+            WebSearchOffer {
+                objectName: "webSearchUnsure"
+                Layout.fillWidth: true
+                Layout.leftMargin: 22
+                Layout.rightMargin: 22
+                visible: panel.hasAnswer && !panel.confident && !assistant.busy
+                         && (panel.answer.question || "").length > 0
+                question: panel.hasAnswer ? (panel.answer.question || "") : ""
             }
 
             // Not sure: suggestions.
@@ -773,6 +832,17 @@ Rectangle {
                     ToolTip.visible: hovered
                     ToolTip.delay: 500
                 }
+            }
+
+            // Under every other answer too, as an extra (only on click).
+            WebSearchOffer {
+                objectName: "webSearchExtra"
+                Layout.fillWidth: true
+                Layout.leftMargin: 22
+                Layout.rightMargin: 22
+                Layout.topMargin: 4
+                visible: panel.confident && !assistant.busy && (panel.answer.question || "").length > 0
+                question: panel.hasAnswer ? (panel.answer.question || "") : ""
             }
 
             Item {

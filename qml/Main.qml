@@ -1219,6 +1219,23 @@ ApplicationWindow {
 
             // Enter or a chip: ask the Assistant. The text is only matched
             // against Everstead's phrase library; it is never run.
+            // "install software", "app store": open Install apps straight away
+            // instead of an answer about it (Dec 26, 0.6.15).
+            Connections {
+                target: assistant
+
+                function onAnswerChanged() {
+                    var answer = assistant.answer
+                    if (!answer || answer.openPage !== true || !answer.page)
+                        return
+                    var page = answer.page
+                    var folder = answer.folder || ""
+                    assistant.clear()
+                    homeSearchField.text = ""
+                    homePage.openAnswerPage(page, folder)
+                }
+            }
+
             function askAssistant(question) {
                 var text = (question || "").trim()
                 if (text.length === 0)

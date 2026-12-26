@@ -41,6 +41,8 @@ from PySide6.QtGui import QDesktopServices
 from horizon.actions.registry import ACTIONS
 from horizon.application_launcher import ApplicationLauncher
 from horizon.assistant.matcher import MAX_QUESTION_LENGTH, STOP_WORDS, Intent, Match, normalise
+from horizon import web_search
+from horizon.task_apps import TaskApps
 from horizon.windows_app_answers import WindowsAppAnswers
 from horizon.assistant.provider import AssistantProvider, PhraseLibraryProvider
 from horizon import brand
@@ -176,6 +178,24 @@ INSTALL_FILLER = frozenset({
 })
 
 
+# Words of a general "I want to install something" question that names no app:
+# Home opens Install apps straight away for these (Dec 26, 0.6.15).
+GENERIC_INSTALL_WORDS = INSTALL_FILLER | frozenset({
+    "add", "store", "stores", "center", "centre", "shop", "installer", "manager", "open", "show",
+    "find", "more", "software", "softwares", "apps", "programs", "go", "take", "let", "like",
+})
+GENERIC_INSTALL_SUBJECTS = frozenset({"app", "apps", "application", "applications", "program", "programs",
+                                      "software", "softwares", "store", "installer"})
+
+
+def is_generic_install(question: str) -> bool:
+    """ "install software", "get apps", "app store": a wish to install something,
+    with no app named. True only if every word is one of those general words."""
+    words = re.findall(r"[a-z0-9+]+", normalise(question))
+    return (bool(words) and all(w in GENERIC_INSTALL_WORDS for w in words)
+            and any(w in GENERIC_INSTALL_SUBJECTS for w in words))
+
+
 def install_search_for(question: str) -> str:
     """"how do I install chrome" -> "chrome" (to search Install apps for); "" if none."""
     words = re.findall(r"[a-z0-9+]+", normalise(question))
@@ -250,6 +270,8 @@ def build_answer(question: str, match: Match, distro_name: str,
         "aiSource": "",
         "onlineProblem": "",
         "windowsApp": None,
+        "taskApp": None,
+        "openPage": False,
     }
     if not answer["confident"]:
         answer["answer"] = NOT_SURE
@@ -290,6 +312,8 @@ def build_answer(question: str, match: Match, distro_name: str,
             # The page's own value ("folder") carries the search for Install apps.
             answer["folder"] = wanted
             answer["pageTitle"] = f"Search Install apps for “{wanted}”"
+        elif is_generic_install(question):
+            answer["openPage"] = True       # Home opens Install apps straight away
     if intent.page == "myFiles":
         folder, name = folder_for(question)
         if folder:
@@ -342,8 +366,12 @@ def windows_app_for(question: str, match: Match, windows_apps) -> dict | None:
     "install <app>" when the app isn't made for Linux (then Install apps'
     search finds nothing useful)."""
     install = match.confident and match.intent is not None and match.intent.id == "install_app"
-    if match.confident and not install:
+    # "Windows Media Player": the word "windows" alone made it "what is Linux".
+    about_linux = match.confident and match.intent is not None and match.intent.id == "what_is_linux"
+    if match.confident and not install and not about_linux:
         return None
+    if is_generic_install(question):
+        return None                     # "install software": Install apps itself
     try:
         found = windows_apps.find(question) if windows_apps is not None else None
     except Exception:
@@ -351,6 +379,35 @@ def windows_app_for(question: str, match: Match, windows_apps) -> dict | None:
     if found is None or (install and found.get("kind") == "same"):
         return None
     return found
+
+
+def task_app_answer(task: dict) -> dict:
+    """The parts of an answer that change for a task word ("email", "music")."""
+    page, folder, title = task.get("page", ""), "", ""
+    if task.get("folder"):
+        folder, name = folder_for(task["folder"])
+        if folder:
+            page, title = "myFiles", f"Open your {name} folder"
+    elif page:
+        title = PAGE_TITLES.get(page, "")
+    return {
+        "confident": True,
+        "intentId": "task_app",
+        "answer": task["answer"],
+        "didYouMean": "",
+        "steps": [],
+        "checks": [],
+        "actions": [],
+        "panel": "",
+        "panelTitle": "",
+        "apps": [],
+        "helpTopic": "",
+        "page": page,
+        "pageTitle": title,
+        "folder": folder,
+        "openPage": False,
+        "taskApp": task,
+    }
 
 
 def windows_app_answer(windows: dict) -> dict:
@@ -393,6 +450,7 @@ class AssistantService(QObject):
     answerChanged = Signal()
     checksChanged = Signal()
     modeChanged = Signal()
+    webSearchEngineChanged = Signal()
 
     _matched = Signal(int, str, object)
 
@@ -407,6 +465,7 @@ class AssistantService(QObject):
         launch: Callable[[list[str], str], bool] = _launch_detached,
         help_topics: Sequence[dict] | None = None,
         windows_apps: WindowsAppAnswers | None = None,
+        task_apps: TaskApps | None = None,
         open_url: Callable[[str], bool] | None = None,
         parent: QObject | None = None,
     ) -> None:
@@ -422,6 +481,8 @@ class AssistantService(QObject):
         self._help_topics = list(help_topics) if help_topics is not None else load_help_topics()
         # Windows app names ("Microsoft Word"): what to use on Linux (0.6.14).
         self._windows_apps = windows_apps if windows_apps is not None else WindowsAppAnswers()
+        # Plain task words ("email", "music"): the app this computer uses (0.6.15).
+        self._task_apps = task_apps if task_apps is not None else TaskApps()
         self._open_url = open_url or (lambda href: QDesktopServices.openUrl(QUrl(href)))
 
         self._generation = 0
@@ -471,6 +532,40 @@ class AssistantService(QObject):
 
     mode = Property(str, _get_mode, notify=modeChanged)
 
+    def _get_web_search_engine(self) -> str:
+        return web_search.engine_or_default(str(self._settings.value(web_search.SETTING, web_search.DEFAULT_ENGINE)))
+
+    webSearchEngine = Property(str, _get_web_search_engine, notify=webSearchEngineChanged)
+
+    def _get_web_search_note(self) -> str:
+        host = web_search.engine_host(self._get_web_search_engine())
+        return f"Opens {host} in your web browser. This uses the internet."
+
+    webSearchNote = Property(str, _get_web_search_note, notify=webSearchEngineChanged)
+
+    @Slot(str, result=bool)
+    def setWebSearchEngine(self, engine: str) -> bool:
+        """Settings -> Privacy -> Web search engine."""
+        if engine not in web_search.ENGINES:
+            return False
+        if engine != self._get_web_search_engine():
+            self._settings.setValue(web_search.SETTING, engine)
+            self.webSearchEngineChanged.emit()
+        return True
+
+    @Slot(result=str)
+    def searchWeb(self) -> str:
+        """Search the web for the question that was asked (the words on the button),
+        only when clicked. Never anything else from QML."""
+        question = self._answer.get("question", "") if isinstance(self._answer, dict) else ""
+        engine = self._get_web_search_engine()
+        url = web_search.search_url(question, engine)
+        if not url:
+            return "There's nothing to search for."
+        if not self._open_url(url):
+            return "Your web browser couldn't be opened."
+        return f"Searching {web_search.engine_name(engine)} in your web browser."
+
     def _get_chips(self) -> list:
         return [dict(chip) for chip in CHIPS]
 
@@ -511,9 +606,14 @@ class AssistantService(QObject):
                 match = provider.match(question)
             except Exception:
                 match = Match(None, 0.0, False)
-            windows = windows_app_for(question, match, self._windows_apps)
+            # A task word first ("photos" is the picture viewer, never Windows Photos).
             try:
-                self._matched.emit(generation, question, (match, windows))
+                task = self._task_apps.find(question)
+            except Exception:
+                task = None
+            windows = None if task is not None else windows_app_for(question, match, self._windows_apps)
+            try:
+                self._matched.emit(generation, question, (match, windows, task))
             except RuntimeError:
                 pass   # Everstead is closing.
 
@@ -578,9 +678,11 @@ class AssistantService(QObject):
     def _on_matched(self, generation: int, question: str, match) -> None:
         if generation != self._generation:
             return   # an older question; a newer one is on its way
-        match, windows = match if isinstance(match, tuple) else (match, None)
+        match, windows, task = match if isinstance(match, tuple) else (match, None, None)
         self._set_answer(question, match)
-        if windows is not None:
+        if task is not None:
+            self._answer.update(task_app_answer(task))
+        elif windows is not None:
             self._answer.update(windows_app_answer(windows))
         self._busy = False
         self.busyChanged.emit()

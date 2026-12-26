@@ -1,5 +1,13 @@
 # Everstead release notes
 
+## 0.6.15 (Dec 26, 2026): Plain words in Home search
+
+- Typing a general install request in Home search, such as "install software", "install apps", "get apps", "add software" or "app store", now opens Install apps straight away, instead of showing an answer about it. Naming an app ("install Spotify", "install Photoshop") still answers as before.
+- Everyday words now open the right app on your computer: email, internet or browser, music, photos, videos, documents, spreadsheet, PDF, calculator, camera, screenshot, files, notes or Notepad (Text Editor), sticky notes and backup. Everstead uses the apps your system has chosen as its defaults. If you don't have one, it suggests a free app, and nothing is installed until you approve it in Install apps.
+- Names Windows users know get a useful answer too: Control Panel, Task Manager (and Ctrl+Alt+Delete), File Explorer, This PC, Device Manager, Command Prompt, Recycle Bin, Start menu, Microsoft Store, Windows Defender, Registry Editor, Defragment, shut down and restart.
+- "Windows Media Player" and other names starting with "Windows" now get their Linux answer, instead of an explanation of what Linux is.
+- New: "Search the web for …" under Home search answers, and first when Everstead isn't sure. It only searches when you click it, in your web browser, and says it uses the internet. DuckDuckGo is the default; change it in Settings → Privacy → Web search engine (DuckDuckGo, Startpage, Brave Search or Google).
+
 ## 0.6.14 (Dec 26, 2026): Windows apps, answered
 
 - Type the name of a Windows app in Home search ("Microsoft Word", "Photoshop", "I need Outlook") and Everstead tells you what to use on Linux. Each app has a button: **Open** if it's already installed, or **Get** to see it in Install apps, where nothing is installed until you approve it.

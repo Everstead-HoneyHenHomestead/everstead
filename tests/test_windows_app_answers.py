@@ -184,10 +184,88 @@ def test_window_labels_a_website_and_opens_only_that_one(window):
     assert free["website_note"] == "Opens www.freeoffice.com in your web browser. This uses the internet."
     assert free["source_note"] == "From Zorin OS's own list of Windows apps."
     assert free["clicked"] == "Opening www.freeoffice.com in your web browser."
-    assert window["opened"] == ["https://www.freeoffice.com/linux"]
+    # Only what was clicked: this website, then (later) the web search.
+    assert window["opened"] == ["https://www.freeoffice.com/linux", "https://duckduckgo.com/?q=word+count"]
 
 
 def test_window_zorin_app_and_no_false_match(window):
     assert window["steps"]["teamspeak"]["choices"] in (["Get TeamSpeak…"], ["Open TeamSpeak"])
     count = window["steps"]["count"]
     assert count["intentId"] != "windows_app" and count["panel"] is False
+
+
+# General install phrases open Install apps (Dec 26, 0.6.15) ----------
+
+GENERIC = ["install software", "install apps", "install a program", "add software", "get apps",
+           "app store", "software store", "Install Software", "install an app", "get new software"]
+TRICKY_ZORIN = ZORIN + [ZorinApp(name="Software Store", web_href="https://example.org/store"),
+                        ZorinApp(name="App Store", web_href="https://example.org/apps"),
+                        ZorinApp(name="Apps", flatpak_id="org.example.Apps")]
+
+
+@pytest.mark.parametrize("question", GENERIC)
+def test_general_install_phrases_open_install_apps(question):
+    from horizon.assistant.assistant import build_answer
+    from horizon.assistant.matcher import Matcher, load_intents
+    match = Matcher(load_intents()).match(question)
+    assert match.confident and match.intent.id == "install_app"
+    answer = build_answer(question, match, "Zorin OS", [])
+    assert answer["page"] == "installApps" and answer["openPage"] is True and answer["folder"] == ""
+    # Never caught by the Windows-app answers, even if Zorin's list had such names.
+    assert windows_app_for(question, match, WindowsAppAnswers(zorin_loader=lambda: TRICKY_ZORIN)) is None
+
+
+@pytest.mark.parametrize("question, folder", [("install photoshop", "photoshop"), ("install spotify", "spotify"),
+                                              ("how do i install chrome", "chrome")])
+def test_naming_an_app_still_answers_it(question, folder):
+    from horizon.assistant.assistant import build_answer, is_generic_install
+    from horizon.assistant.matcher import Matcher, load_intents
+    match = Matcher(load_intents()).match(question)
+    answer = build_answer(question, match, "Zorin OS", [])
+    assert not is_generic_install(question)
+    assert answer["openPage"] is False and answer["folder"] == folder
+
+
+def test_other_answers_never_open_a_page_by_themselves():
+    from horizon.assistant.assistant import build_answer
+    from horizon.assistant.matcher import Matcher, load_intents
+    matcher = Matcher(load_intents())
+    for question in ("free up space", "open my downloads", "why is my pc slow", "word count"):
+        assert build_answer(question, matcher.match(question), "Zorin OS", [])["openPage"] is False
+
+
+def test_window_opens_install_apps_for_install_software(window):
+    generic = window["steps"]["generic"]
+    assert generic["page"] == "installAppsPage" and generic["depth"] == 2
+    assert generic["answer_cleared"] is True and generic["search_text"] == ""
+
+
+def test_window_task_words_open_or_get_the_app(window):
+    email = window["steps"]["email"]
+    assert email["intentId"] == "task_app" and email["task_panel"] is True and email["panel"] is False
+    assert email["task_buttons"] == ["Open Thunderbird"]
+    sticky = window["steps"]["sticky"]
+    assert sticky["task_buttons"] == ["Get Sticky Notes…"]
+    photos = window["steps"]["photos"]          # the picture viewer, never Windows Photos
+    assert photos["intentId"] == "task_app" and photos["kind"] is None
+    assert photos["task_buttons"] == ["Open Image Viewer"] and photos["page"] == "myFiles"
+
+
+def test_window_offers_a_web_search_only_on_click(window):
+    count = window["steps"]["count"]                 # not sure: offered first
+    assert count["web_search_unsure"] is True and count["web_search_extra"] is False
+    assert count["web_search_text"] == "Search the web for “word count”"
+    assert count["web_search_note"] == "Opens duckduckgo.com in your web browser. This uses the internet."
+    assert "https://duckduckgo.com/?q=word+count" not in count["opened_before_click"]
+    assert count["searched"] == "Searching DuckDuckGo in your web browser."
+    assert window["opened"][-1] == "https://duckduckgo.com/?q=word+count"
+    word = window["steps"]["word"]                   # an answer: offered as an extra
+    assert word["web_search_extra"] is True and word["web_search_unsure"] is False
+
+
+def test_window_settings_privacy_picks_the_engine(window):
+    settings = window["steps"]["settings"]
+    assert settings["card"] is True
+    assert settings["engines"] == ["Brave Search", "DuckDuckGo", "Google", "Startpage"]
+    assert settings["chosen"] == "startpage"
+    assert settings["note"] == "Opens startpage.com in your web browser. This uses the internet."

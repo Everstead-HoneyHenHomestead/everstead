@@ -1256,6 +1256,99 @@ Page {
                     }
                 }
 
+                // Privacy: the web search engine for "Search the web for …" on Home
+                // (Dec 26, 0.6.15). Nothing is searched until it's clicked.
+                Rectangle {
+                    id: privacySettingsCard
+
+                    objectName: "privacySettingsCard"
+                    visible: settingsPage.matchesSearch(
+                        "privacy web search engine duckduckgo startpage brave google internet search"
+                    )
+
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: privacySettingsColumn.implicitHeight + 48
+
+                    radius: 16
+                    color: horizonTheme.surface
+                    border.color: horizonTheme.border
+
+                    ColumnLayout {
+                        id: privacySettingsColumn
+
+                        anchors.fill: parent
+                        anchors.margins: 24
+                        spacing: 12
+
+                        Label {
+                            text: "Privacy"
+                            font.pixelSize: 21
+                            font.weight: Font.DemiBold
+                            color: horizonTheme.textStrong
+                        }
+
+                        Label {
+                            text: "Web search engine"
+                            font.pixelSize: 16
+                            font.weight: Font.DemiBold
+                            color: horizonTheme.textStrong
+                        }
+
+                        Label {
+                            Layout.fillWidth: true
+                            text: "Home can offer to search the web for what you typed. It only searches when "
+                                + "you click, in your web browser. DuckDuckGo and Startpage don't keep a record "
+                                + "of your searches."
+                            font.pixelSize: 14
+                            color: horizonTheme.muted
+                            wrapMode: Text.WordWrap
+                        }
+
+                        Flow {
+                            Layout.fillWidth: true
+                            spacing: 12
+
+                            Repeater {
+                                model: [
+                                    { key: "duckduckgo", label: "DuckDuckGo" },
+                                    { key: "startpage", label: "Startpage" },
+                                    { key: "brave", label: "Brave Search" },
+                                    { key: "google", label: "Google" }
+                                ]
+
+                                delegate: Button {
+                                    required property var modelData
+                                    property bool chosen: assistant.webSearchEngine === modelData.key
+
+                                    objectName: "webSearchEngine_" + modelData.key
+                                    text: modelData.label
+                                    width: 150
+                                    height: 44
+                                    Accessible.name: "Web search engine: " + modelData.label
+
+                                    onClicked: assistant.setWebSearchEngine(modelData.key)
+
+                                    background: Rectangle {
+                                        radius: 9
+                                        color: parent.chosen ? horizonTheme.selection : horizonTheme.subtleAlt
+                                        border.width: 1
+                                        border.color: horizonTheme.borderStrong
+                                    }
+
+                                    contentItem: Label {
+                                        text: parent.text
+                                        horizontalAlignment: Text.AlignHCenter
+                                        verticalAlignment: Text.AlignVCenter
+                                        font.pixelSize: 15
+                                        font.weight: Font.DemiBold
+                                        color: parent.chosen ? horizonTheme.selectionText : horizonTheme.textStrong
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
                 Repeater {
                     id: nativeSettingsRepeater
                     model: settingsPage.nativeSettings
