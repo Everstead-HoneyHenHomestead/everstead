@@ -86,6 +86,55 @@ Rectangle {
         return null
     }
 
+    // A Windows app's name ("Microsoft Word"): the Linux apps to use instead.
+    readonly property var windowsApp: confident && answer.windowsApp ? answer.windowsApp : null
+    signal appDetailsRequested(string appId)
+    signal installSearchRequested(string text)
+    property string pendingAppId: ""
+    property string pendingAppName: ""
+
+    // The installed app with this AppStream id (org.gimp.GIMP), or else with
+    // this name: the system's own package may use another id (LibreOffice is
+    // libreoffice-startcenter.desktop on Ubuntu). Null if it isn't installed.
+    function installedById(appId, name) {
+        var wanted = [appId, appId + ".desktop"]
+        var byName = null
+        var lowered = (name || "").toLowerCase()
+        for (var j = 0; j < applications.length; j++) {
+            var installs = applications[j].installations || []
+            for (var k = 0; k < installs.length; k++)
+                if (wanted.indexOf(installs[k].desktop_id) >= 0)
+                    return applications[j]
+            if (!byName && lowered.length > 0 && (applications[j].name || "").toLowerCase() === lowered)
+                byName = applications[j]
+        }
+        return byName
+    }
+
+    // Its details page in Install apps (found in the catalogs on this computer;
+    // no internet), where Install has its own approval card. If it isn't
+    // there, Install apps searches for it by name.
+    function openAppDetails(appId, name) {
+        pendingAppId = appId
+        pendingAppName = name
+        softwareService.findInstalled(appId, name)
+    }
+
+    Connections {
+        target: softwareService
+
+        function onDetailsReady(result) {
+            if (!panel.pendingAppId || result.desktopId !== panel.pendingAppId)
+                return
+            var name = panel.pendingAppName
+            panel.pendingAppId = ""
+            if (result.ok)
+                panel.appDetailsRequested(result.id)
+            else
+                panel.installSearchRequested(name)
+        }
+    }
+
     function openPanel(panelId) {
         var result = applicationLauncher.openSettingsPanel(panelId)
         notificationManager.show(result, result.indexOf("Opening ") === 0 ? "success" : "error")
@@ -166,6 +215,85 @@ Rectangle {
                 font.weight: Font.DemiBold
                 color: horizonTheme.textStrong
                 wrapMode: Text.WordWrap
+            }
+
+            // A Windows app's name: open the Linux app, or see it in Install apps.
+            // A website only when there's no Linux app, and it says so.
+            ColumnLayout {
+                objectName: "windowsAppAnswer"
+                Layout.fillWidth: true
+                Layout.leftMargin: 22
+                Layout.rightMargin: 22
+                spacing: 8
+                visible: panel.windowsApp !== null && !assistant.busy
+
+                Flow {
+                    Layout.fillWidth: true
+                    spacing: 8
+
+                    Repeater {
+                        model: panel.windowsApp ? panel.windowsApp.alternatives : []
+
+                        delegate: ChipButton {
+                            required property var modelData
+                            readonly property var installed: panel.installedById(modelData.id, modelData.name)
+
+                            objectName: "windowsAppChoice"
+                            strong: true
+                            text: installed ? "Open " + installed.name : "Get " + modelData.name + "…"
+                            onClicked: {
+                                if (installed)
+                                    panel.appRequested(installed)
+                                else
+                                    panel.openAppDetails(modelData.id, modelData.name)
+                            }
+                        }
+                    }
+
+                    ChipButton {
+                        objectName: "windowsAppWebsite"
+                        visible: panel.windowsApp !== null && !!panel.windowsApp.web
+                        text: "Open the website"
+                        strong: true
+                        onClicked: {
+                            var result = assistant.openWindowsAppWebsite()
+                            notificationManager.show(result, result.indexOf("Opening ") === 0 ? "success" : "error")
+                        }
+                    }
+                }
+
+                Label {
+                    objectName: "windowsAppWebsiteNote"
+                    Layout.fillWidth: true
+                    visible: panel.windowsApp !== null && !!panel.windowsApp.web
+                    text: panel.windowsApp && panel.windowsApp.web ? panel.windowsApp.web.note : ""
+                    textFormat: Text.PlainText
+                    font.pixelSize: 14
+                    color: horizonTheme.textStrong
+                    wrapMode: Text.WordWrap
+                }
+
+                Label {
+                    objectName: "windowsAppInstallNote"
+                    Layout.fillWidth: true
+                    visible: panel.windowsApp !== null && panel.windowsApp.alternatives.length > 0
+                    text: "“Get” opens the app in Install apps. Nothing is installed until you approve it there."
+                    textFormat: Text.PlainText
+                    font.pixelSize: 13
+                    color: horizonTheme.muted
+                    wrapMode: Text.WordWrap
+                }
+
+                Label {
+                    objectName: "windowsAppSource"
+                    Layout.fillWidth: true
+                    visible: text.length > 0
+                    text: panel.windowsApp ? panel.windowsApp.sourceNote : ""
+                    textFormat: Text.PlainText
+                    font.pixelSize: 13
+                    color: horizonTheme.muted
+                    wrapMode: Text.WordWrap
+                }
             }
 
             // Preview / Advanced: how sure the phrase library was.

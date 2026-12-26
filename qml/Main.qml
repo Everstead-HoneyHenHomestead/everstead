@@ -1945,6 +1945,8 @@ ApplicationWindow {
                         homePage.askAssistant(question)
                     }
                     onPageRequested: function(page, folder) { homePage.openAnswerPage(page, folder) }
+                    onAppDetailsRequested: function(appId) { stack.push(appDetailsComponent, { appId: appId }) }
+                    onInstallSearchRequested: function(text) { homePage.openAnswerPage("installApps", text) }
                     onHelpRequested: function(topic) { homePage.openHelpTopic(topic) }
                     onAppRequested: function(application) { homePage.launchHomeApplication(application) }
                     onFileRequested: function(fileResult) { homePage.launchHomeFileResult(fileResult) }

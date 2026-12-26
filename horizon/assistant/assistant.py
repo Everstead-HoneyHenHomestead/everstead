@@ -32,13 +32,16 @@ from PySide6.QtCore import (
     QStandardPaths,
     QThreadPool,
     Qt,
+    QUrl,
     Signal,
     Slot,
 )
+from PySide6.QtGui import QDesktopServices
 
 from horizon.actions.registry import ACTIONS
 from horizon.application_launcher import ApplicationLauncher
 from horizon.assistant.matcher import MAX_QUESTION_LENGTH, STOP_WORDS, Intent, Match, normalise
+from horizon.windows_app_answers import WindowsAppAnswers
 from horizon.assistant.provider import AssistantProvider, PhraseLibraryProvider
 from horizon import brand
 
@@ -246,6 +249,7 @@ def build_answer(question: str, match: Match, distro_name: str,
         "aiState": "",
         "aiSource": "",
         "onlineProblem": "",
+        "windowsApp": None,
     }
     if not answer["confident"]:
         answer["answer"] = NOT_SURE
@@ -332,6 +336,42 @@ def _launch_detached(argv: list[str], cwd: str) -> bool:
     return True
 
 
+def windows_app_for(question: str, match: Match, windows_apps) -> dict | None:
+    """A Windows app's name ("Microsoft Word", "install Photoshop"): Everstead's
+    answer for it, or None. Only when the phrase library isn't sure, or for
+    "install <app>" when the app isn't made for Linux (then Install apps'
+    search finds nothing useful)."""
+    install = match.confident and match.intent is not None and match.intent.id == "install_app"
+    if match.confident and not install:
+        return None
+    try:
+        found = windows_apps.find(question) if windows_apps is not None else None
+    except Exception:
+        return None
+    if found is None or (install and found.get("kind") == "same"):
+        return None
+    return found
+
+
+def windows_app_answer(windows: dict) -> dict:
+    """The parts of an answer that change for a Windows app's name."""
+    return {
+        "confident": True,
+        "intentId": "windows_app",
+        # "Dropbox is made for Linux too, so …" already says it all.
+        "answer": windows["reason"] if windows.get("kind") == "same"
+        else windows["heading"] + ". " + windows["reason"],
+        "didYouMean": "",
+        "steps": [],
+        "checks": [],
+        "actions": [],
+        "page": windows.get("page", ""),
+        "pageTitle": PAGE_TITLES.get(windows.get("page", ""), ""),
+        "folder": "",
+        "windowsApp": windows,
+    }
+
+
 class _Task(QRunnable):
     def __init__(self, job: Callable[[], None]) -> None:
         super().__init__()
@@ -366,6 +406,8 @@ class AssistantService(QObject):
         which: Callable[[str], Optional[str]] = shutil.which,
         launch: Callable[[list[str], str], bool] = _launch_detached,
         help_topics: Sequence[dict] | None = None,
+        windows_apps: WindowsAppAnswers | None = None,
+        open_url: Callable[[str], bool] | None = None,
         parent: QObject | None = None,
     ) -> None:
         super().__init__(parent)
@@ -378,6 +420,9 @@ class AssistantService(QObject):
         self._which = which
         self._launch = launch
         self._help_topics = list(help_topics) if help_topics is not None else load_help_topics()
+        # Windows app names ("Microsoft Word"): what to use on Linux (0.6.14).
+        self._windows_apps = windows_apps if windows_apps is not None else WindowsAppAnswers()
+        self._open_url = open_url or (lambda href: QDesktopServices.openUrl(QUrl(href)))
 
         self._generation = 0
         self._busy = False
@@ -466,8 +511,9 @@ class AssistantService(QObject):
                 match = provider.match(question)
             except Exception:
                 match = Match(None, 0.0, False)
+            windows = windows_app_for(question, match, self._windows_apps)
             try:
-                self._matched.emit(generation, question, match)
+                self._matched.emit(generation, question, (match, windows))
             except RuntimeError:
                 pass   # Everstead is closing.
 
@@ -500,6 +546,19 @@ class AssistantService(QObject):
         return search_help(self._help_topics, text)
 
     @Slot(result=str)
+    def openWindowsAppWebsite(self) -> str:
+        """Open the website the current Windows-app answer offers (only offered
+        when there's no Linux app). Only that https address, never one from QML."""
+        windows = self._answer.get("windowsApp") if isinstance(self._answer, dict) else None
+        web = windows.get("web") if isinstance(windows, dict) else None
+        href = web.get("href", "") if isinstance(web, dict) else ""
+        if not href.startswith("https://"):
+            return "There's no website to open for this answer."
+        if not self._open_url(href):
+            return "Your web browser couldn't be opened."
+        return f"Opening {web.get('host') or 'the website'} in your web browser."
+
+    @Slot(result=str)
     def openTerminal(self) -> str:
         """Advanced mode only: open the user's own terminal. Nothing is typed into it."""
         if self._mode != "advanced":
@@ -519,7 +578,10 @@ class AssistantService(QObject):
     def _on_matched(self, generation: int, question: str, match) -> None:
         if generation != self._generation:
             return   # an older question; a newer one is on its way
+        match, windows = match if isinstance(match, tuple) else (match, None)
         self._set_answer(question, match)
+        if windows is not None:
+            self._answer.update(windows_app_answer(windows))
         self._busy = False
         self.busyChanged.emit()
         self.answerChanged.emit()

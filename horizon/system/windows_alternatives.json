@@ -1,5 +1,5 @@
 {
-  "about": "Common Windows programs and what to use on Linux instead. 'match' words are compared with the program's file name and its version information (a trailing * means 'starts with'). 'kind': alternative (use a Linux app), same (the same app exists for Linux), steam (works best through Steam), horizon (Everstead does this itself). App ids are AppStream ids, checked against the Ubuntu and Flathub catalogs on Zorin OS 18 on Dec 5, 2026.",
+  "about": "Common Windows programs and what to use on Linux instead. 'match' words are compared with the program's file name and its version information (a trailing * means 'starts with'). 'kind': alternative (use a Linux app), same (the same app exists for Linux), steam (works best through Steam), horizon (Everstead does this itself). 'search' adds names people type in Home search (Dec 26, 0.6.14), matched only when the whole question is the name. App ids are AppStream ids, checked against the Ubuntu and Flathub catalogs on Zorin OS 18 on Dec 5, 2026.",
   "programs": [
     {
       "name": "Notepad++",
@@ -44,6 +44,9 @@
           "name": "Kate",
           "same_files": true
         }
+      ],
+      "search": [
+        "notepad"
       ]
     },
     {
@@ -90,6 +93,11 @@
           "name": "KolourPaint",
           "same_files": false
         }
+      ],
+      "search": [
+        "paint",
+        "ms paint",
+        "mspaint"
       ]
     },
     {
@@ -110,6 +118,9 @@
           "name": "Krita",
           "same_files": false
         }
+      ],
+      "search": [
+        "adobe photoshop"
       ]
     },
     {
@@ -130,6 +141,9 @@
           "name": "RawTherapee",
           "same_files": true
         }
+      ],
+      "search": [
+        "lightroom"
       ]
     },
     {
@@ -145,6 +159,9 @@
           "name": "Inkscape",
           "same_files": false
         }
+      ],
+      "search": [
+        "illustrator"
       ]
     },
     {
@@ -168,6 +185,12 @@
           "name": "Okular",
           "same_files": true
         }
+      ],
+      "search": [
+        "acrobat",
+        "adobe acrobat",
+        "adobe reader",
+        "acrobat reader"
       ]
     },
     {
@@ -208,6 +231,11 @@
           "name": "Shotcut",
           "same_files": false
         }
+      ],
+      "search": [
+        "premiere",
+        "premiere pro",
+        "adobe premiere pro"
       ]
     },
     {
@@ -237,6 +265,17 @@
           "name": "ONLYOFFICE",
           "same_files": true
         }
+      ],
+      "search": [
+        "word",
+        "ms word",
+        "microsoft word",
+        "excel",
+        "ms excel",
+        "powerpoint",
+        "ms office",
+        "office 365",
+        "microsoft 365"
       ]
     },
     {
@@ -257,6 +296,10 @@
           "name": "Evolution",
           "same_files": false
         }
+      ],
+      "search": [
+        "outlook",
+        "ms outlook"
       ]
     },
     {
@@ -273,6 +316,9 @@
           "name": "Teams for Linux",
           "same_files": false
         }
+      ],
+      "search": [
+        "ms teams"
       ]
     },
     {
@@ -308,6 +354,11 @@
           "name": "Strawberry",
           "same_files": false
         }
+      ],
+      "search": [
+        "itunes",
+        "apple itunes",
+        "itunes music"
       ]
     },
     {
@@ -329,6 +380,10 @@
           "name": "Videos",
           "same_files": false
         }
+      ],
+      "search": [
+        "media player",
+        "wmp"
       ]
     },
     {
@@ -590,6 +645,11 @@
           "name": "Flameshot",
           "same_files": false
         }
+      ],
+      "search": [
+        "snipping tool",
+        "snip and sketch",
+        "greenshot"
       ]
     },
     {
@@ -612,6 +672,10 @@
           "name": "Filelight",
           "same_files": false
         }
+      ],
+      "search": [
+        "windirstat",
+        "treesize"
       ]
     },
     {
@@ -913,6 +977,9 @@
           "name": "Microsoft Edge",
           "same_files": false
         }
+      ],
+      "search": [
+        "edge"
       ]
     },
     {
@@ -1239,6 +1306,240 @@
       "reason": "Linux includes drivers for most hardware, and they arrive with normal updates. Everstead's Health page shows when updates are waiting.",
       "alternatives": [],
       "page": "health"
+    },
+    {
+      "name": "Slack",
+      "match": [
+        "slack*"
+      ],
+      "search": [
+        "slack"
+      ],
+      "kind": "same",
+      "reason": "Slack is made for Linux too, so you don't need the Windows version.",
+      "alternatives": [
+        {
+          "id": "com.slack.Slack",
+          "name": "Slack",
+          "same_files": false
+        }
+      ]
+    },
+    {
+      "name": "Evernote",
+      "match": [
+        "evernote*"
+      ],
+      "search": [
+        "evernote"
+      ],
+      "kind": "alternative",
+      "reason": "Joplin keeps notes and to-do lists, and can import your Evernote notes (export them from Evernote first).",
+      "alternatives": [
+        {
+          "id": "net.cozic.joplin_desktop",
+          "name": "Joplin",
+          "same_files": false
+        }
+      ]
+    },
+    {
+      "name": "Microsoft OneNote",
+      "match": [
+        "onenote*"
+      ],
+      "search": [
+        "onenote",
+        "one note",
+        "ms onenote",
+        "microsoft onenote"
+      ],
+      "kind": "alternative",
+      "reason": "Joplin keeps typed notes; Xournal++ is for handwriting and drawing on notes and PDFs.",
+      "alternatives": [
+        {
+          "id": "net.cozic.joplin_desktop",
+          "name": "Joplin",
+          "same_files": false
+        },
+        {
+          "id": "com.github.xournalpp.xournalpp",
+          "name": "Xournal++",
+          "same_files": false
+        }
+      ]
+    },
+    {
+      "name": "Microsoft Publisher",
+      "match": [
+        "publisher",
+        "mspub*"
+      ],
+      "search": [
+        "publisher",
+        "ms publisher",
+        "microsoft publisher",
+        "adobe indesign",
+        "indesign"
+      ],
+      "kind": "alternative",
+      "reason": "Scribus makes leaflets, newsletters and posters ready to print. LibreOffice Draw can open Publisher files.",
+      "alternatives": [
+        {
+          "id": "net.scribus.Scribus",
+          "name": "Scribus",
+          "same_files": false
+        },
+        {
+          "id": "org.libreoffice.LibreOffice",
+          "name": "LibreOffice",
+          "same_files": true
+        }
+      ]
+    },
+    {
+      "name": "AutoCAD",
+      "match": [
+        "autocad*"
+      ],
+      "search": [
+        "autocad",
+        "auto cad"
+      ],
+      "kind": "alternative",
+      "reason": "LibreCAD draws 2D plans and opens DXF files; FreeCAD makes 3D models.",
+      "company": [
+        "Autodesk"
+      ],
+      "alternatives": [
+        {
+          "id": "org.librecad.librecad",
+          "name": "LibreCAD",
+          "same_files": true
+        },
+        {
+          "id": "org.freecad.FreeCAD",
+          "name": "FreeCAD",
+          "same_files": false
+        }
+      ]
+    },
+    {
+      "name": "Windows Photos",
+      "match": [
+        "microsoft photos"
+      ],
+      "search": [
+        "photos app",
+        "windows photos",
+        "microsoft photos"
+      ],
+      "kind": "alternative",
+      "reason": "Image Viewer opens your pictures; Shotwell sorts them into albums and does simple edits.",
+      "alternatives": [
+        {
+          "id": "org.gnome.Loupe",
+          "name": "Image Viewer",
+          "same_files": true
+        },
+        {
+          "id": "org.gnome.Shotwell",
+          "name": "Shotwell",
+          "same_files": true
+        }
+      ]
+    },
+    {
+      "name": "Windows Movie Maker",
+      "match": [
+        "movie maker",
+        "moviemaker*",
+        "clipchamp*"
+      ],
+      "search": [
+        "movie maker",
+        "windows movie maker",
+        "clipchamp"
+      ],
+      "kind": "alternative",
+      "reason": "Shotcut and Kdenlive are free video editors for trimming, joining and adding music and titles.",
+      "alternatives": [
+        {
+          "id": "org.shotcut.Shotcut",
+          "name": "Shotcut",
+          "same_files": false
+        },
+        {
+          "id": "org.kde.kdenlive",
+          "name": "Kdenlive",
+          "same_files": false
+        }
+      ]
+    },
+    {
+      "name": "Sticky Notes",
+      "match": [
+        "sticky notes",
+        "stikynot*"
+      ],
+      "search": [
+        "sticky notes",
+        "stickies"
+      ],
+      "kind": "alternative",
+      "reason": "Sticky Notes is a simple Linux app for little notes on your screen.",
+      "alternatives": [
+        {
+          "id": "com.vixalien.sticky",
+          "name": "Sticky Notes",
+          "same_files": false
+        }
+      ]
+    },
+    {
+      "name": "Microsoft Access",
+      "match": [
+        "msaccess*"
+      ],
+      "search": [
+        "access",
+        "ms access",
+        "microsoft access"
+      ],
+      "kind": "alternative",
+      "reason": "LibreOffice Base makes databases and forms, and can open some Access files.",
+      "alternatives": [
+        {
+          "id": "org.libreoffice.LibreOffice",
+          "name": "LibreOffice",
+          "same_files": false
+        }
+      ]
+    },
+    {
+      "name": "Kindle",
+      "match": [
+        "kindle*"
+      ],
+      "search": [
+        "kindle",
+        "kindle for pc",
+        "amazon kindle"
+      ],
+      "kind": "alternative",
+      "reason": "Foliate and calibre read and organise e-books. Books bought on Kindle can be read in your browser at Amazon's Kindle website.",
+      "alternatives": [
+        {
+          "id": "com.github.johnfactotum.Foliate",
+          "name": "Foliate",
+          "same_files": false
+        },
+        {
+          "id": "com.calibre_ebook.calibre",
+          "name": "calibre",
+          "same_files": false
+        }
+      ]
     }
   ]
 }

@@ -1,5 +1,11 @@
 # Everstead release notes
 
+## 0.6.14 (Dec 26, 2026): Windows apps, answered
+
+- Type the name of a Windows app in Home search ("Microsoft Word", "Photoshop", "I need Outlook") and Everstead tells you what to use on Linux. Each app has a button: **Open** if it's already installed, or **Get** to see it in Install apps, where nothing is installed until you approve it.
+- On Zorin OS, Everstead also reads Zorin's own list of about 430 Windows apps, right where Zorin keeps it. On other systems it uses Everstead's own list, which now has 78 programs and more of the names people type (Word, Excel, PowerPoint, Acrobat, Premiere Pro and others). New: Slack, Evernote, OneNote, Publisher and InDesign, AutoCAD, Windows Photos, Movie Maker, Sticky Notes, Access and Kindle.
+- When a Windows app has no Linux app at all, Everstead offers its website instead. It says first that this opens a website and uses the internet.
+
 ## 0.6.13 (Dec 26, 2026): Your wallpaper, clearly
 
 - With "My desktop wallpaper" as the background, Home now shows your wallpaper almost exactly as it is, instead of heavily blurred and dimmed. The title and greeting keep a soft glow and shadow of their own, and the search bar, suggestions and tiles keep their frosted look, so everything stays easy to read.

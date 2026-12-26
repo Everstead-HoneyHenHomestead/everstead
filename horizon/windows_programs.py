@@ -91,6 +91,7 @@ class Known:
     patterns: tuple[str, ...]
     companies: tuple[str, ...] = ()
     page: str = ""
+    search: tuple[str, ...] = ()   # names people type in Home search ("ms word")
 
 
 def load_known(path: Path = ALTERNATIVES_FILE) -> list[Known]:
@@ -110,6 +111,7 @@ def load_known(path: Path = ALTERNATIVES_FILE) -> list[Known]:
                 name=str(entry["name"]), kind=str(entry["kind"]), reason=str(entry["reason"]),
                 alternatives=alternatives, patterns=tuple(str(p) for p in entry["match"]),
                 companies=tuple(str(c) for c in entry.get("company", [])), page=str(entry.get("page", "")),
+                search=tuple(str(w) for w in entry.get("search", [])),
             ))
         except (KeyError, TypeError):
             continue
