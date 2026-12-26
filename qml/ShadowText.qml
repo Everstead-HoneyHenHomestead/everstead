@@ -14,6 +14,9 @@ Canvas {
     property color color: horizonTheme.isDark ? horizonTheme.text : horizonTheme.textStrong
     property color halo: horizonTheme.isDark ? Qt.rgba(0, 0, 0, 0.85) : Qt.rgba(1, 1, 1, 0.95)
     property real blur: 8
+    // Drawn twice over a clear wallpaper, so the halo is stronger where the
+    // veil behind Home does less (Settings -> Appearance -> Wallpaper clarity).
+    property int passes: horizonTheme.textHaloPasses
     // An installed family (horizon/fonts.py): a Canvas keeps its last font when
     // given a name that isn't installed, e.g. XFCE's Cantarell on Zorin.
     readonly property string family: (typeof canvasFontFamily !== "undefined" && canvasFontFamily) ? canvasFontFamily : Qt.application.font.family
@@ -39,6 +42,7 @@ Canvas {
     onTextChanged: requestPaint()
     onColorChanged: requestPaint()
     onHaloChanged: requestPaint()
+    onPassesChanged: requestPaint()
     onWidthChanged: requestPaint()
 
     onPaint: {
@@ -48,6 +52,7 @@ Canvas {
         ctx.fillStyle = color
         ctx.shadowColor = halo
         ctx.shadowBlur = blur
-        ctx.fillText(text, pad, pad + pixelSize)
+        for (var i = 0; i < Math.max(1, passes); i++)
+            ctx.fillText(text, pad, pad + pixelSize)
     }
 }

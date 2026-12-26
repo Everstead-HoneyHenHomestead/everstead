@@ -1,5 +1,11 @@
 # Everstead release notes
 
+## 0.6.13 (Dec 26, 2026): Your wallpaper, clearly
+
+- With "My desktop wallpaper" as the background, Home now shows your wallpaper almost exactly as it is, instead of heavily blurred and dimmed. The title and greeting keep a soft glow and shadow of their own, and the search bar, suggestions and tiles keep their frosted look, so everything stays easy to read.
+- New: Settings → Appearance → Wallpaper clarity: Clear (the new default), Balanced or Soft. Soft is the look from earlier versions, for busy pictures.
+- When "Show off my wallpaper" fades the tiles, your wallpaper now shows fully clear.
+
 ## 0.6.12 (Dec 23, 2026): Works on Ubuntu 26.04
 
 - Everstead now installs and runs on Ubuntu 26.04 and other systems with a newer Python. It uses your system's own lxml and cffi libraries instead of copies built for one Python version, so the same package works on Ubuntu 24.04 and 26.04.

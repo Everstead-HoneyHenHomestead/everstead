@@ -21,6 +21,7 @@ class ThemeManager(QObject):
     sceneryEnabledChanged = Signal()
     # Which picture (Everstead's scenery or the desktop wallpaper), and its address.
     backgroundChanged = Signal()
+    wallpaperClarityChanged = Signal()
 
     BACKGROUND_SOURCES = ("wallpaper", "scenery")
     BACKGROUND_TIP = ("New: Everstead can show your own desktop wallpaper behind it. "
@@ -129,6 +130,9 @@ class ThemeManager(QObject):
             if not fresh_install:
                 self._settings.setValue("appearance/backgroundTipPending", True)
         self._background_source = source
+        clarity = self._settings.value("appearance/wallpaperClarity", scenery.DEFAULT_WALLPAPER_CLARITY)
+        self._wallpaper_clarity = (clarity if clarity in scenery.WALLPAPER_CLARITIES
+                                   else scenery.DEFAULT_WALLPAPER_CLARITY)
         self._wallpaper = wallpaper
         if wallpaper is not None:
             wallpaper.changed.connect(self._wallpaper_changed)
@@ -397,10 +401,42 @@ class ThemeManager(QObject):
 
     @Property(float, notify=themeChanged)
     def homeTint(self):
-        home = scenery.veil(self._theme_name).home
         if self._using_wallpaper():
-            return max(home, scenery.WALLPAPER_HOME_VEIL.get(self._theme_name, home))
-        return home
+            return scenery.WALLPAPER_HOME_VEILS[self._wallpaper_clarity][self._theme_name]
+        return scenery.veil(self._theme_name).home
+
+    @Property(str, notify=wallpaperClarityChanged)
+    def wallpaperClarity(self):
+        """How softened the wallpaper is behind Home: "clear", "balanced" or "soft"."""
+        return self._wallpaper_clarity
+
+    @Property(float, notify=wallpaperClarityChanged)
+    def wallpaperBlur(self):
+        """The wallpaper's blur amount (0 = none) for the chosen clarity."""
+        return scenery.WALLPAPER_BLUR[self._wallpaper_clarity]
+
+    @Property(int, notify=themeChanged)
+    def textHaloPasses(self):
+        """How many times Home's title and greeting draw their halo: twice over a
+        clearer wallpaper, where the veil does less of the work."""
+        return 2 if self._using_wallpaper() and self._wallpaper_clarity != "soft" else 1
+
+    @Property(float, notify=themeChanged)
+    def textScrim(self):
+        """How strong the soft glow behind Home's title and greeting is (0 = none):
+        it stands in for the veil where the wallpaper is left clear."""
+        if not self._using_wallpaper():
+            return 0.0
+        return scenery.WALLPAPER_TEXT_SCRIM[self._wallpaper_clarity]
+
+    @Slot(str)
+    def setWallpaperClarity(self, clarity):
+        if clarity not in scenery.WALLPAPER_CLARITIES or clarity == self._wallpaper_clarity:
+            return
+        self._wallpaper_clarity = clarity
+        self._settings.setValue("appearance/wallpaperClarity", clarity)
+        self.wallpaperClarityChanged.emit()
+        self.themeChanged.emit()
 
     @Property(float, notify=themeChanged)
     def pageTint(self):

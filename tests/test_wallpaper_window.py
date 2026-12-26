@@ -42,11 +42,12 @@ def test_scenery_until_a_wallpaper_is_known(steps):
     assert scenery["blurred"] is False and scenery["usingWallpaper"] is False
 
 
-def test_desktop_wallpaper_shows_with_a_stronger_veil(steps):
+def test_desktop_wallpaper_shows_nearly_clear(steps):
+    # Dec 26: "Wallpaper clarity" starts at Clear, a light veil only.
     wallpaper = steps["steps"]["wallpaper"]
     assert wallpaper["usingWallpaper"] is True and wallpaper["ready"]
     assert wallpaper["source"].endswith("/busy wallpaper.png?v=1")
-    assert wallpaper["homeTint"] == 0.4
+    assert wallpaper["homeTint"] == 0.06
     # Off-screen tests use Qt's software renderer, which can't draw the blur:
     # the picture must still show (the blur is on only with graphics acceleration).
     assert wallpaper["blurred"] is False
@@ -57,6 +58,13 @@ def test_settings_offers_both_choices(steps):
     assert settings["row_visible"] is True
     assert settings["buttons"] == ["My desktop wallpaper", "Everstead scenery"]
     assert settings["note_visible"] is False
+
+
+def test_settings_offers_wallpaper_clarity(steps):
+    settings = steps["steps"]["settings"]
+    assert settings["clarity_row_visible"] is True
+    assert settings["clarity_buttons"] == ["Clear", "Balanced", "Soft"]
+    assert settings["after_soft"] == {"clarity": "soft", "homeTint": 0.4}
 
 
 def test_missing_file_falls_back_to_scenery_and_says_why(steps):

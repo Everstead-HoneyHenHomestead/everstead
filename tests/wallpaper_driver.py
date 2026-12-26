@@ -21,7 +21,7 @@ import sys
 
 sys.path.insert(0, os.getcwd())
 
-from PySide6.QtCore import QObject, QSettings, QTimer  # noqa: E402
+from PySide6.QtCore import QMetaObject, QObject, QSettings, QTimer  # noqa: E402
 from PySide6.QtGui import QGuiApplication  # noqa: E402
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
@@ -107,13 +107,27 @@ def drive(app):
         ev("stack.pop(null); stack.push(settingsComponent)", window)
         wait(lambda: bool(named("backgroundSourceRow")), settings_page, delay=600)
 
+    def clarity_buttons():
+        # Made by a Repeater: found among the row's items, not its QObject children.
+        rows = named("wallpaperClarityRow")
+        return [item for item in (rows[0].childItems() if rows else [])
+                if item.objectName().startswith("wallpaperClarity_")]
+
     def settings_page():
         row = named("backgroundSourceRow")[0]
         report["steps"]["settings"] = {
             "row_visible": bool(row.property("visible")),
             "buttons": [b.property("text") for b in named("backgroundWallpaperButton") + named("backgroundSceneryButton")],
             "note_visible": any(n.property("visible") for n in named("wallpaperNote")),
+            "clarity_row_visible": any(r.property("visible") for r in named("wallpaperClarityRow")),
+            "clarity_buttons": [b.property("text") for b in clarity_buttons()],
         }
+        soft = [b for b in clarity_buttons() if b.objectName() == "wallpaperClarity_soft"]
+        if soft:
+            QMetaObject.invokeMethod(soft[0], "clicked")
+        report["steps"]["settings"]["after_soft"] = {"clarity": theme.property("wallpaperClarity"),
+                                                     "homeTint": round(theme.property("homeTint"), 3)}
+        theme.setWallpaperClarity("clear")
         flick = [o for o in window.findChildren(QObject) if o.metaObject().className() == "QQuickFlickable"
                  and o.property("contentHeight") and o.property("visible")]
         if flick:

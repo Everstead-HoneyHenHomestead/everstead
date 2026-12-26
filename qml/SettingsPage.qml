@@ -217,7 +217,7 @@ Page {
                     id: appearanceCard
 
                     visible: settingsPage.matchesSearch(
-                        "appearance theme light dark color colour look wallpaper desktop background picture scenery photo show off fade tiles idle"
+                        "appearance theme light dark color colour look wallpaper desktop background picture scenery photo show off fade tiles idle clarity clear blur blurry soft dim"
                     )
 
                     Layout.fillWidth: true
@@ -457,7 +457,7 @@ Page {
 
                                 Label {
                                     Layout.fillWidth: true
-                                    text: "Show your own desktop wallpaper behind Everstead, softened a little so text stays easy to read, or Everstead's nature pictures. Everstead never changes your wallpaper."
+                                    text: "Show your own desktop wallpaper behind Everstead, or Everstead's nature pictures. Everstead never changes your wallpaper."
                                     font.pixelSize: 13
                                     color: horizonTheme.muted
                                     wrapMode: Text.WordWrap
@@ -537,6 +537,79 @@ Page {
                                     color: horizonTheme.backgroundSource === "scenery"
                                         ? horizonTheme.selectionText
                                         : horizonTheme.textStrong
+                                }
+                            }
+                        }
+
+                        // How softened the wallpaper is behind Home (Dec 26).
+                        // Only while the wallpaper is the chosen background.
+                        RowLayout {
+                            objectName: "wallpaperClarityRow"
+                            Layout.fillWidth: true
+                            Layout.topMargin: 8
+                            spacing: 12
+                            visible: horizonTheme.backgroundSource === "wallpaper"
+                            enabled: horizonTheme.sceneryEnabled
+                            opacity: enabled ? 1 : 0.55
+
+                            ColumnLayout {
+                                Layout.fillWidth: true
+                                spacing: 3
+
+                                Label {
+                                    text: "Wallpaper clarity"
+                                    font.pixelSize: 16
+                                    font.weight: Font.DemiBold
+                                    color: horizonTheme.textStrong
+                                }
+
+                                Label {
+                                    Layout.fillWidth: true
+                                    text: "Clear shows your wallpaper almost as it is. If a busy picture makes Home hard to read, choose Balanced or Soft to calm it down."
+                                    font.pixelSize: 13
+                                    color: horizonTheme.muted
+                                    wrapMode: Text.WordWrap
+                                }
+                            }
+
+                            Repeater {
+                                model: [
+                                    { value: "clear", label: "Clear", tip: "Your wallpaper almost exactly as it is." },
+                                    { value: "balanced", label: "Balanced", tip: "Your wallpaper a little softer." },
+                                    { value: "soft", label: "Soft", tip: "Your wallpaper blurred and dimmed, for busy pictures." }
+                                ]
+
+                                delegate: Button {
+                                    required property var modelData
+                                    readonly property bool chosen: horizonTheme.wallpaperClarity === modelData.value
+
+                                    objectName: "wallpaperClarity_" + modelData.value
+                                    text: modelData.label
+                                    Layout.preferredWidth: 104
+                                    Layout.preferredHeight: 44
+
+                                    Accessible.name: "Wallpaper clarity: " + modelData.label
+                                    ToolTip.text: modelData.tip
+                                    ToolTip.visible: hovered
+                                    ToolTip.delay: 700
+
+                                    onClicked: horizonTheme.setWallpaperClarity(modelData.value)
+
+                                    background: Rectangle {
+                                        radius: 9
+                                        color: parent.chosen ? horizonTheme.selection : horizonTheme.subtleAlt
+                                        border.width: 1
+                                        border.color: horizonTheme.borderStrong
+                                    }
+
+                                    contentItem: Label {
+                                        text: parent.text
+                                        horizontalAlignment: Text.AlignHCenter
+                                        verticalAlignment: Text.AlignVCenter
+                                        font.pixelSize: 15
+                                        font.weight: Font.DemiBold
+                                        color: parent.chosen ? horizonTheme.selectionText : horizonTheme.textStrong
+                                    }
                                 }
                             }
                         }

@@ -14,6 +14,10 @@ ApplicationWindow {
     visible: !startInTray
     // The Tester's guide (everstead --tester) sits on the right; pages keep their room.
     readonly property int testerWidth: tester.active ? 380 : 0
+    // "Show off my wallpaper" has faded Home's tiles: the wallpaper shows fully
+    // clear, no veil and no blur (Dec 26).
+    readonly property bool showingOffWallpaper: horizonTheme.usingWallpaper
+        && wallpaperMode.enabled && wallpaperMode.idle && stack.depth === 1
     width: 1200 + testerWidth
     height: 800
     minimumWidth: 900 + testerWidth
@@ -39,8 +43,9 @@ ApplicationWindow {
         )
 
         // Both pictures sit in one layer, so the desktop's own wallpaper (any
-        // picture, often a busy one) can be softened with a light blur.
-        // Everstead's scenery is never blurred.
+        // picture, often a busy one) can be softened with a blur, as much as
+        // Settings -> Appearance -> "Wallpaper clarity" asks (none for Clear,
+        // the default). Everstead's scenery is never blurred.
         Item {
             id: pictures
 
@@ -49,14 +54,22 @@ ApplicationWindow {
             // Qt's software renderer (no graphics acceleration, e.g. some virtual
             // machines) can't draw the blur and would hide the picture: the veil
             // alone softens it there.
-            layer.enabled: horizonTheme.usingWallpaper
+            layer.enabled: horizonTheme.usingWallpaper && horizonTheme.wallpaperBlur > 0
                 && GraphicsInfo.api !== GraphicsInfo.Software
             layer.effect: MultiEffect {
                 objectName: "wallpaperBlur"
                 blurEnabled: true
-                blur: 0.35
+                blur: root.showingOffWallpaper ? 0 : horizonTheme.wallpaperBlur
                 blurMax: 24
                 autoPaddingEnabled: false
+
+                Behavior on blur {
+                    NumberAnimation {
+                        duration: root.showingOffWallpaper
+                            ? (wallpaperMode.reduceMotion ? 0 : 1500) : 0
+                        easing.type: Easing.InOutQuad
+                    }
+                }
             }
 
         // The light picture stays underneath; the dark one fades in and
@@ -112,12 +125,20 @@ ApplicationWindow {
         }
 
         Rectangle {
+            objectName: "homeVeil"
             anchors.fill: parent
             color: horizonTheme.background
-            opacity: stack.depth > 1 ? horizonTheme.pageTint : horizonTheme.homeTint
+            opacity: stack.depth > 1 ? horizonTheme.pageTint
+                : root.showingOffWallpaper ? 0 : horizonTheme.homeTint
 
+            // Fades out with the tiles (1.5 s); back at the usual speed.
             Behavior on opacity {
-                NumberAnimation { duration: horizonTheme.fadeDuration }
+                NumberAnimation {
+                    duration: root.showingOffWallpaper
+                        ? (wallpaperMode.reduceMotion ? 0 : 1500)
+                        : horizonTheme.fadeDuration
+                    easing.type: Easing.InOutQuad
+                }
             }
 
             Behavior on color {
@@ -1511,6 +1532,17 @@ ApplicationWindow {
                                                 height * Screen.devicePixelRatio)
                             fillMode: Image.PreserveAspectFit
                             smooth: true
+
+                            // Behind the logo and both lines of the title: a child
+                            // below its parent, and the logo is drawn first.
+                            SoftScrim {
+                                objectName: "homeTitleScrim"
+                                z: -1
+                                x: -48
+                                y: (parent.height - height) / 2
+                                width: homeTitleBlock.width + 96
+                                height: homeTitleText.height + 52
+                            }
                         }
 
                         Canvas {
@@ -1561,6 +1593,9 @@ ApplicationWindow {
 
                             onTaglineColorChanged: requestPaint()
                             onWidthChanged: requestPaint()
+                            // The tagline's halo twice over a clear wallpaper.
+                            readonly property int passes: Math.max(1, horizonTheme.textHaloPasses)
+                            onPassesChanged: requestPaint()
 
                             onPaint: {
                                 var ctx = getContext("2d")
@@ -1589,7 +1624,8 @@ ApplicationWindow {
                                 ctx.shadowColor = taglineHalo
                                 ctx.shadowBlur = 6
                                 ctx.shadowOffsetY = 0
-                                ctx.fillText(tagline, pad, titleBase + taglineSize + 12)
+                                for (var q = 0; q < passes; q++)
+                                    ctx.fillText(tagline, pad, titleBase + taglineSize + 12)
                             }
                         }
                     }
@@ -1718,9 +1754,22 @@ ApplicationWindow {
                         text: greeting.text
                         pixelSize: 30
                         bold: true
+
+                        // Behind both lines (a child below its parent).
+                        SoftScrim {
+                            objectName: "homeGreetingScrim"
+                            z: -1
+                            readonly property real wide: Math.max(parent.width, homeGreetingSubtitleText.width)
+                            x: (parent.width - width) / 2
+                            y: -22
+                            width: wide + 140
+                            height: homeGreeting.height + 44
+                        }
                     }
 
                     ShadowText {
+                        id: homeGreetingSubtitleText
+
                         objectName: "homeGreetingSubtitle"
                         anchors.horizontalCenter: parent.horizontalCenter
                         text: greeting.subtitle

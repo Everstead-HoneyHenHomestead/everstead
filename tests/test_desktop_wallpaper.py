@@ -298,11 +298,46 @@ def test_desktop_wallpaper_is_the_default(qt_app, private_settings):
     assert theme.wallpaperNote == ""
 
 
-def test_wallpaper_gets_a_stronger_veil(qt_app, private_settings):
+def test_wallpaper_starts_clear(qt_app, private_settings):
+    # Dec 26: close to the real wallpaper by default; the text keeps its halo.
     theme = theme_with(FakeWallpaper("file:///w.png?v=1"))
+    assert theme.wallpaperClarity == "clear"
+    assert theme.wallpaperBlur == 0
+    assert theme.textHaloPasses == 2
     for name in ("Light", "Dark"):
         theme.setTheme(name)
-        assert theme.homeTint == scenery.WALLPAPER_HOME_VEIL[name] > scenery.veil(name).home
+        assert theme.homeTint == scenery.WALLPAPER_HOME_VEILS["clear"][name] < scenery.veil(name).home
+
+
+def test_wallpaper_clarity_steps_up_to_today_s_soft_look(qt_app, private_settings):
+    theme = theme_with(FakeWallpaper("file:///w.png?v=1"))
+    tints, blurs = [], []
+    for clarity in ("clear", "balanced", "soft"):
+        theme.setWallpaperClarity(clarity)
+        tints.append(theme.homeTint)
+        blurs.append(theme.wallpaperBlur)
+    assert tints == sorted(tints) and len(set(tints)) == 3
+    assert blurs == sorted(blurs) and len(set(blurs)) == 3
+    # Soft is the 0.6.12 look: veil 0.40 / 0.56 and blur 0.35, single halo.
+    assert theme.homeTint == 0.40 and theme.wallpaperBlur == 0.35 and theme.textHaloPasses == 1
+    theme.setTheme("Dark")
+    assert theme.homeTint == 0.56
+
+
+def test_wallpaper_clarity_is_remembered_and_checked(qt_app, private_settings):
+    theme = theme_with(FakeWallpaper("file:///w.png?v=1"))
+    theme.setWallpaperClarity("balanced")
+    theme.setWallpaperClarity("blurry")              # not a choice: ignored
+    assert theme_with(FakeWallpaper("file:///w.png?v=1")).wallpaperClarity == "balanced"
+
+
+def test_clarity_leaves_everstead_s_scenery_alone(qt_app, private_settings):
+    theme = theme_with(FakeWallpaper("file:///w.png?v=1"))
+    theme.setBackgroundSource("scenery")
+    for clarity in ("clear", "soft"):
+        theme.setWallpaperClarity(clarity)
+        assert theme.homeTint == scenery.veil("Light").home
+        assert theme.textHaloPasses == 1
 
 
 def test_choosing_scenery_is_remembered(qt_app, private_settings):

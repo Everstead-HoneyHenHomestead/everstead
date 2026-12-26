@@ -42,10 +42,23 @@ VEILS = {
 }
 
 
-# The desktop's own wallpaper can be any picture, often a busy one: Home's veil
-# is at least this strong over it (with a light blur in the window), so text
-# stays readable.
-WALLPAPER_HOME_VEIL = {"Light": 0.40, "Dark": 0.56}
+# The desktop's own wallpaper behind Home: Settings -> Appearance -> "Wallpaper
+# clarity" (Dec 26). Clear, the default, is close to the real picture: the
+# title and greeting keep their own halo and the search bar, chips and tiles
+# their glass, so text stays readable. Soft is the 0.6.x look, for busy pictures.
+WALLPAPER_CLARITIES = ("clear", "balanced", "soft")
+DEFAULT_WALLPAPER_CLARITY = "clear"
+# Home's veil over the wallpaper, per clarity and theme.
+WALLPAPER_HOME_VEILS = {
+    "clear": {"Light": 0.06, "Dark": 0.14},
+    "balanced": {"Light": 0.22, "Dark": 0.34},
+    "soft": {"Light": 0.40, "Dark": 0.56},
+}
+# The blur (MultiEffect's 0-1 amount; 0 = none, so no blur layer at all).
+WALLPAPER_BLUR = {"clear": 0.0, "balanced": 0.15, "soft": 0.35}
+# The soft glow behind Home's title and greeting (qml/SoftScrim.qml), strongest
+# where the veil is weakest. Soft's veil already does the job.
+WALLPAPER_TEXT_SCRIM = {"clear": 0.6, "balanced": 0.4, "soft": 0.0}
 
 
 def veil(theme: str) -> Veil:
