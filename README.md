@@ -48,6 +48,16 @@ Build the `.deb` with `packaging/build-deb.sh` (from a git checkout, with `.venv
 
 Some features need the root helper and its polkit policy, which the `.deb` installs.
 
+## Support Everstead
+
+Everstead is free and open source, and it always will be. It's built by one person in his spare
+time, on an off-grid homestead in Virginia. If it helps you, or you'd like to see it grow, you can
+support the project with a small monthly donation: **Support Everstead**. Every bit helps cover
+development and hosting.
+
+Prefer to help another way? Testing, sharing Everstead with someone leaving Windows, or
+[reporting a bug on Codeberg](https://codeberg.org/Everstead/everstead/issues) is just as valuable.
+
 ## Licence
 
 Everstead is free software: GPL-3.0-or-later (see `LICENSE`). Bundled third-party files
