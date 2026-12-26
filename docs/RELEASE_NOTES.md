@@ -1,5 +1,10 @@
 # Everstead release notes
 
+## 0.6.16 (Dec 26, 2026): The window opens the way you left it
+
+- The first time, Everstead opens maximised: it fills the screen, and your taskbar stays visible. After that it opens the way you left it, maximised or at the size you made it.
+- New: Settings → Appearance → "When Everstead opens": Maximised, or As I left it (the default).
+
 ## 0.6.15 (Dec 26, 2026): Plain words in Home search
 
 - Typing a general install request in Home search, such as "install software", "install apps", "get apps", "add software" or "app store", now opens Install apps straight away, instead of showing an answer about it. Naming an app ("install Spotify", "install Photoshop") still answers as before.

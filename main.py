@@ -60,6 +60,7 @@ from horizon.system import tray as tray_icons
 from horizon.tray_service import TrayService
 from horizon import single_instance
 from horizon.tester_service import TesterService
+from horizon.window_state import WindowState
 
 
 # QApplication (not only QGuiApplication) for the tray icon and its menu.
@@ -332,6 +333,9 @@ engine.rootContext().setContextProperty(
 engine.rootContext().setContextProperty("busyWatch", busy_watch_service)
 engine.rootContext().setContextProperty("tempMonitor", temp_monitor)
 engine.rootContext().setContextProperty("wallpaperMode", wallpaper_mode)
+# How the window opens: maximised the first time, then as it was left (0.6.16).
+window_state = WindowState()
+engine.rootContext().setContextProperty("windowState", window_state)
 engine.rootContext().setContextProperty("titleFontFamily", title_font_family)
 # The installed family for Canvas text (title tagline, greeting): see horizon/fonts.py.
 engine.rootContext().setContextProperty("canvasFontFamily", canvas_font_family())

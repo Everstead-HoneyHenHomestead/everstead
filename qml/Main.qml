@@ -11,15 +11,49 @@ ApplicationWindow {
     id: root
 
     // Started at login with --tray: wait in the tray until opened.
-    visible: !startInTray
+    // Maximised the first time, then as it was left (see windowState below).
+    visibility: startInTray ? Window.Hidden
+        : windowState.startMaximised ? Window.Maximized : Window.Windowed
     // The Tester's guide (everstead --tester) sits on the right; pages keep their room.
     readonly property int testerWidth: tester.active ? 380 : 0
     // "Show off my wallpaper" has faded Home's tiles: the wallpaper shows fully
     // clear, no veil and no blur (Dec 26).
     readonly property bool showingOffWallpaper: horizonTheme.usingWallpaper
         && wallpaperMode.enabled && wallpaperMode.idle && stack.depth === 1
-    width: 1200 + testerWidth
-    height: 800
+    // How it opens (horizon/window_state.py; Dec 26, 0.6.16): maximised
+    // the first time, then as it was left, or always maximised (Settings).
+    // Never full screen: the system's taskbar stays visible.
+    width: windowState.startWidth + testerWidth
+    height: windowState.startHeight
+    property bool shownOnce: !startInTray
+
+    // Started in the tray: the first time it's opened, open it as chosen.
+    function showAsChosen() {
+        if (!shownOnce && windowState.startMaximised)
+            root.showMaximized()
+        else
+            root.show()
+        shownOnce = true
+    }
+
+    onVisibilityChanged: {
+        if (visibility === Window.Maximized)
+            windowState.rememberMaximised(true)
+        else if (visibility === Window.Windowed)
+            windowState.rememberMaximised(false)
+    }
+    onWidthChanged: windowSizeSaver.restart()
+    onHeightChanged: windowSizeSaver.restart()
+
+    // The windowed size, once it has settled (never the maximised size).
+    Timer {
+        id: windowSizeSaver
+        interval: 800
+        onTriggered: {
+            if (root.visibility === Window.Windowed)
+                windowState.rememberSize(root.width - root.testerWidth, root.height)
+        }
+    }
     minimumWidth: 900 + testerWidth
     minimumHeight: 650
     title: "Everstead"
@@ -397,7 +431,10 @@ ApplicationWindow {
     }
 
     function showFromTray(page) {
-        root.show()
+        if (root.visible)
+            root.show()
+        else
+            root.showAsChosen()
         root.raise()
         root.requestActivate()
         var before = stack.currentItem ? stack.currentItem.objectName : ""

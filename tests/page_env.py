@@ -40,7 +40,7 @@ def page_env(where, **extra) -> dict:
     return dict(os.environ, QT_QPA_PLATFORM="offscreen", **folders)
 
 
-def welcome_already_done() -> None:
+def welcome_already_done(windowed: bool = True) -> None:
     """For drivers of the real window: Everstead is already in use, so the first-run
     welcome (which opens on top of Home) doesn't appear. Call after QSettings.setPath."""
     from PySide6.QtCore import QSettings
@@ -51,4 +51,8 @@ def welcome_already_done() -> None:
     settings.setValue("welcome/done", True)
     # An Everstead in use has made its Background choice: no one-time upgrade tip.
     settings.setValue("appearance/backgroundSource", "scenery")
+    # Last left windowed, so the window opens at its usual 1200 x 800 (the first
+    # run opens maximised: tests/test_window_state.py checks that).
+    if windowed and settings.value("window/maximised") is None:
+        settings.setValue("window/maximised", False)
     settings.sync()

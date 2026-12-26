@@ -217,7 +217,7 @@ Page {
                     id: appearanceCard
 
                     visible: settingsPage.matchesSearch(
-                        "appearance theme light dark color colour look wallpaper desktop background picture scenery photo show off fade tiles idle clarity clear blur blurry soft dim"
+                        "appearance theme light dark color colour look wallpaper desktop background picture scenery photo show off fade tiles idle clarity clear blur blurry soft dim window open opens maximised maximized size start"
                     )
 
                     Layout.fillWidth: true
@@ -708,6 +708,83 @@ Page {
                                     color: !wallpaperMode.enabled
                                         ? horizonTheme.selectionText
                                         : horizonTheme.textStrong
+                                }
+                            }
+                        }
+
+                        Rectangle {
+                            Layout.fillWidth: true
+                            Layout.topMargin: 4
+                            height: 1
+                            color: horizonTheme.divider
+                        }
+
+                        // How the window opens (Dec 26, 0.6.16).
+                        RowLayout {
+                            objectName: "windowOpenRow"
+                            Layout.fillWidth: true
+                            spacing: 12
+
+                            ColumnLayout {
+                                Layout.fillWidth: true
+                                spacing: 3
+
+                                Label {
+                                    text: "When Everstead opens"
+                                    font.pixelSize: 16
+                                    font.weight: Font.DemiBold
+                                    color: horizonTheme.textStrong
+                                }
+
+                                Label {
+                                    Layout.fillWidth: true
+                                    text: "Open the window maximised every time, or the way you left it: maximised, "
+                                        + "or at the size you made it. Your taskbar always stays visible."
+                                    font.pixelSize: 13
+                                    color: horizonTheme.muted
+                                    wrapMode: Text.WordWrap
+                                }
+                            }
+
+                            Repeater {
+                                model: [
+                                    { mode: "maximised", label: "Maximised", width: 130,
+                                      tip: "Always open filling the screen, with your taskbar still showing." },
+                                    { mode: "asLeft", label: "As I left it", width: 130,
+                                      tip: "Open maximised or at the size you last used." }
+                                ]
+
+                                delegate: Button {
+                                    required property var modelData
+                                    readonly property bool chosen: windowState.openMode === modelData.mode
+
+                                    objectName: "windowOpen_" + modelData.mode
+                                    text: modelData.label
+                                    Layout.preferredWidth: modelData.width
+                                    Layout.preferredHeight: 44
+                                    Accessible.name: "When Everstead opens: " + modelData.label
+
+                                    ToolTip.text: modelData.tip
+                                    ToolTip.visible: hovered
+                                    ToolTip.delay: 700
+
+                                    onClicked: windowState.setOpenMode(modelData.mode)
+
+                                    background: Rectangle {
+                                        radius: 9
+                                        color: parent.chosen ? horizonTheme.selection : horizonTheme.subtleAlt
+                                        border.width: 1
+                                        border.color: horizonTheme.borderStrong
+                                    }
+
+                                    contentItem: Label {
+                                        text: parent.text
+                                        horizontalAlignment: Text.AlignHCenter
+                                        verticalAlignment: Text.AlignVCenter
+                                        font.pixelSize: 15
+                                        font.weight: Font.DemiBold
+                                        color: parent.chosen ? horizonTheme.selectionText : horizonTheme.textStrong
+                                    }
                                 }
                             }
                         }
