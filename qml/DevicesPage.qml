@@ -178,6 +178,19 @@ Page {
 
                 onClicked: devicesPage.refreshDevices()
             }
+
+            // Drivers (0.6.18).
+            Button {
+                objectName: "devicesDrivers"
+                text: "Drivers"
+                font.pixelSize: 14
+
+                ToolTip.text: "Check whether this computer needs an extra driver."
+                ToolTip.visible: hovered
+                ToolTip.delay: 700
+
+                onClicked: devicesPage.pageStack.push(driversComponent)
+            }
         }
 
         Rectangle {

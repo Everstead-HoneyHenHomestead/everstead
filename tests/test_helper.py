@@ -108,8 +108,9 @@ def test_helper_commands_are_fixed_absolute_paths(helper):
 
 def test_package_changes_are_never_stopped_part_way(helper):   # gap G4
     assert helper.TIMEOUTS["remove_unused_packages"] is None
+    assert helper.TIMEOUTS["install_recommended_drivers"] is None
     for action_id, timeout in helper.TIMEOUTS.items():
-        if action_id != "remove_unused_packages":
+        if action_id not in ("remove_unused_packages", "install_recommended_drivers"):
             assert timeout and timeout > 0
 
 
@@ -814,3 +815,70 @@ def test_horizon_passes_every_helper_action_to_pkexec(tmp_path, monkeypatch):
         outcome, _ = runner_module.run_admin_via_helper(action_id, lambda text: None)
         assert outcome.status == "done", (action_id, outcome.message)
     assert (tmp_path / "asked").read_text().split() == ids
+
+
+# ----------------------------------------------------------------------
+# Recommended drivers (0.6.18)
+# ----------------------------------------------------------------------
+
+def test_drivers_make_a_restore_point_then_install(helper, monkeypatch):
+    monkeypatch.setattr(helper, "MOKUTIL", "/nonexistent/mokutil")
+    fake = use(helper, monkeypatch, {
+        "/usr/bin/ubuntu-drivers list": (0, "nvidia-driver-550, (kernel modules provided by linux-modules-nvidia-550-generic)\n"),
+        "/usr/bin/timeshift --create": (0, "Snapshot saved"),
+        "/usr/bin/ubuntu-drivers install": (0, "Setting up nvidia-driver-550"),
+    })
+    code, output = run_main(helper, ["h", "install_recommended_drivers"])
+    assert code == 0
+    assert fake.commands() == [
+        "/usr/bin/ubuntu-drivers list --recommended",
+        "/usr/bin/timeshift --create --comments Made by Everstead before installing drivers --scripted",
+        "/usr/bin/ubuntu-drivers install",
+    ]
+    assert fake.calls[2][1] is None                      # never stopped part-way
+    summary = last_json(output)
+    assert summary["ok"] and summary["restore_point"]
+    assert summary["message"].startswith("The recommended drivers are installed. Restart your computer")
+
+
+def test_drivers_with_nothing_recommended_change_nothing(helper, monkeypatch):
+    fake = use(helper, monkeypatch, {"/usr/bin/ubuntu-drivers list": (0, "")})
+    code, output = run_main(helper, ["h", "install_recommended_drivers"])
+    assert code == 0 and last_json(output)["message"] == "Your computer doesn't need any extra drivers."
+    assert len(fake.calls) == 1
+
+
+def test_drivers_needing_a_secure_boot_password_are_refused(helper, monkeypatch, tmp_path):
+    mokutil = tmp_path / "mokutil"
+    mokutil.write_text("")
+    monkeypatch.setattr(helper, "MOKUTIL", str(mokutil))
+    fake = use(helper, monkeypatch, {
+        "/usr/bin/ubuntu-drivers list": (0, "bcmwl-kernel-source\n"),
+        str(mokutil): (0, "SecureBoot enabled\n"),
+    })
+    code, output = run_main(helper, ["h", "install_recommended_drivers"])
+    assert code == helper.REFUSED
+    assert "Secure Boot password" in last_json(output)["message"]
+    assert not any("timeshift" in c or c.endswith("ubuntu-drivers install") for c in fake.commands())
+
+
+def test_drivers_without_restore_points_change_nothing(helper, monkeypatch):
+    monkeypatch.setattr(helper, "MOKUTIL", "/nonexistent/mokutil")
+    fake = use(helper, monkeypatch, {"/usr/bin/ubuntu-drivers list": (0, "nvidia-driver-550\n")},
+               timeshift_ready=False)
+    code, output = run_main(helper, ["h", "install_recommended_drivers"])
+    assert code == helper.NO_RESTORE_POINT
+    assert fake.commands() == ["/usr/bin/ubuntu-drivers list --recommended"]
+
+
+def test_drivers_download_failure_says_check_the_internet(helper, monkeypatch):
+    monkeypatch.setattr(helper, "MOKUTIL", "/nonexistent/mokutil")
+    use(helper, monkeypatch, {
+        "/usr/bin/ubuntu-drivers list": (0, "nvidia-driver-550\n"),
+        "/usr/bin/timeshift --create": (0, "Snapshot saved"),
+        "/usr/bin/ubuntu-drivers install": (100, "Temporary failure resolving 'archive.ubuntu.com'"),
+    })
+    code, output = run_main(helper, ["h", "install_recommended_drivers"])
+    summary = last_json(output)
+    assert code == helper.FAILED and summary["restore_point"]
+    assert "check your internet connection" in summary["message"]

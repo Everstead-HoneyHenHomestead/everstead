@@ -191,6 +191,26 @@ ACTIONS: dict[str, Action] = {
             operation="systemctl start cups.service",
         ),
         Action(
+            id="install_recommended_drivers",
+            title="Make a restore point, then install the recommended drivers",
+            what_it_does=(
+                "Makes a restore point first, then downloads and installs the extra drivers your "
+                "system recommends for this computer. You'll need to restart afterwards."
+            ),
+            risk=Risk.MEDIUM,
+            needs_admin=True,
+            snapshot_first=True,
+            undo_hint=(
+                "To go back: open Timeshift, pick the restore point called “Made by Everstead before "
+                "installing drivers” and choose Restore. If your PC won't start, see “If your PC won't "
+                "start” in Help."
+            ),
+            estimated_time="Usually 5 to 15 minutes, plus a restart",
+            progress_text="Installing the recommended drivers…",
+            operation="ubuntu-drivers install",
+            uses_internet=True,
+        ),
+        Action(
             id="open_software_updater",
             title="Open the update tool",
             what_it_does="Opens your system's own update tool, where you can install updates.",
@@ -613,6 +633,7 @@ RELATED_CHECKS: dict[str, tuple[str, ...]] = {
     "open_restore_point_setup": ("restore_points",),
     "reconnect_network": ("network",),
     "start_print_service": (),
+    "install_recommended_drivers": (),
 }
 
 

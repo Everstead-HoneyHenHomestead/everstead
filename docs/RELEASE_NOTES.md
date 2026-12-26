@@ -1,5 +1,11 @@
 # Everstead release notes
 
+## 0.6.18 (Dec 26, 2026): Recommended drivers
+
+- New: **Drivers** (in Devices, and from Home search: "update drivers", "nvidia", "graphics driver", "install drivers"…). Most drivers come with your normal updates; Everstead checks whether a device, like an NVIDIA graphics card or some Wi-Fi cards, needs an extra driver your system recommends, and says so in plain words.
+- Installing it asks first, makes a restore point, says it uses the internet, and tells you to restart afterwards.
+- With Secure Boot on, a driver that needs a Secure Boot password is left to your system's own drivers tool (Everstead opens it), which asks for that password.
+
 ## 0.6.17 (Dec 26, 2026): Fix my printer
 
 - New: **Fix my printer**. It checks that your computer's print service is running, which printers are set up, whether one is paused, whether print jobs are stuck, whether the printer is plugged in or reachable, and whether a printer lost its driver (this can happen after an update).

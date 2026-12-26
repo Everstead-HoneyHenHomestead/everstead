@@ -173,6 +173,11 @@ REWORDINGS = {
         "how do I add my new printer",
         "connect my new printer to this computer",
     ],
+    "drivers": [
+        "do I need to update my drivers",
+        "my nvidia card needs a driver",
+        "where do I get graphics drivers",
+    ],
     "printer_problem": [
         "my printer isn't printing",
         "the printer shows offline",

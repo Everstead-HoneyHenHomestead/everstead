@@ -126,6 +126,19 @@
     <annotate key="org.freedesktop.policykit.exec.argv1">start_print_service</annotate>
   </action>
 
+  <action id="com.honeyhenhomestead.everstead.install-recommended-drivers">
+    <description>Install the recommended drivers</description>
+    <message>Everstead needs your password to make the change you approved.</message>
+    <icon_name>preferences-system</icon_name>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/everstead/everstead-helper</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">install_recommended_drivers</annotate>
+  </action>
+
   <action id="com.honeyhenhomestead.everstead.turn-on-tracker-shield">
     <description>Turn on Tracker Shield</description>
     <message>Everstead needs your password to make the change you approved.</message>

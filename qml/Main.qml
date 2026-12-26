@@ -423,7 +423,7 @@ ApplicationWindow {
             "devices": devicesComponent, "settings": settingsComponent,
             "explainError": errorExplainerComponent, "vault": vaultComponent,
             "trackerShield": trackerShieldComponent, "privacy": privacyComponent,
-            "printerFix": printerFixComponent
+            "printerFix": printerFixComponent, "drivers": driversComponent
         }
         if (page === "recentProblems")
             stack.push(errorExplainerComponent, { showRecent: true })
@@ -1156,6 +1156,15 @@ ApplicationWindow {
         }
     }
 
+    // Drivers (0.6.18; firmware joins it in 0.6.19).
+    Component {
+        id: driversComponent
+
+        DriversPage {
+            pageStack: stack
+        }
+    }
+
     Component {
         id: welcomeComponent
 
@@ -1337,6 +1346,8 @@ ApplicationWindow {
                     stack.push(privacyComponent)
                 else if (page === "printerFix")
                     stack.push(printerFixComponent)
+                else if (page === "drivers")
+                    stack.push(driversComponent)
             }
 
             // The eight Home tiles: big while nothing is asked, a compact row

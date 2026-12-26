@@ -79,6 +79,8 @@ ACTIONS = {
     "vacuum_journal": [JOURNALCTL, "--vacuum-size=200M"],
     # Fix my printer (0.6.17): CUPS has stopped.
     "start_print_service": ["/usr/bin/systemctl", "start", "cups.service"],
+    # Recommended drivers (0.6.18): whatever ubuntu-drivers recommends. No arguments.
+    "install_recommended_drivers": ["/usr/bin/ubuntu-drivers", "install"],
 }
 
 # Time limits in seconds. None = never stopped part-way (package changes).
@@ -90,9 +92,14 @@ TIMEOUTS = {
     "list_restore_points": 120,
     "vacuum_journal": 300,
     "start_print_service": 60,
+    "install_recommended_drivers": None,   # installing software is never stopped part way
 }
 
-SNAPSHOT_FIRST = {"remove_unused_packages"}
+SNAPSHOT_FIRST = {"remove_unused_packages", "install_recommended_drivers"}
+DRIVERS_SNAPSHOT_COMMAND = [
+    TIMESHIFT, "--create", "--comments", "Made by Everstead before installing drivers", "--scripted",
+]
+MOKUTIL = "/usr/bin/mokutil"
 SNAPSHOT_COMMAND = [
     TIMESHIFT, "--create", "--comments", "Made by Everstead before removing unused software", "--scripted",
 ]
@@ -1198,6 +1205,47 @@ def do_create_update_restore_point():
                   extra={"made": made, "removed": removed})
 
 
+def driver_builds_on_this_pc(package):
+    return package.endswith("-dkms") or package.endswith("-kernel-source") or "-dkms-" in package
+
+
+def do_install_recommended_drivers():
+    check_apt_lock()
+    say("Checking which drivers your computer needs…")
+    code, output = run(["/usr/bin/ubuntu-drivers", "list", "--recommended"], 300)
+    if code != 0:
+        raise Result(False, "Couldn't check which drivers your computer needs. Nothing was changed.", FAILED)
+    packages = [line.split(",")[0].split()[0] for line in output.splitlines() if line.strip()]
+    if not packages:
+        return Result(True, "Your computer doesn't need any extra drivers.", DONE)
+    # Secure Boot: a driver built on this PC needs a password set at install time,
+    # which only the system's own drivers tool can ask for.
+    if os.path.exists(MOKUTIL) and any(driver_builds_on_this_pc(p) for p in packages):
+        _code, state = run([MOKUTIL, "--sb-state"], 30)
+        if "SecureBoot enabled" in state:
+            raise Result(False, "This driver needs a Secure Boot password, which Everstead can't ask for. "
+                                "Use your system's Additional Drivers tool instead. Nothing was changed.", REFUSED)
+    if not timeshift_ready():
+        raise Result(False, "Restore points aren't set up, so Everstead didn't install anything. "
+                            "Set up restore points first, then try again.", NO_RESTORE_POINT)
+    make_restore_point(DRIVERS_SNAPSHOT_COMMAND, 3600)
+    if apt_busy():
+        raise Result(False, APT_BUSY_MESSAGE, APT_BUSY, restore_point=True)
+    say("Downloading and installing the recommended drivers. This can take several minutes…")
+    code, output = run(ACTIONS["install_recommended_drivers"], TIMEOUTS["install_recommended_drivers"])
+    if code != 0:
+        if code is not None and apt_lock_error(output):
+            raise Result(False, APT_BUSY_MESSAGE, APT_BUSY, restore_point=True)
+        if network_problem(output):
+            raise Result(False, "Couldn't download the drivers: check your internet connection, then try again. "
+                                "A restore point was made first.", FAILED, restore_point=True)
+        raise Result(False, "Installing the drivers didn't finish. A restore point was made first, so you can "
+                            "go back if anything stops working.", FAILED, restore_point=True)
+    return Result(True, "The recommended drivers are installed. Restart your computer to start using them. "
+                        "A restore point was made first.", DONE, restore_point=True,
+                  extra={"packages": packages})
+
+
 def do_start_print_service():
     say("Starting the print service…")
     code, _output = run(ACTIONS["start_print_service"], TIMEOUTS["start_print_service"])
@@ -1214,6 +1262,7 @@ HANDLERS = {
     "list_restore_points": do_list_restore_points,
     "vacuum_journal": do_vacuum_journal,
     "start_print_service": do_start_print_service,
+    "install_recommended_drivers": do_install_recommended_drivers,
 }
 HANDLERS.update(SHIELD_HANDLERS)
 HANDLERS["create_update_restore_point"] = do_create_update_restore_point

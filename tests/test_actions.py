@@ -67,6 +67,7 @@ DESIGN_TABLE = {
     "check_restore_point_drive": (False, Risk.NONE, False),
     "reconnect_network": (False, Risk.LOW, False),
     "start_print_service": (True, Risk.LOW, False),
+    "install_recommended_drivers": (True, Risk.MEDIUM, True),
 }
 
 
@@ -108,9 +109,11 @@ def test_local_and_admin_actions_are_separate():
     }
 
 
-def test_only_refreshing_lists_uses_the_internet():   # gap G1
-    assert [a.id for a in ACTIONS.values() if a.uses_internet] == ["refresh_software_lists"]
+def test_actions_that_use_the_internet_say_so():   # gap G1
+    assert [a.id for a in ACTIONS.values() if a.uses_internet] == ["refresh_software_lists",
+                                                                  "install_recommended_drivers"]
     assert "This uses the internet." in card_info(ACTIONS["refresh_software_lists"])["notes"]
+    assert "This uses the internet." in card_info(ACTIONS["install_recommended_drivers"])["notes"]
     assert "This uses the internet." not in card_info(ACTIONS["empty_trash"])["notes"]
 
 
@@ -172,7 +175,8 @@ def test_health_checks_only_offer_registered_actions():
     # "Open the update tool" is still offered by the assistant and error explainer.
     # "Check again" is offered from Help, Explain an error and the Home bar (Dec 14).
     # "Start the print service" is offered by Fix my printer (0.6.17), not Health.
-    assert offered == (set(ACTIONS) - {"check_restore_point_drive", "start_print_service"}) | {"install_updates"}
+    assert offered == (set(ACTIONS) - {"check_restore_point_drive", "start_print_service",
+                                     "install_recommended_drivers"}) | {"install_updates"}
 
 
 # ----------------------------------------------------------------------

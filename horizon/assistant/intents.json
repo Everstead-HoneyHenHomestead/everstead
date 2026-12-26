@@ -126,6 +126,38 @@
       "help_topic": "Restore points"
     },
     {
+      "id": "drivers",
+      "phrases": [
+        "update drivers",
+        "update my drivers",
+        "driver",
+        "drivers",
+        "install drivers",
+        "graphics driver",
+        "graphics card driver",
+        "nvidia",
+        "nvidia driver",
+        "amd driver",
+        "additional drivers",
+        "driver manager",
+        "missing drivers",
+        "wifi card driver"
+      ],
+      "keywords": [
+        "driver",
+        "drivers",
+        "nvidia",
+        "geforce",
+        "radeon"
+      ],
+      "answer": "Most drivers come with your normal updates, so there's usually nothing extra to do. A few devices, like NVIDIA graphics cards or some Wi-Fi cards, work better with an extra driver: Everstead can check and install the one your system recommends, with a restore point first.",
+      "steps": [
+        "Open Drivers: Everstead checks whether your computer needs an extra driver.",
+        "Install your updates too: driver updates arrive with them."
+      ],
+      "page": "drivers"
+    },
+    {
       "id": "updates",
       "phrases": [
         "are there updates",
