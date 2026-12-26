@@ -36,7 +36,7 @@ def test_about_fifteen_starting_intents():
         "no_sound", "wifi", "printer", "install_app", "find_files", "what_is_linux",
         "open_settings", "undo_update", "horizon_history",
     } <= ids
-    assert 15 <= len(ids) <= 30          # grows a little with each feature (vault: 21, rescue: 26)
+    assert 15 <= len(ids) <= 35          # grows a little with each feature (vault: 21, rescue: 26, firmware: 31)
 
 
 # Every id in intents.json exists -----------------------------------------
@@ -177,6 +177,11 @@ REWORDINGS = {
         "do I need to update my drivers",
         "my nvidia card needs a driver",
         "where do I get graphics drivers",
+    ],
+    "firmware": [
+        "is there a bios update for my computer",
+        "how do I update the firmware",
+        "new firmware for my ssd",
     ],
     "printer_problem": [
         "my printer isn't printing",

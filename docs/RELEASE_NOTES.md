@@ -1,5 +1,12 @@
 # Everstead release notes
 
+## 0.6.19 (Dec 26, 2026): Firmware updates
+
+- **Drivers** is now **Drivers & firmware** (in Devices, and from Home search: "firmware", "bios update", "update firmware"…).
+- It lists firmware updates for your devices in plain words ("Your computer's main firmware (BIOS)", "Your drive", "Your dock"), with the version change, what's new, and whether it installs at restart. It reads the list your system already has, so it doesn't go online. "Check online for firmware updates" downloads the latest list from fwupd.org when you ask.
+- Updates install one device at a time, only after you approve each one, never automatically. Everstead makes a restore point first, and tells you honestly that a restore point can't undo firmware. It asks you to keep the computer plugged in, and won't start while a laptop is on its battery.
+- Only upgrades from the signed, trusted list: never older firmware, unsigned firmware, BIOS settings or sending reports.
+
 ## 0.6.18 (Dec 26, 2026): Recommended drivers
 
 - New: **Drivers** (in Devices, and from Home search: "update drivers", "nvidia", "graphics driver", "install drivers"…). Most drivers come with your normal updates; Everstead checks whether a device, like an NVIDIA graphics card or some Wi-Fi cards, needs an extra driver your system recommends, and says so in plain words.

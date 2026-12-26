@@ -27,7 +27,7 @@ def run(tmp_path_factory):
     return report["steps"]
 
 
-def test_home_nvidia_offers_drivers(run):
+def test_home_nvidia_offers_drivers(run):   # the page is "Drivers & firmware" since 0.6.19
     assert run["home"] == {"intent": "drivers", "button": True}
 
 
@@ -45,3 +45,15 @@ def test_the_card_names_the_card_and_says_restore_point_and_internet(run):
     assert card["title"] == "Make a restore point, then install the recommended drivers"
     assert "your NVIDIA graphics card (GeForce RTX 2060)" in card["what"]
     assert "This uses the internet." in card["notes"]
+
+
+def test_firmware_part_lists_the_update_and_opens_its_card(run):
+    from horizon.firmware_service import CANT_UNDO, KEEP_PLUGGED_IN
+    from tests.test_firmware import BIOS_ID
+
+    assert run["firmware"] == {"title": "2 firmware updates are available", "button": "Update this device…"}
+    card = run["firmwareCard"]
+    assert card["opened"]
+    assert card["title"] == "Make a restore point, then update your computer's main firmware (BIOS)"
+    assert KEEP_PLUGGED_IN in card["warnings"] and CANT_UNDO in card["warnings"]
+    assert card["operation"] == "fwupdmgr update " + BIOS_ID

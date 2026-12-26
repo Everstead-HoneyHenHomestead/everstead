@@ -182,10 +182,10 @@ Page {
             // Drivers (0.6.18).
             Button {
                 objectName: "devicesDrivers"
-                text: "Drivers"
+                text: "Drivers & firmware"
                 font.pixelSize: 14
 
-                ToolTip.text: "Check whether this computer needs an extra driver."
+                ToolTip.text: "Check for extra drivers and firmware updates."
                 ToolTip.visible: hovered
                 ToolTip.delay: 700
 

@@ -1,8 +1,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Runs the real Everstead window off-screen for tests/test_drivers_window.py:
-Home search "nvidia" -> Drivers -> the approval card (0.6.18). ubuntu-drivers is
-pretend (an NVIDIA card without its driver) and the card is never approved:
-nothing is installed. Prints one JSON line.
+Home search "nvidia" -> Drivers & firmware -> the driver approval card (0.6.18),
+then a firmware update card (0.6.19). ubuntu-drivers and fwupd are pretend (an
+NVIDIA card without its driver, a BIOS update waiting) and no card is ever
+approved: nothing is installed. Prints one JSON line.
 Usage: python tests/drivers_driver.py <settings> [shots]
 """
 
@@ -34,6 +35,13 @@ def pretend_scan():
     return dr.scan(run=Tools(NVIDIA).run, which=lambda name: f"/usr/bin/{name}")
 
 
+def pretend_firmware():
+    from horizon.system import firmware as fw
+    from tests.test_firmware import Fwupd
+
+    return fw.scan(run=Fwupd().run, which=lambda name: f"/usr/bin/{name}")
+
+
 def drive(app):
     from PySide6.QtQml import QQmlApplicationEngine, QQmlEngine, QQmlExpression
 
@@ -42,6 +50,7 @@ def drive(app):
     assistant = engine.rootContext().contextProperty("assistant")
     service = engine.rootContext().contextProperty("driversService")
     service.scan_fn = pretend_scan
+    engine.rootContext().contextProperty("firmwareService").scan_fn = pretend_firmware
 
     def ev(code):
         expression = QQmlExpression(QQmlEngine.contextForObject(window), window, code)
@@ -83,7 +92,7 @@ def drive(app):
 
     def answered():
         answer = assistant.property("answer") or {}
-        page_button = button("Open Drivers")
+        page_button = button("Open Drivers & firmware")
         report["steps"]["home"] = {"intent": answer.get("intentId"), "button": page_button is not None}
         shot("home-nvidia.png")
         if page_button is None:
@@ -113,6 +122,27 @@ def drive(app):
                                    "title": info.get("title", ""), "what": info.get("whatItDoes", ""),
                                    "notes": info.get("notes", [])}
         shot("drivers-card.png")
+        QMetaObject.invokeMethod(popup, "close")
+        QTimer.singleShot(500, firmware)
+
+    def firmware():
+        title, update = named("firmwareTitle"), named("firmwareUpdate_0")
+        report["steps"]["firmware"] = {"title": title.property("text") if title else "",
+                                       "button": update.property("text") if update else ""}
+        shot("firmware.png")
+        if update is None:
+            return finish()
+        QMetaObject.invokeMethod(update, "clicked")
+        QTimer.singleShot(800, firmware_card)
+
+    def firmware_card():
+        popup = next((o for o in window.findChildren(object) if o.objectName() == "firmwareApproval"), None)
+        info = popup.property("info") if popup else {}
+        info = info.toVariant() if hasattr(info, "toVariant") else (info or {})
+        report["steps"]["firmwareCard"] = {"opened": bool(popup and popup.property("opened")),
+                                           "title": info.get("title", ""), "warnings": info.get("warnings", []),
+                                           "operation": info.get("operation", "")}
+        shot("firmware-card.png")
         finish()
 
     def finish():

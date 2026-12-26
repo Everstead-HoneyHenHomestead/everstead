@@ -158,6 +158,32 @@
       "page": "drivers"
     },
     {
+      "id": "firmware",
+      "phrases": [
+        "firmware",
+        "firmware update",
+        "update firmware",
+        "update my firmware",
+        "bios update",
+        "update bios",
+        "update my bios",
+        "uefi update",
+        "ssd firmware",
+        "dock firmware"
+      ],
+      "keywords": [
+        "firmware",
+        "bios",
+        "uefi"
+      ],
+      "answer": "Firmware is the small program built into a device, like your computer's main board (the BIOS), a drive or a dock. Everstead shows firmware updates from fwupd.org one device at a time, makes a restore point first, and only installs what you approve. Keep the computer plugged in while it runs.",
+      "steps": [
+        "Open Drivers & firmware to see whether any firmware updates are waiting.",
+        "Plug in your laptop, then update one device at a time."
+      ],
+      "page": "drivers"
+    },
+    {
       "id": "updates",
       "phrases": [
         "are there updates",

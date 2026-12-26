@@ -4,10 +4,11 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import "Navigation.js" as Navigation
 
-// Drivers (Dec 26, 0.6.18; firmware joins it in 0.6.19). The check is
-// driversService (horizon/drivers_service.py, read-only); installing is the
-// registered admin action "install_recommended_drivers" (approval card,
-// restore point first) run by actionRunner.
+// Drivers & firmware (Dec 26: drivers 0.6.18, firmware 0.6.19).
+// Drivers: driversService (read-only); installing is the registered admin
+// action "install_recommended_drivers" run by actionRunner.
+// Firmware: firmwareService. One device at a time, each after its own
+// approval card, never automatic, no "Update all".
 Page {
     id: driversPage
 
@@ -18,7 +19,19 @@ Page {
     property var result: actionRunner.lastResult
     property bool ours: result && result.actionId === "install_recommended_drivers"
 
-    Component.onCompleted: driversService.check()
+    property var fw: firmwareService.status
+    property var fwResult: firmwareService.lastResult
+
+    Component.onCompleted: {
+        driversService.check()
+        firmwareService.check()
+    }
+
+    function updateFirmware(index) {
+        var info = firmwareService.prepareUpdate(index)
+        if (info && info.id)
+            firmwareApproval.show(info)
+    }
 
     function install() {
         if (actionRunner.request("install_recommended_drivers") !== "card")
@@ -56,6 +69,13 @@ Page {
             if (actionRunner.request(actionId) === "card")
                 driversApproval.show(actionRunner.actionInfo(actionId))
         }
+    }
+
+    ApprovalCard {
+        id: firmwareApproval
+        objectName: "firmwareApproval"
+        onApproved: function(actionId) { firmwareService.approveUpdate(actionId) }
+        onCancelled: function(actionId) { firmwareService.cancelUpdate(actionId) }
     }
 
     background: Rectangle {
@@ -108,14 +128,18 @@ Page {
                 objectName: "driversCheckAgain"
                 text: "Check again"
                 font.pixelSize: 15
-                enabled: !driversService.checking && !actionRunner.busy
-                onClicked: driversService.check()
+                enabled: !driversService.checking && !actionRunner.busy && !firmwareService.busy
+                    && !firmwareService.checking
+                onClicked: {
+                    driversService.check()
+                    firmwareService.check()
+                }
             }
         }
 
         Label {
             Layout.fillWidth: true
-            text: "Drivers"
+            text: "Drivers & firmware"
             font.pixelSize: 34
             font.weight: Font.DemiBold
             color: horizonTheme.textStrong
@@ -123,8 +147,8 @@ Page {
 
         Label {
             Layout.fillWidth: true
-            text: "Most drivers are part of Linux and update with your normal updates. A few devices, like "
-                + "NVIDIA graphics cards or some Wi-Fi cards, work better with an extra driver."
+            text: "Drivers let your computer use its devices; firmware is the small program built into a "
+                + "device. Most of both update with your normal updates."
             font.pixelSize: 15
             color: horizonTheme.muted
             wrapMode: Text.WordWrap
@@ -229,6 +253,173 @@ Page {
                             color: horizonTheme.secondary
                             wrapMode: Text.WordWrap
                         }
+                    }
+                }
+
+                Label {
+                    Layout.fillWidth: true
+                    Layout.topMargin: 8
+                    text: "Firmware"
+                    font.pixelSize: 24
+                    font.weight: Font.DemiBold
+                    color: horizonTheme.textStrong
+                }
+
+                Label {
+                    objectName: "firmwareResult"
+                    Layout.fillWidth: true
+                    visible: !!(driversPage.fwResult && driversPage.fwResult.message)
+                    text: visible ? driversPage.fwResult.message : ""
+                    textFormat: Text.PlainText
+                    font.pixelSize: 15
+                    font.weight: Font.DemiBold
+                    color: visible && driversPage.fwResult.ok ? horizonTheme.textStrong : horizonTheme.danger
+                    wrapMode: Text.WordWrap
+                }
+
+                Card {
+                    objectName: "firmwareBusy"
+                    visible: firmwareService.checking || firmwareService.busy
+
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: 12
+                        BusyIndicator { running: parent.visible; implicitWidth: 32; implicitHeight: 32 }
+                        Label {
+                            Layout.fillWidth: true
+                            text: firmwareService.busy ? firmwareService.progress : "Checking your firmware…"
+                            font.pixelSize: 17
+                            color: horizonTheme.textStrong
+                            wrapMode: Text.WordWrap
+                        }
+                    }
+                }
+
+                Card {
+                    objectName: "firmwareStatus"
+                    visible: !firmwareService.checking && !firmwareService.busy && !!driversPage.fw.state
+
+                    Label {
+                        objectName: "firmwareTitle"
+                        Layout.fillWidth: true
+                        text: (driversPage.fw.state === "ok" ? "✓  " : "") + (driversPage.fw.title || "")
+                        font.pixelSize: 20
+                        font.weight: Font.DemiBold
+                        color: horizonTheme.textStrong
+                        wrapMode: Text.WordWrap
+                    }
+
+                    Label {
+                        objectName: "firmwareText"
+                        Layout.fillWidth: true
+                        text: driversPage.fw.text || ""
+                        textFormat: Text.PlainText
+                        font.pixelSize: 15
+                        color: horizonTheme.muted
+                        wrapMode: Text.WordWrap
+                    }
+
+                    Repeater {
+                        model: driversPage.fw.updates || []
+
+                        delegate: Rectangle {
+                            required property var modelData
+                            required property int index
+
+                            Layout.fillWidth: true
+                            implicitHeight: updateColumn.implicitHeight + 28
+                            radius: 12
+                            color: horizonTheme.pageBackground
+                            border.color: horizonTheme.border
+
+                            ColumnLayout {
+                                id: updateColumn
+                                anchors.left: parent.left
+                                anchors.right: parent.right
+                                anchors.top: parent.top
+                                anchors.margins: 14
+                                spacing: 6
+
+                                Label {
+                                    Layout.fillWidth: true
+                                    text: modelData.label
+                                    textFormat: Text.PlainText
+                                    font.pixelSize: 17
+                                    font.weight: Font.DemiBold
+                                    color: horizonTheme.textStrong
+                                    wrapMode: Text.WordWrap
+                                }
+
+                                Label {
+                                    Layout.fillWidth: true
+                                    text: "Version " + modelData.from + " → " + modelData.to
+                                        + (modelData.summary ? " · " + modelData.summary : "")
+                                    textFormat: Text.PlainText
+                                    font.pixelSize: 14
+                                    color: horizonTheme.secondary
+                                    wrapMode: Text.WordWrap
+                                }
+
+                                Label {
+                                    Layout.fillWidth: true
+                                    visible: text.length > 0
+                                    text: modelData.notes
+                                    textFormat: Text.PlainText
+                                    font.pixelSize: 14
+                                    color: horizonTheme.muted
+                                    wrapMode: Text.WordWrap
+                                }
+
+                                Label {
+                                    Layout.fillWidth: true
+                                    text: modelData.restart
+                                    textFormat: Text.PlainText
+                                    font.pixelSize: 14
+                                    color: horizonTheme.muted
+                                    wrapMode: Text.WordWrap
+                                }
+
+                                ChipButton {
+                                    objectName: "firmwareUpdate_" + index
+                                    strong: true
+                                    enabled: !firmwareService.busy && !actionRunner.busy
+                                    text: "Update this device…"
+                                    onClicked: driversPage.updateFirmware(index)
+                                }
+                            }
+                        }
+                    }
+
+                    Repeater {
+                        model: driversPage.fw.state === "ok" ? (driversPage.fw.devices || []) : []
+
+                        delegate: Label {
+                            required property var modelData
+                            Layout.fillWidth: true
+                            text: modelData.label + ": version " + modelData.version + ", up to date."
+                            textFormat: Text.PlainText
+                            font.pixelSize: 14
+                            color: horizonTheme.secondary
+                            wrapMode: Text.WordWrap
+                        }
+                    }
+
+                    ChipButton {
+                        objectName: "firmwareCheckOnline"
+                        visible: driversPage.fw.state !== "no_tool"
+                        enabled: !firmwareService.busy && !firmwareService.checking
+                        text: "Check online for firmware updates"
+                        onClicked: firmwareService.checkOnline()
+                    }
+
+                    Label {
+                        Layout.fillWidth: true
+                        visible: driversPage.fw.state !== "no_tool"
+                        text: "Checking online uses the internet: it downloads the latest list from fwupd.org, "
+                            + "the Linux firmware service."
+                        font.pixelSize: 13
+                        color: horizonTheme.muted
+                        wrapMode: Text.WordWrap
                     }
                 }
             }

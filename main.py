@@ -63,6 +63,7 @@ from horizon.tester_service import TesterService
 from horizon.window_state import WindowState
 from horizon.printer_service import PrinterService
 from horizon.drivers_service import DriversService
+from horizon.firmware_service import FirmwareService
 
 
 # QApplication (not only QGuiApplication) for the tray icon and its menu.
@@ -344,6 +345,9 @@ engine.rootContext().setContextProperty("printerService", printer_service)
 # Drivers (0.6.18): checked only when its page is opened.
 drivers_service = DriversService()
 engine.rootContext().setContextProperty("driversService", drivers_service)
+# Firmware (0.6.19): read from the list the system already has, only when the page opens.
+firmware_service = FirmwareService()
+engine.rootContext().setContextProperty("firmwareService", firmware_service)
 engine.rootContext().setContextProperty("titleFontFamily", title_font_family)
 # The installed family for Canvas text (title tagline, greeting): see horizon/fonts.py.
 engine.rootContext().setContextProperty("canvasFontFamily", canvas_font_family())
