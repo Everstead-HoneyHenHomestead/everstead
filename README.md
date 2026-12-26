@@ -52,7 +52,7 @@ Some features need the root helper and its polkit policy, which the `.deb` insta
 
 Everstead is free and open source, and it always will be. It's built by one person in his spare
 time, on an off-grid homestead in Virginia. If it helps you, or you'd like to see it grow, you can
-support the project with a small monthly donation: **Support Everstead**. Every bit helps cover
+support the project with a small monthly donation: [Support Everstead](https://honeyhenhomestead.com/membership-checkout/?level=2). Every bit helps cover
 development and hosting.
 
 Prefer to help another way? Testing, sharing Everstead with someone leaving Windows, or
