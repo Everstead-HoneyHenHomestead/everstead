@@ -42,7 +42,9 @@ def test_somewhere_else_offers_warp_and_says_internet_and_restart(run):
 def test_same_wifi_offers_localsend_the_phone_link_and_the_firewall_note(run):
     assert run["near"] == {"localsend": "Get LocalSend…", "phone": "Pair your phone first",
                            "phoneText": "Sending to your own phone? Zorin Connect can do it, once you",
-                           "firewall": True, "vpn": True, "far": False}
+                           "firewall": True, "vpn": True,
+                           "fallback": "If LocalSend doesn't open, try Zorin Connect (for your phone) or Warp instead.",
+                           "far": False}
 
 
 def test_get_opens_install_apps_on_localsend(run):

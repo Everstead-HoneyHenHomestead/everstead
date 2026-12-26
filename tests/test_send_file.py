@@ -164,3 +164,10 @@ def test_the_vpn_note_shows_only_while_a_vpn_is_on():
     from pathlib import Path
     page = (Path(__file__).resolve().parents[1] / "qml" / "SendFilePage.qml").read_text()
     assert "visible: sendPage.st.vpn === true" in page
+
+
+def test_the_page_names_other_ways_if_localsend_doesnt_open():
+    from pathlib import Path
+    page = (Path(__file__).resolve().parents[1] / "qml" / "SendFilePage.qml").read_text()
+    assert '"If LocalSend doesn\'t open, try " + sendPage.st.phoneLink.name' in page
+    assert '"If LocalSend doesn\'t open, try Warp instead."' in page

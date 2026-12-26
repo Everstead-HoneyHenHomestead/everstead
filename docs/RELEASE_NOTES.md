@@ -1,5 +1,9 @@
 # Everstead release notes
 
+## 0.6.23 (Dec 26, 2026): Send a big file, other ways if LocalSend doesn't open
+
+- **Send a big file → Here, on the same Wi-Fi:** a line under LocalSend: "If LocalSend doesn't open, try Zorin Connect (for your phone) or Warp instead." It names your system's own phone link, or only Warp when there isn't one.
+
 ## 0.6.22 (Dec 26, 2026): No second copies, busy-app watch, Before you uninstall, VPN note
 
 - **Opening an app twice no longer starts a second copy.** If an app Everstead opened is still running, "Open" says it's already open instead of starting another. If it seems stuck (it has kept a processor core busy for minutes), "Open" says so and how to close it. Apps that bring their own window to the front when opened again still open as usual.

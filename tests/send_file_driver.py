@@ -112,6 +112,7 @@ def drive(app):
                                    "phoneText": (text_of("sendPhoneText") or "")[:60],
                                    "firewall": named("sendFirewall") is not None,
                                    "vpn": named("sendVpn") is not None,
+                                   "fallback": text_of("sendLocalSendFallback"),
                                    "far": named("sendFarCard") is not None}
         shot("send-near.png")
         QMetaObject.invokeMethod(named("sendLocalSend"), "clicked")

@@ -215,6 +215,17 @@ Page {
                                                                    : sendPage.getApp(sendPage.st.localsend)
                     }
 
+                    // LocalSend can start with no window on some PCs (0.6.22 retest), so
+                    // name the other ways. The phone link's own name on other systems.
+                    Body {
+                        objectName: "sendLocalSendFallback"
+                        visible: sendPage.st.checked === true
+                        text: sendPage.st.phoneLink.name
+                              ? "If LocalSend doesn't open, try " + sendPage.st.phoneLink.name
+                                + " (for your phone) or Warp instead."
+                              : "If LocalSend doesn't open, try Warp instead."
+                    }
+
                     // The phone link is shown whenever it's installed. Not paired
                     // yet: the button opens its settings, where phones are paired.
                     Body {
