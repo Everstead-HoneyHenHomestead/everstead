@@ -1108,6 +1108,144 @@
       ],
       "answer": "To turn the sound down or mute it, click the speaker icon in the corner of the screen and move the slider, or use your keyboard's volume and mute keys. Settings → Sound lets you set the volume for each app.",
       "panel": "sound"
+    },
+    {
+      "id": "usb_where",
+      "phrases": [
+        "where is my usb",
+        "where's my flash drive",
+        "find my usb stick",
+        "open my usb drive",
+        "where is my external drive",
+        "where is my e: drive"
+      ],
+      "keywords": [
+        "usb",
+        "flash",
+        "thumb",
+        "pendrive",
+        "stick",
+        "external"
+      ],
+      "answer": "Here are the USB drives and memory cards plugged in now. Click Open to see your files. They also show on the left of My Files.",
+      "steps": [
+        "Plug the drive in. After a few seconds it shows on the left of My Files.",
+        "It's also on Everstead's Devices page, under Drives."
+      ]
+    },
+    {
+      "id": "usb_eject",
+      "phrases": [
+        "eject my usb",
+        "safely remove usb",
+        "how do i unplug my usb safely",
+        "eject flash drive",
+        "safely remove hardware",
+        "is it safe to unplug my usb"
+      ],
+      "keywords": [
+        "eject",
+        "unplug",
+        "safely",
+        "remove"
+      ],
+      "answer": "Click Eject next to the drive, and wait until Everstead says it's safe to unplug. That makes sure everything has finished copying.",
+      "steps": [
+        "Let any copying finish first.",
+        "Click Eject, then unplug the drive when Everstead says it's safe."
+      ]
+    },
+    {
+      "id": "usb_read_only",
+      "phrases": [
+        "can't save to usb",
+        "usb is read only",
+        "usb drive is write protected",
+        "can't copy files to my usb",
+        "flash drive won't let me save",
+        "usb read only"
+      ],
+      "keywords": [
+        "readonly",
+        "protected",
+        "save"
+      ],
+      "answer": "Here's what Everstead found on your drives. A drive that was last used on Windows is often kept read-only until Windows shuts down fully.",
+      "steps": [
+        "A memory card with a small lock switch: slide it to unlocked.",
+        "A drive from a Windows PC: on Windows, hold Shift while you click Shut down, then try again here.",
+        "Still read-only? The drive may be wearing out: copy your files off it."
+      ]
+    },
+    {
+      "id": "usb_not_showing",
+      "phrases": [
+        "usb not showing",
+        "usb not working",
+        "my usb drive is not detected",
+        "flash drive not recognized",
+        "external drive not showing up",
+        "usb won't show up"
+      ],
+      "keywords": [
+        "detected",
+        "recognized",
+        "recognised",
+        "showing"
+      ],
+      "answer": "Here's what Everstead can see. If your drive isn't listed, your computer can't see it at all.",
+      "steps": [
+        "Try another USB port, ideally one directly on the computer rather than a hub.",
+        "For an external hard drive, try another cable.",
+        "If it works on another computer but not this one, open Disks to look at it."
+      ]
+    },
+    {
+      "id": "usb_format",
+      "phrases": [
+        "format usb",
+        "format my flash drive",
+        "erase a usb stick",
+        "wipe my usb drive",
+        "reformat my thumb drive",
+        "format sd card"
+      ],
+      "keywords": [
+        "format",
+        "reformat",
+        "wipe",
+        "erase"
+      ],
+      "answer": "Formatting erases everything on the drive and gets it ready to use. Everstead only formats USB drives and memory cards, never your computer's own drives, and asks you to confirm first.",
+      "steps": [
+        "Copy anything you want to keep off the drive first: formatting erases it.",
+        "exFAT works on Windows, Mac and Linux. FAT32 suits older devices like car radios and TVs (files up to 4 GB). ext4 is best for Linux-only backups."
+      ]
+    },
+    {
+      "id": "disc_drive",
+      "phrases": [
+        "my cd drive",
+        "play a dvd",
+        "eject the disc",
+        "open the cd tray",
+        "burn a cd",
+        "cd won't eject"
+      ],
+      "keywords": [
+        "cd",
+        "dvd",
+        "disc",
+        "tray",
+        "bluray",
+        "burn"
+      ],
+      "answer": "Here's your CD/DVD drive and what's in it.",
+      "steps": [
+        "Eject opens the tray, even with no disc in.",
+        "A music CD: play it, or copy the songs to your computer.",
+        "To burn a disc, use Brasero (Everstead can get it for you)."
+      ]
     }
   ]
 }

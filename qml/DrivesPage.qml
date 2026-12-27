@@ -186,6 +186,27 @@ Page {
 
     Component.onCompleted: driveService.refresh()
 
+    // Home's "format usb" (0.6.33): start the usual Format checks for that drive
+    // once it's found. Format itself still shows everything and asks first.
+    property string formatOnOpen: ""
+    function startFormatOnOpen() {
+        if (!formatOnOpen)
+            return
+        var cards = driveService.cards || []
+        for (var i = 0; i < cards.length; i++) {
+            if (cards[i].path === formatOnOpen && cards[i].canFormat) {
+                formatOnOpen = ""
+                askFormat(cards[i])
+                return
+            }
+        }
+    }
+    Connections {
+        target: driveService
+        function onCardsChanged() { drivesPage.startFormatOnOpen() }
+    }
+    onFormatOnOpenChanged: startFormatOnOpen()
+
     background: Rectangle {
         color: horizonTheme.pageBackground
     }

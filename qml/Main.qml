@@ -1493,6 +1493,8 @@ ApplicationWindow {
                     stack.push(myFilesComponent, folder ? { initialDirectory: folder } : {})
                 else if (page === "devices")
                     stack.push(devicesComponent)
+                else if (page === "drivesFormat")       // Home's "format usb" (0.6.33)
+                    stack.push(drivesComponent, { formatOnOpen: folder })
                 else if (page === "settings")
                     stack.push(settingsComponent)
                 else if (page === "help")

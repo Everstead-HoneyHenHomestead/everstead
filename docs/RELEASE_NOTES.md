@@ -1,5 +1,14 @@
 # Everstead release notes
 
+## 0.6.33 (Dec 27, 2026): USB drives and discs in Home
+
+- **"Where's my USB?"** Ask about a USB stick, flash drive, thumb drive, memory card, external drive or "E: drive", and Home lists the ones plugged in, with name, size and free space, and Open and Eject buttons. If there are none, it says so and suggests another port or cable.
+- **Eject:** "eject usb" or "safely remove" gives an Eject button for each drive. If a copy is still running or a file is open, Everstead says so plainly and never forces it.
+- **Can't save to a USB drive:** Everstead spots read-only drives. For a Windows drive, it explains Windows Fast Startup and how to fix it on Windows. It never repairs the drive itself.
+- **USB not showing:** says whether the drive is seen at all, and whether it's blank, locked with BitLocker or a password, or unreadable, with Open Disks.
+- **Format a USB drive:** opens the Drives page's own checks and confirmation (exFAT recommended, with FAT32 and ext4 explained). Never for your computer's own drives.
+- **CDs and DVDs:** "my cd drive", "play a dvd", "burn a cd" or "open the tray" shows the drive and what's in it (files, music CD, movie DVD, blank or empty), with Open, Play, Copy songs to my computer, Burn a disc and Eject (Eject works with no disc in). For movie DVDs, Everstead explains copy protection and doesn't install anything for it.
+
 ## 0.6.32 (Dec 27, 2026): tester's Finish page
 
 - **Finish always there:** the Finish page no longer covers the bottom bar, so "Finish and save the results" stays on screen after saving, ready to save again after more steps.

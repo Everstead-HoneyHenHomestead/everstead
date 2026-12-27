@@ -45,7 +45,8 @@ from horizon.assistant.matcher import MAX_QUESTION_LENGTH, STOP_WORDS, Intent, M
 from horizon import web_search
 from horizon.task_apps import TASKS, TaskApps
 from horizon.assistant import closest as closest_module, install_words, transfer_words
-from horizon.assistant import close_words, linux_words, not_understood
+from horizon.assistant import close_words, drive_words
+from horizon.assistant import linux_words, not_understood
 from horizon.windows_app_answers import WindowsAppAnswers
 from horizon.assistant.provider import AssistantProvider, PhraseLibraryProvider
 from horizon import brand
@@ -903,6 +904,15 @@ class AssistantService(QObject):
                     if close_app is not None:
                         match = Match(close_app, 1.0, True)
                         return send()
+            # USB drives and discs: "where's my usb", "eject the dvd" (0.6.33). Before the
+            # plain "usb" task word; an exact phrase of another answer ("rescue usb") wins.
+            drive_answer = drive_words.parse(question)
+            if drive_answer and not (match.intent is not None and match.score >= 1.0
+                                     and match.intent.id not in drive_words.INTENTS):
+                drive_intent = next((i for i in self.intents() if i.id == drive_answer), None)
+                if drive_intent is not None:
+                    match = Match(drive_intent, 1.0, True)
+                    return send()
             # "stop the noise": the fan or the sound? Both, as Closest matches (0.6.31).
             if not (match.intent is not None and match.score >= 1.0):
                 noise = noise_choices(question, self.intents())

@@ -16,7 +16,7 @@ from pathlib import Path
 
 from PySide6.QtCore import Property, QObject, QRunnable, QThreadPool, Signal, Slot
 
-from horizon import drive_format, drives
+from horizon import drive_format, drive_help, drives
 from horizon.actions.history import ActionHistory
 from horizon.system import storage
 from horizon.system.udisks import UDisksBus, UDisksError
@@ -50,6 +50,8 @@ class DriveService(QObject):
     """Drives for QML: `cards`, `refresh()`, `open()`, `safelyRemove()`, `rename()`."""
 
     cardsChanged = Signal()
+    homeDrivesChanged = Signal()
+    homeEjectFinished = Signal("QVariant", arguments=["result"])
     busyChanged = Signal()
     # Emitted from worker threads; Qt delivers them on the GUI thread.
     _found = Signal(int, "QVariant", "QVariant", str)
@@ -69,6 +71,8 @@ class DriveService(QObject):
         self._pool = pool or QThreadPool.globalInstance()
         self._history = history or ActionHistory()
         self._snapshot = drives.Snapshot()
+        self._home: list = []
+        self._home_seen = False                 # Home shows "Looking…" until the first look
         self._cards: list = []
         self._message = ""
         self._checking = False          # a background look for drives
@@ -97,6 +101,16 @@ class DriveService(QObject):
         return self._cards
 
     cards = Property("QVariantList", _get_cards, notify=cardsChanged)
+
+    def _get_home(self):
+        return self._home
+
+    homeDrives = Property("QVariantList", _get_home, notify=homeDrivesChanged)
+
+    def _get_home_seen(self):
+        return self._home_seen
+
+    homeLooked = Property(bool, _get_home_seen, notify=homeDrivesChanged)
 
     def _get_message(self):
         return self._message
@@ -144,6 +158,11 @@ class DriveService(QObject):
         drives.describe(snapshot, storage.timeshift_backup_uuids(), _top_names,
                         _free_space, horizon_device)
         cards = drives.as_cards(snapshot, storage.mount_bases(), drives.home_folder())
+        # Home's drive answers (0.6.33): USB drives and discs in plain words.
+        try:
+            snapshot.home = drive_help.home_drives(snapshot, storage.mount_bases(), drives.home_folder())
+        except Exception:
+            snapshot.home = []
         return snapshot, cards, "" if cards else "No drives were found."
 
     @Slot()
@@ -168,6 +187,11 @@ class DriveService(QObject):
             return                              # an older look; a newer one is already shown
         self._applied = generation
         self._snapshot = snapshot
+        home = getattr(snapshot, "home", [])
+        if home != self._home or not self._home_seen:
+            self._home = home
+            self._home_seen = True
+            self.homeDrivesChanged.emit()
         # Only redraw when something changed, so keyboard focus stays put
         # during the page's regular re-checks.
         if cards != self._cards or message != self._message:
@@ -211,10 +235,21 @@ class DriveService(QObject):
     @Slot(str, result=bool)
     def open(self, part_path: str) -> bool:
         """Open (mounting first if needed). openFinished gives the folder to show."""
+        def work(snap):
+            result = drives.open_part(self._bus, snap, part_path, storage.mount_bases(), drives.home_folder())
+            part = snap.parts.get(part_path)
+            # A Windows drive that won't open: almost always Fast Startup (0.6.33).
+            if not result.ok and part is not None and part.fs_type.lower() == "ntfs" and part.has_filesystem:
+                result.message = drive_help.FAST_STARTUP_OPEN
+            return result
+        return self._act(work, self.openFinished)
+
+    @Slot(str, result=bool)
+    def ejectHome(self, drive_path: str) -> bool:
+        """Home's Eject: opens a disc tray, or safely removes a USB drive. Never forced."""
         return self._act(
-            lambda snap: drives.open_part(self._bus, snap, part_path,
-                                          storage.mount_bases(), drives.home_folder()),
-            self.openFinished,
+            lambda snap: drive_help.eject(self._bus, snap, drive_path, self._find_users),
+            self.homeEjectFinished,
         )
 
     @Slot(str, result=bool)

@@ -31,6 +31,11 @@ Rectangle {
     property bool showsRecovery: confident && answer.intentId === "app_not_opening"
     // "close Firefox", "app frozen": the Close-an-app card (0.6.29).
     property bool showsCloser: confident && answer.intentId === "close_app"
+    // "where's my usb", "eject the dvd": the drive card (0.6.33).
+    readonly property var driveModes: ({ "usb_where": "where", "usb_eject": "eject", "usb_read_only": "readOnly",
+                                         "usb_not_showing": "notShowing", "usb_format": "format",
+                                         "disc_drive": "disc" })
+    property bool showsDrives: confident && driveModes[answer.intentId] !== undefined
     onAnswerChanged: {
         if (appRecovery.card && appRecovery.card.state)
             appRecovery.close()
@@ -609,6 +614,23 @@ Rectangle {
                             }
                         }
                     }
+                }
+            }
+
+            Loader {
+                objectName: "driveHelpLoader"
+                active: panel.showsDrives
+                visible: active
+                Layout.fillWidth: true
+                Layout.leftMargin: 18
+                Layout.rightMargin: 18
+                sourceComponent: DriveHelpCard {
+                    mode: panel.driveModes[panel.answer.intentId] || "where"
+                    findApp: function(appId, name) { return panel.installedById(appId, name) }
+                    onFolderRequested: function(folder) { panel.pageRequested("myFiles", folder) }
+                    onFormatRequested: function(drivePath) { panel.pageRequested("drivesFormat", drivePath) }
+                    onAppRequested: function(application) { panel.appRequested(application) }
+                    onAppDetailsRequested: function(appId, name) { panel.openAppDetails(appId, name) }
                 }
             }
 

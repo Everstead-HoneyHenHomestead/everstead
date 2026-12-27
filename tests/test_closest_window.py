@@ -72,3 +72,12 @@ def test_close_an_app_card_in_the_window(run):
                                          "Everstead didn't find any of your apps running.")
     assert run["close_self"].startswith("Everstead can't close itself") and run["close_self_cancel"]
     assert run["close_unknown"].startswith("Everstead couldn't find an app called “flibbertyapp” running.")
+
+
+def test_usb_and_disc_cards_in_the_window(run):
+    """0.6.33: the drive card shows this PC's real drives (none plugged in, or a list)."""
+    usb, disc = run["usb_where"], run["disc"]
+    assert usb["intent"] == "usb_where" and usb["card"]
+    assert usb["rows"] or usb["lead"].startswith("Everstead doesn't see any USB drive"), usb
+    assert disc["intent"] == "disc_drive" and disc["card"]
+    assert disc["rows"] or disc["lead"].startswith("Everstead doesn't see a CD or DVD drive"), disc

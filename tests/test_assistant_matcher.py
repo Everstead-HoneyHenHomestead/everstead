@@ -36,7 +36,7 @@ def test_about_fifteen_starting_intents():
         "no_sound", "wifi", "printer", "install_app", "find_files", "what_is_linux",
         "open_settings", "undo_update", "horizon_history",
     } <= ids
-    assert 15 <= len(ids) <= 45          # grows a little with each feature (vault: 21, rescue: 26, firmware: 31, Windows switchers: 36)
+    assert 15 <= len(ids) <= 60          # grows a little with each feature (vault: 21, rescue: 26, firmware: 31, Windows switchers: 36, drives: 53)
 
 
 # Every id in intents.json exists -----------------------------------------
@@ -279,6 +279,36 @@ REWORDINGS = {
         "how do I mute the sound",
         "turn the volume down",
         "the sound is too loud",
+    ],
+    "usb_where": [
+        "where did my usb stick go",
+        "find my flash drive",
+        "where is my external drive",
+    ],
+    "usb_eject": [
+        "how do I eject my usb",
+        "safely remove the flash drive",
+        "eject my usb",
+    ],
+    "usb_read_only": [
+        "my usb is read only",
+        "usb drive is write protected",
+        "can't save to usb",
+    ],
+    "usb_not_showing": [
+        "usb not showing",
+        "my flash drive is not detected",
+        "external drive not showing up",
+    ],
+    "usb_format": [
+        "how do I format my usb",
+        "format my flash drive",
+        "wipe my usb drive",
+    ],
+    "disc_drive": [
+        "how do I play a dvd",
+        "eject the disc",
+        "burn a cd",
     ],
     "close_app": [
         "Firefox is not responding",

@@ -139,6 +139,25 @@ def drive(app):
     def close_unknown():
         message = named("appCloseMessage")
         report["steps"]["close_unknown"] = message.property("text") if message else None
+        assistant.ask("where's my usb")
+        QTimer.singleShot(3000, usb_where)
+
+    def drive_card():
+        lead = named("driveHelpLead")
+        return {
+            "intent": (assistant.property("answer") or {}).get("intentId"),
+            "card": named("driveHelpCard") is not None,
+            "lead": lead.property("text") if lead else None,
+            "rows": named("driveHelpRow_0") is not None,
+        }
+
+    def usb_where():
+        report["steps"]["usb_where"] = drive_card()
+        assistant.ask("my cd drive")
+        QTimer.singleShot(3000, disc)
+
+    def disc():
+        report["steps"]["disc"] = drive_card()
         ev("stack.push(settingsComponent)")
         QTimer.singleShot(1500, about)
 

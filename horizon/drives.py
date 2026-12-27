@@ -74,6 +74,12 @@ class Drive:
     parts: list[Part] = field(default_factory=list)
     block: str = ""                 # object path of the whole drive's block device
     read_only: bool = False         # the whole drive can't be written (e.g. a locked SD card)
+    # CD/DVD drives (0.6.33): what's in the tray.
+    optical: bool = False
+    media_available: bool = False
+    optical_blank: bool = False
+    audio_tracks: int = 0
+    data_tracks: int = 0
     # Worked out by describe():
     main: bool = False              # holds "/"
     system: bool = False            # holds "/", "/home", /boot, swap, ...
@@ -127,6 +133,12 @@ def read_snapshot(objects: dict[str, dict[str, dict[str, Any]]]) -> Snapshot:
             removable=storage.is_removable(props),
             can_power_off=bool(props.get("CanPowerOff")),
             ejectable=bool(props.get("Ejectable")),
+            optical=bool(props.get("Optical")) or str(props.get("Media", "")).startswith("optical")
+            or any(str(kind).startswith("optical") for kind in props.get("MediaCompatibility", []) or []),
+            media_available=bool(props.get("MediaAvailable")),
+            optical_blank=bool(props.get("OpticalBlank")),
+            audio_tracks=int(props.get("OpticalNumAudioTracks", 0) or 0),
+            data_tracks=int(props.get("OpticalNumDataTracks", 0) or 0),
         )
 
     # Unlocked encrypted contents point back at their container.
