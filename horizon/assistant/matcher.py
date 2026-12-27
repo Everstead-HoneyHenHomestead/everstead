@@ -154,6 +154,8 @@ class Intent:
     answer_by_distro: tuple[tuple[str, str], ...] = ()
     # A different link on one distro: ((word in the distro's name, (text, url, note)), ...) (0.6.38).
     link_by_distro: tuple[tuple[str, tuple[str, str, str]], ...] = ()
+    # A second fixed https link (0.6.39: "check a game's anti-cheat").
+    extra_link: tuple[str, str, str] = ()
     phrase_words: tuple[frozenset, ...] = field(default=(), compare=False, repr=False)
     keyword_words: frozenset = field(default=frozenset(), compare=False, repr=False)
 
@@ -193,6 +195,13 @@ def _intent_from(data: dict) -> Intent:
             raise IntentLibraryError(f"Intent {intent_id}: link needs an https:// url.")
         link = (str(link_data.get("text", "Open the website")), str(link_data["url"]),
                 str(link_data.get("note", "")))
+    extra_data = data.get("extra_link")
+    extra_link: tuple = ()
+    if extra_data:
+        if not isinstance(extra_data, dict) or not str(extra_data.get("url", "")).startswith("https://"):
+            raise IntentLibraryError(f"Intent {intent_id}: extra_link needs an https:// url.")
+        extra_link = (str(extra_data.get("text", "Open the website")), str(extra_data["url"]),
+                      str(extra_data.get("note", "")))
     link_by_distro = []
     for word, item in dict(data.get("link_by_distro", {})).items():
         if not isinstance(item, dict) or not str(item.get("url", "")).startswith("https://"):
@@ -219,6 +228,7 @@ def _intent_from(data: dict) -> Intent:
         panel_if_no_app=bool(data.get("panel_if_no_app", False)),
         answer_by_distro=tuple((str(k), str(v)) for k, v in dict(data.get("answer_by_distro", {})).items()),
         link_by_distro=tuple(link_by_distro),
+        extra_link=extra_link,
         phrase_words=tuple(frozenset(meaningful_words(p)) for p in phrases),
         keyword_words=keyword_words,
     )

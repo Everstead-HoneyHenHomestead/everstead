@@ -283,6 +283,7 @@ def build_answer(question: str, match: Match, distro_name: str,
         "choices": [],
         "getApps": [],
         "link": None,
+        "extraLink": None,
         "openPage": False,
     }
     if not answer["confident"]:
@@ -309,6 +310,15 @@ def build_answer(question: str, match: Match, distro_name: str,
         link=({"text": intent.link[0], "url": intent.link[1], "note": intent.link[2]}
               if intent.link else None),
     )
+    if intent.extra_link:
+        answer["extraLink"] = {"text": intent.extra_link[0], "url": intent.extra_link[1],
+                               "note": intent.extra_link[2]}
+    # "can I play Fortnite": a plain no first, for a game anti-cheat keeps off Linux (0.6.39).
+    blocked = topic_words.anticheat_game(question) if intent.id in topic_words.GAME_INTENTS else ""
+    if blocked:
+        rest = answer["answer"].removeprefix("Yes. ").removeprefix("Many can. ")
+        answer["answer"] = (f"{blocked} doesn't work on Linux right now: its anti-cheat blocks it. "
+                            + rest[:1].upper() + rest[1:])
     # This distro's own guide, when the answer has one (0.6.38: dual boot).
     distro_link = next((link for word, link in intent.link_by_distro
                         if word.lower() in (distro_name or "").lower()), None)
@@ -1140,6 +1150,18 @@ class AssistantService(QObject):
         """Open the one https link the current answer offers (from intents.json,
         never from QML, the question or an AI)."""
         link = self._answer.get("link") if isinstance(self._answer, dict) else None
+        href = link.get("url", "") if isinstance(link, dict) else ""
+        if not href.startswith("https://"):
+            return "There's no website to open for this answer."
+        if not self._open_url(href):
+            return "Your web browser couldn't be opened."
+        host = QUrl(href).host().removeprefix("www.")
+        return f"Opening {host or 'the website'} in your web browser."
+
+    @Slot(result=str)
+    def openExtraLink(self) -> str:
+        """Open the answer's second fixed https link (from intents.json only; 0.6.39)."""
+        link = self._answer.get("extraLink") if isinstance(self._answer, dict) else None
         href = link.get("url", "") if isinstance(link, dict) else ""
         if not href.startswith("https://"):
             return "There's no website to open for this answer."

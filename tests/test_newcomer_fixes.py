@@ -340,3 +340,84 @@ def test_in_the_window(tmp_path_factory):
     # A real program has its folder inside the stick (like a Terminal after cd): refused.
     assert len(steps["removed"]) == 1 and steps["removed"][0].startswith("Something is still using")
     assert "safe to unplug" not in steps["removed"][0] and steps["bus calls"] == []
+
+
+# Safely remove reads the kernel's own list too (0.6.39) ----------------------------
+
+def test_a_mount_udisks_hasnt_reported_is_still_checked():
+    """Just after plugging in, UDisks2 may not list the stick's folder yet. The
+    kernel's list is read too, so a Terminal in that folder still stops it."""
+    from horizon import drives as d
+    from tests.test_drives import FakeBus, Machine, usb_stick
+    m = Machine()
+    stick, part = usb_stick(m, mounted=False)
+    m.objects[part][d.BLOCK]["DeviceNumber"] = __import__("os").makedev(8, 33)
+    bus, seen, traced = FakeBus(m), [], []
+    result = d.safely_remove(bus, m.snapshot(), stick,
+                             lambda point: seen.append(point) or ["a Terminal window"], m.snapshot,
+                             kernel_mounts=lambda: {"8:33": ["/media/alex/ZORIN OS 18"]},
+                             trace=traced.append)
+    assert not result.ok and result.busy and "a Terminal window" in result.message
+    assert seen == ["/media/alex/ZORIN OS 18"] and bus.calls == []
+    assert traced == ["Safely remove SanDisk Ultra: open at ['/media/alex/ZORIN OS 18']; "
+                      "in use by a Terminal window"] or "in use by a Terminal window" in traced[0]
+
+
+def test_each_safely_remove_leaves_a_trace_line():
+    from horizon import drives as d
+    from tests.test_drives import FakeBus, Machine, usb_stick
+    m = Machine()
+    stick, part = usb_stick(m)
+    traced = []
+    result = d.safely_remove(FakeBus(m), m.snapshot(), stick, lambda point: [], m.snapshot,
+                             kernel_mounts=lambda: {}, trace=traced.append)
+    assert result.ok and result.message.endswith("is safe to unplug.")
+    assert "in use by nothing found" in traced[0] and traced[-1].endswith("closed, switched off and gone")
+
+
+# Games with anti-cheat (0.6.39) ----------------------------------------------------
+
+BLOCKED = ["Fortnite", "Valorant", "League of Legends", "Call of Duty", "Apex Legends", "Rainbow Six Siege",
+           "PUBG", "Destiny 2"]
+
+
+@pytest.mark.parametrize("intent_id", ["games_discord", "other_games"])
+def test_the_games_answers_list_anticheat_games_and_link_the_checker(intent_id):
+    answer = build_answer("will my windows games work", Match(INTENTS[intent_id], 1.0, True), "Zorin OS", [])
+    text = answer["answer"]
+    assert "some popular online games with anti-cheat don't" in text
+    assert all(name in text for name in BLOCKED) and "changes" in text
+    assert answer["extraLink"]["url"] == "https://areweanticheatyet.com"
+    assert answer["link"]["url"] == "https://www.protondb.com"          # ProtonDB stays
+
+
+@pytest.mark.parametrize("question, game", [
+    ("can I play Fortnite", "Fortnite"), ("does valorant work on linux", "Valorant"),
+    ("league of legends", "League of Legends"), ("is apex legends on linux", "Apex Legends"),
+    ("can i run call of duty warzone", "Call of Duty"), ("pubg", "PUBG"), ("destiny 2 on zorin", "Destiny 2"),
+])
+def test_a_named_anticheat_game_gets_a_plain_no(question, game):
+    assert topic_words.parse(question) == "games_discord"
+    answer = build_answer(question, Match(INTENTS["games_discord"], 1.0, True), "Zorin OS", [])
+    assert answer["answer"].startswith(f"{game} doesn't work on Linux right now: its anti-cheat blocks it. Steam")
+    assert "Yes." not in answer["answer"]
+
+
+@pytest.mark.parametrize("question", ["lol my computer won't run", "my destiny", "apex of the roof",
+                                      "can i play my steam games"])
+def test_other_questions_dont_name_a_blocked_game(question):
+    assert topic_words.anticheat_game(question) == ""
+
+
+def test_the_second_link_opens_only_its_own_address(home):
+    from horizon.assistant import assistant as assistant_module
+    answer = home("can I play Fortnite")
+    assert answer["extraLink"]["url"] == "https://areweanticheatyet.com"
+
+
+@pytest.mark.parametrize("intent_id", ["games_discord", "other_games"])
+def test_the_first_step_matches_get_and_open_buttons(intent_id):
+    # The buttons say "Open …" when the app is installed and "Get …" when not (0.6.39).
+    first = INTENTS[intent_id].steps[0]
+    assert "Open if you already have" in first and "Get to install" in first
+    assert not first.startswith("Get ")

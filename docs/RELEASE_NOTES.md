@@ -1,5 +1,15 @@
 # Everstead release notes
 
+## 0.6.39 (Dec 27, 2026): Safely remove double-checks; games with anti-cheat
+
+- **Safely remove** (Drives, Devices → Storage and Home) now also reads the computer's own list of open drives, not only the drive service's, before checking whether anything is using the drive. A drive that has only just been opened is never missed. Each Safely remove writes one line to the system log saying what it checked and found. It still never forces a drive closed.
+- **Games with anti-cheat:** the games answers say plainly that some popular online games don't work on Linux right now (Fortnite, Valorant, League of Legends, Call of Duty, Apex Legends, Rainbow Six Siege, PUBG, Destiny 2), that this changes, and link Are We Anti-Cheat Yet to check a game. Asking about one of them ("can I play Fortnite") says so first.
+
+## 0.6.39 (Dec 27, 2026): Safely remove double-checks; games with anti-cheat
+
+- **Safely remove** (Drives, Devices → Storage and Home) now also reads the computer's own list of open drives, not only the drive service's, before checking whether anything is using the drive. A drive that has only just been opened is never missed. Each Safely remove writes one line to the system log saying what it checked and found. It still never forces a drive closed.
+- **Games with anti-cheat:** the games answers say plainly that some popular online games don't work on Linux right now (Fortnite, Valorant, League of Legends, Call of Duty, Apex Legends, Rainbow Six Siege, PUBG, Destiny 2), that this changes, and link Are We Anti-Cheat Yet to check a game. Asking about one of them ("can I play Fortnite") says so first.
+
 ## 0.6.38 (Dec 27, 2026): fixes from the first newcomer test
 
 - **Ctrl+Alt+Del like Task Manager (opt-in):** the frozen-app answer and Settings → Keyboard offer "Make Ctrl+Alt+Del open the close-an-app list". It shows an approval card first, and "Put Ctrl+Alt+Del back" in Settings restores what it did before (on Zorin OS, the Log Out window). GNOME-based desktops only for now; elsewhere Everstead says so and changes nothing.

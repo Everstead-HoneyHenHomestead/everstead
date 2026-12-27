@@ -932,12 +932,12 @@
         "play",
         "proton"
       ],
-      "answer": "Yes. Steam and Discord both run on {distro}. Many Windows games work too, through Proton, which is built into Steam. Some games don't work, though, especially online games with anti-cheat. You can check a game on ProtonDB before you buy it.",
+      "answer": "Yes. Steam and Discord both run on {distro}, and many Windows games work too, through Proton, which is built into Steam. But some popular online games with anti-cheat don't: right now Fortnite, Valorant, League of Legends, Call of Duty, Apex Legends, Rainbow Six Siege, PUBG and Destiny 2 don't work on Linux. This changes over time, so check a game before you buy it.",
       "steps": [
-        "Get Steam and Discord below. Everstead shows what each can access and asks before installing.",
+        "Use the Steam and Discord buttons below: Open if you already have them, or Get to install them. Before installing, Everstead shows what each can access and asks you first.",
         "In Steam, sign in. Your library is the same as on Windows.",
         "If a Windows game has no Install button, open Steam's Settings, then Compatibility, and turn on Steam Play for all titles.",
-        "Not sure about a game? Check it on ProtonDB. \"Platinum\" and \"Gold\" mean it plays well."
+        "Not sure about a game? Check it on ProtonDB (\"Platinum\" and \"Gold\" mean it plays well), and check online games on Are We Anti-Cheat Yet."
       ],
       "get_apps": [
         {
@@ -952,6 +952,10 @@
       "link": {
         "text": "Check a game on ProtonDB (opens your browser)",
         "url": "https://www.protondb.com"
+      },
+      "extra_link": {
+        "text": "Check a game's anti-cheat (opens your browser)",
+        "url": "https://areweanticheatyet.com"
       }
     },
     {
@@ -974,9 +978,9 @@
         "non-steam",
         "launcher"
       ],
-      "answer": "Many can. For games from other stores, use a free game launcher: Heroic for Epic, GOG and Amazon games, Lutris for Battle.net, EA, Ubisoft and others, and Bottles for other Windows games. Before you buy or install a game, check it on ProtonDB. Online games with anti-cheat often don't work on Linux, because their makers block it (Fortnite and Valorant, for example).",
+      "answer": "Many games work. For games from other stores, use a free game launcher: Heroic for Epic, GOG and Amazon games, Lutris for Battle.net, EA, Ubisoft and others, and Bottles for other Windows games. But some popular online games with anti-cheat don't work on Linux: right now Fortnite, Valorant, League of Legends, Call of Duty, Apex Legends, Rainbow Six Siege, PUBG and Destiny 2. This changes, so check a game on ProtonDB and Are We Anti-Cheat Yet before you buy or install it.",
       "steps": [
-        "Get Heroic, Lutris or Bottles below. Everstead shows what each can access and asks before installing.",
+        "Use the Heroic, Lutris and Bottles buttons below: Open if you already have one, or Get to install it. Before installing, Everstead shows what each can access and asks you first.",
         "Epic, GOG or Amazon: open Heroic, sign in to your store account, and your games are listed there.",
         "Battle.net, EA app or Ubisoft Connect: open Lutris, search for the launcher, and install it.",
         "A Windows game you have as a setup file (.exe): open Bottles, make a Gaming bottle, and run the setup file in it.",
@@ -999,6 +1003,10 @@
       "link": {
         "text": "Check a game on ProtonDB (opens your browser)",
         "url": "https://www.protondb.com"
+      },
+      "extra_link": {
+        "text": "Check a game's anti-cheat (opens your browser)",
+        "url": "https://areweanticheatyet.com"
       }
     },
     {

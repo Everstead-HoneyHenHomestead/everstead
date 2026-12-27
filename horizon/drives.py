@@ -664,6 +664,43 @@ def users_of(drive: Drive, find_users: Callable[[str], list[str]]) -> list[str] 
     return names if busy else None
 
 
+def _kernel_mounts() -> dict[str, list[str]]:
+    """Mount points by device ("8:17"), from the kernel's own list (0.6.39)."""
+    try:
+        text = Path("/proc/self/mountinfo").read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return {}
+    found: dict[str, list[str]] = {}
+    for line in text.splitlines():
+        fields = line.split()
+        if len(fields) > 4:
+            found.setdefault(fields[2], []).append(fields[4].replace("\\040", " "))
+    return found
+
+
+def _with_kernel_points(drive: Drive, kernel_mounts: Callable[[], dict[str, list[str]]]) -> None:
+    """Add any mount point the kernel knows and UDisks2 hasn't reported yet (just
+    after plugging in, for example), so the in-use check never looks at nothing."""
+    try:
+        mounts = kernel_mounts()
+    except Exception:
+        return
+    for part in drive.parts:
+        if not part.device_number:
+            continue
+        key = f"{os.major(part.device_number)}:{os.minor(part.device_number)}"
+        for point in mounts.get(key, []):
+            if point not in part.mount_points:
+                part.mount_points.append(point)
+
+
+def _trace(message: str) -> None:
+    """One line in the system journal for each Safely remove (0.6.39), so what was
+    checked can be traced afterwards. Drive names and app names only."""
+    import sys
+    print(f"Everstead drives: {message}", file=sys.stderr, flush=True)
+
+
 def _mounted_now() -> set[str]:
     """Every mount point on this computer right now (from the kernel's own list)."""
     try:
@@ -681,7 +718,9 @@ def safely_remove(bus, snapshot: Snapshot, drive_path: str,
                   find_users: Callable[[str], list[str]],
                   look: Callable[[], Snapshot],
                   mounted_now: Callable[[], set[str]] = _mounted_now,
-                  sleep: Callable[[float], None] = time.sleep, wait: float = 4.0) -> Result:
+                  sleep: Callable[[float], None] = time.sleep, wait: float = 4.0,
+                  kernel_mounts: Callable[[], dict[str, list[str]]] = _kernel_mounts,
+                  trace: Callable[[str], None] = _trace) -> Result:
     """Close every part, switch the drive off, and only then say it's safe.
 
     0.6.34 (tester report, Dec 27: with a Terminal open in the drive, Safely remove said
@@ -697,13 +736,17 @@ def safely_remove(bus, snapshot: Snapshot, drive_path: str,
     if not can_remove(drive):
         return Result(False, "This drive is part of your computer and can't be removed safely from here.")
     name = title(drive)
+    _with_kernel_points(drive, kernel_mounts)
     points = [point for part in drive.parts for point in part.mount_points]
     names = users_of(drive, find_users)
+    trace(f"Safely remove {name}: open at {points or 'nothing'}; "
+          f"in use by {', '.join(names) if names else 'nothing found'}")
     if names is not None:
         return Result(False, busy_message(names), busy=True)
     for part in drive.parts:
         problem = _unmount(bus, part, find_users)
         if problem:
+            trace(f"Safely remove {name}: not closed ({problem.message})")
             return problem
     for part in drive.parts:
         if part.encrypted and part.cleartext:
@@ -740,6 +783,7 @@ def safely_remove(bus, snapshot: Snapshot, drive_path: str,
         except Exception:
             gone = drive
         if gone is None or not drive.can_power_off and not any(p.mount_points for p in gone.parts):
+            trace(f"Safely remove {name}: closed, switched off and gone")
             return Result(True, f"{name} is safe to unplug.")
         if waited >= wait:
             return Result(True, off)

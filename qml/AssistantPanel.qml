@@ -929,6 +929,17 @@ Rectangle {
                     }
                 }
 
+                // A second fixed website (0.6.39: check a game's anti-cheat).
+                ChipButton {
+                    objectName: "answerExtraLink"
+                    visible: panel.confident && !!panel.answer.extraLink
+                    text: panel.answer.extraLink ? panel.answer.extraLink.text : ""
+                    onClicked: {
+                        var result = assistant.openExtraLink()
+                        notificationManager.show(result, result.indexOf("Opening ") === 0 ? "success" : "error")
+                    }
+                }
+
                 ChipButton {
                     visible: panel.confident && panel.answer.page.length > 0
                     text: panel.confident ? panel.answer.pageTitle : ""
