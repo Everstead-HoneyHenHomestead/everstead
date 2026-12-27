@@ -687,8 +687,6 @@
         "nothing happens when i click on it",
         "the app isn't opening",
         "program won't start",
-        "app is not responding",
-        "app is frozen",
         "window won't appear",
         "i click the app and nothing happens",
         "documents won't open"
@@ -700,10 +698,6 @@
         "clicking",
         "nothing",
         "happens",
-        "responding",
-        "unresponsive",
-        "frozen",
-        "stuck",
         "window"
       ],
       "answer": "Sometimes an app keeps running without showing its window, so clicking it again does nothing. Choose the app and Everstead will try to bring it back. Nothing is closed without your permission.",
@@ -992,6 +986,31 @@
       "panel": "background",
       "panel_title": "Open Appearance settings",
       "panel_if_no_app": true
+    },
+    {
+      "id": "close_app",
+      "phrases": [
+        "close a frozen app",
+        "app is frozen",
+        "app is not responding",
+        "program is stuck",
+        "force close an app",
+        "an app won't close"
+      ],
+      "keywords": [
+        "frozen",
+        "stuck",
+        "responding",
+        "unresponsive",
+        "hung",
+        "froze"
+      ],
+      "answer": "Choose the app to close. Everstead asks it to close first, like clicking its ×, and only forces it if it doesn't close and you say so. Anything you haven't saved may be lost.",
+      "steps": [
+        "Choose the app, then Close. Everstead asks it to close, like clicking its ×.",
+        "If it's still running after about 5 seconds, you can choose Force close.",
+        "Open it again from Applications when you're ready."
+      ]
     }
   ]
 }

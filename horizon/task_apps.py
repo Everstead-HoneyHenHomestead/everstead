@@ -132,7 +132,7 @@ TASKS: tuple[Task, ...] = (
                 "org.kde.dolphin.desktop", "caja.desktop", "pcmanfm.desktop"),
          my_ok=False, page="myFiles"),
     Task("monitor", ("task manager", "system monitor", "ctrl alt delete", "ctrl alt del", "control alt delete",
-                     "end task", "activity monitor", "resource monitor"), "system monitor",
+                     "activity monitor", "resource monitor"), "system monitor",
          known=("org.gnome.SystemMonitor.desktop", "gnome-system-monitor.desktop", "io.missioncenter.MissionCenter.desktop",
                 "org.kde.plasma-systemmonitor.desktop", "mate-system-monitor.desktop", "xfce4-taskmanager.desktop"),
          install={"id": "io.missioncenter.MissionCenter", "name": "Mission Center"}, page="health",

@@ -337,3 +337,71 @@ def stop_processes(
     sleep(0.3)
     left = sum(1 for p in alive if same(p))
     return len(targets) - len(alive), max(forced - left, 0), left
+
+
+# ----------------------------------------------------------------------
+# Close an app, step by step (0.6.29): ask first, force only on a second click
+# ----------------------------------------------------------------------
+
+
+def still_running(targets: Iterable[ProcessInfo], proc: Path = PROC) -> list[ProcessInfo]:
+    """The targets that are still the same running process (a reused pid is not)."""
+    left = []
+    for process in targets:
+        now = read_process(process.pid, proc)
+        if now is not None and now.start_ticks == process.start_ticks:
+            left.append(process)
+    return left
+
+
+def copies(targets: Iterable[ProcessInfo]) -> int:
+    """How many separate copies of an app are running: processes whose parent
+    isn't one of the app's own (a browser's helper processes don't count)."""
+    targets = list(targets)
+    pids = {p.pid for p in targets}
+    return sum(1 for p in targets if p.ppid not in pids)
+
+
+def ask_to_close(
+    targets: list[ProcessInfo],
+    proc: Path = PROC,
+    kill: Callable[[int, int], None] = os.kill,
+    sleep: Callable[[float], None] = time.sleep,
+    clock: Callable[[], float] = time.monotonic,
+    grace: float = 5.0,
+) -> list[ProcessInfo]:
+    """Ask each process to close (SIGTERM, like "End task"), wait up to `grace`
+    seconds, and return the ones still running. Nothing is forced here."""
+    alive = still_running(targets, proc)
+    for process in alive:
+        try:
+            kill(process.pid, signal.SIGTERM)
+        except OSError:
+            pass
+    deadline = clock() + grace
+    while alive and clock() < deadline:
+        sleep(0.25)
+        alive = still_running(alive, proc)
+    return still_running(alive, proc)
+
+
+def force_close(
+    targets: list[ProcessInfo],
+    proc: Path = PROC,
+    kill: Callable[[int, int], None] = os.kill,
+    sleep: Callable[[float], None] = time.sleep,
+    clock: Callable[[], float] = time.monotonic,
+    wait: float = 2.0,
+) -> list[ProcessInfo]:
+    """Force the targets to close (SIGKILL) and return any still running."""
+    alive = still_running(targets, proc)
+    for process in alive:
+        try:
+            kill(process.pid, signal.SIGKILL)
+        except OSError:
+            pass
+    deadline = clock() + wait
+    while alive and clock() < deadline:
+        sleep(0.1)
+        alive = still_running(alive, proc)
+    return still_running(alive, proc)

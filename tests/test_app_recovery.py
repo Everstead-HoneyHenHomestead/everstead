@@ -223,8 +223,7 @@ def test_read_launcher_and_dbus_path(tmp_path):
 
 @pytest.mark.parametrize("question", [
     "app won't open", "nothing happens when I click", "OnlyOffice won't open",
-    "my program is frozen", "libreoffice is not responding",
-])
+])   # "my program is frozen", "… is not responding": Close an app since 0.6.29 (tests/test_app_closer.py)
 def test_command_bar_phrases(question):
     match = Matcher().match(question)
     assert match.confident and match.intent.id == "app_not_opening"

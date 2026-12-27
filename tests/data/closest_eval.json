@@ -366,7 +366,6 @@
     "task:monitor": [
       "task manager",
       "ctrl alt del",
-      "end task",
       "what is using my cpu"
     ],
     "task:terminal": [
@@ -418,6 +417,12 @@
     ],
     "intent:windows_like": [
       "Which Linux distro looks and feels the most like Windows 11?"
+    ],
+    "intent:close_app": [
+      "end task",
+      "my app froze up",
+      "program wont respond",
+      "how to force close a stuck window"
     ]
   },
   "off_topic": [

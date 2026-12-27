@@ -117,6 +117,28 @@ def drive(app):
             "settings": button("Open Appearance settings") is not None,
             "installed": os.path.exists("/usr/share/applications/zorin-appearance.desktop"),
         }
+        assistant.ask("app frozen")
+        QTimer.singleShot(1500, close_list)
+
+    def close_list():
+        lead = named("appCloseListLead")
+        report["steps"]["close_list"] = {
+            "intent": (assistant.property("answer") or {}).get("intentId"),
+            "lead": lead.property("text") if lead else None,
+        }
+        assistant.ask("close everstead")
+        QTimer.singleShot(1500, close_self)
+
+    def close_self():
+        message = named("appCloseMessage")
+        report["steps"]["close_self"] = message.property("text") if message else None
+        report["steps"]["close_self_cancel"] = button("OK") is not None
+        assistant.ask("kill flibbertyapp")
+        QTimer.singleShot(1500, close_unknown)
+
+    def close_unknown():
+        message = named("appCloseMessage")
+        report["steps"]["close_unknown"] = message.property("text") if message else None
         ev("stack.push(settingsComponent)")
         QTimer.singleShot(1500, about)
 

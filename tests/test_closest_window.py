@@ -64,3 +64,11 @@ def test_windows_look_offers_zorin_appearance_or_settings_never_both(run):
     assert look["intent"] == "windows_like"
     assert look["zorin_appearance"] == look["installed"]
     assert look["settings"] != look["installed"]
+
+
+def test_close_an_app_card_in_the_window(run):
+    assert run["close_list"]["intent"] == "close_app"
+    assert run["close_list"]["lead"] in ("These apps are running now. Which one do you want to close?",
+                                         "Everstead didn't find any of your apps running.")
+    assert run["close_self"].startswith("Everstead can't close itself") and run["close_self_cancel"]
+    assert run["close_unknown"].startswith("Everstead couldn't find an app called “flibbertyapp” running.")

@@ -1,5 +1,12 @@
 # Everstead release notes
 
+## 0.6.29 (Dec 27, 2026): close a frozen app
+
+- **Close an app from Home**, like Task Manager's "End task" on Windows: type "close Firefox", "force quit Spotify", "kill Zoom", "Firefox is frozen" or "please close Text Editor". An approval card names the app, says how many copies are running, and warns that unsaved work may be lost. Everstead asks the app to close first; if it's still running after about 5 seconds, you can choose Force close (a second click). Then it checks that the app is gone.
+- **Not sure which app?** "app frozen", "not responding", "program stuck" or "end task" lists the apps running now, each with a Close button.
+- Works for Flatpak apps and apps with several windows. Only your own apps are ever closed: never your desktop, system services, Everstead's helper or Everstead itself (Home explains why instead). If the app isn't running, Everstead says so. Every close is in History.
+- "end task" now opens this instead of System Monitor ("task manager" still opens System Monitor).
+
 ## 0.6.28 (Dec 27, 2026): Linux words defined first, a Windows 11 look
 
 - **"What does … mean?":** every Linux word's answer now starts with a one-sentence plain definition, then the longer explanation. For example, "what is a distro" starts "A distro (short for distribution) is one complete version of Linux…", then explains Zorin OS. The same goes for sudo, root, Terminal, Proton, drivers, firmware and the rest.

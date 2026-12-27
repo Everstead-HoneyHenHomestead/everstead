@@ -617,6 +617,39 @@ APP_RECOVERY_ACTIONS: dict[str, Action] = {
 }
 
 
+# Close a frozen or stuck app from Home (0.6.29), like Task Manager's "End task".
+# Like Application recovery, these only ever act on one of the user's own apps
+# that Everstead found running; they're never started by id alone.
+APP_CLOSE_ACTIONS: dict[str, Action] = {
+    action.id: action
+    for action in (
+        Action(
+            id="close_app",
+            title="Close the app",
+            what_it_does="Asks the app to close, like clicking its × button. Anything you haven't saved may be lost.",
+            risk=Risk.MEDIUM,
+            needs_admin=False,
+            snapshot_first=False,
+            undo_hint="Open the app again from Applications. Work that wasn't saved can't be brought back.",
+            estimated_time="Up to 5 seconds",
+            progress_text="Asking the app to close…",
+            operation="SIGTERM to the app's own processes (yours only), then wait up to 5 s",
+        ),
+        Action(
+            id="force_close_app",
+            title="Force close",
+            what_it_does="Stops the app straight away. Anything you haven't saved will be lost.",
+            risk=Risk.HIGH,
+            needs_admin=False,
+            snapshot_first=False,
+            undo_hint="Open the app again from Applications. Work that wasn't saved can't be brought back.",
+            estimated_time="A few seconds",
+            progress_text="Forcing the app to close…",
+            operation="SIGKILL to the app's processes that are still running (yours only)",
+        ),
+    )
+}
+
 # Which Health checks to run again after each action, so the cards update.
 RELATED_CHECKS: dict[str, tuple[str, ...]] = {
     "empty_trash": ("cleanup", "disk_space"),

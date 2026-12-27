@@ -231,11 +231,9 @@
   ],
   "task:monitor": [
    "see what's running",
-   "close a frozen program",
    "which programs are using memory",
    "open task manager",
    "see running programs",
-   "force quit a program",
    "what is slowing my computer down right now",
    "system monitor app"
   ],
@@ -365,6 +363,32 @@
    "get the windows 11 look",
    "familiar desktop like windows",
    "start menu in the corner"
+  ],
+  "intent:close_app": [
+   "close a frozen program",
+   "force quit a program",
+   "an app froze",
+   "my program froze",
+   "the window is not responding",
+   "program not responding what do i do",
+   "app keeps hanging",
+   "how do i end a task",
+   "kill a frozen program",
+   "something is frozen and won't close",
+   "the x button doesn't close it",
+   "clicking x does nothing",
+   "an app is stuck on my screen",
+   "how do i close something that's frozen",
+   "it says not responding",
+   "the app is hung",
+   "how to stop a program that won't quit",
+   "can't close the program",
+   "app locked up",
+   "window frozen and can't move it",
+   "force an app to close",
+   "stop a stuck app",
+   "close a program that crashed",
+   "everything in this app is frozen"
   ]
  },
  "leave_out": {

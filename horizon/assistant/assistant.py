@@ -45,7 +45,7 @@ from horizon.assistant.matcher import MAX_QUESTION_LENGTH, STOP_WORDS, Intent, M
 from horizon import web_search
 from horizon.task_apps import TASKS, TaskApps
 from horizon.assistant import closest as closest_module, install_words, transfer_words
-from horizon.assistant import linux_words, not_understood
+from horizon.assistant import close_words, linux_words, not_understood
 from horizon.windows_app_answers import WindowsAppAnswers
 from horizon.assistant.provider import AssistantProvider, PhraseLibraryProvider
 from horizon import brand
@@ -580,6 +580,7 @@ class AssistantService(QObject):
         find_app: Callable[[str], Optional[dict]] | None = None,
         closest=None,
         not_understood_log: "not_understood.NotUnderstoodLog | None" = None,
+        close_apps: Callable[[], list] | None = None,
         open_url: Callable[[str], bool] | None = None,
         parent: QObject | None = None,
     ) -> None:
@@ -604,6 +605,8 @@ class AssistantService(QObject):
         self._closest = closest if closest is not None else make_closest(self)
         # Questions Everstead didn't understand: only kept when the person turns it on.
         self._not_understood = not_understood_log or not_understood.NotUnderstoodLog()
+        # (desktop id, name) of the installed apps, for "close <app>" (AppCloseService.app_names).
+        self._close_apps = close_apps or (lambda: [])
         self._open_url = open_url or (lambda href: QDesktopServices.openUrl(QUrl(href)))
 
         self._generation = 0
@@ -843,6 +846,20 @@ class AssistantService(QObject):
                 match = linux_word_match(word, self.intents()) or match
                 if match.confident:
                     return send()
+            # "close Firefox", "kill zoom", "app frozen": the Close-an-app card (0.6.29).
+            # A plain "close/stop <x>" only when <x> is one of your apps ("stop updates"
+            # isn't); "kill", "force close", the protected names and "app frozen" always.
+            request = close_words.parse(question)
+            if request is not None:
+                try:
+                    named_app = bool(request.name) and bool(close_words.match_app(request.name, self._close_apps()))
+                except Exception:
+                    named_app = False
+                if request.vague or request.protected or request.strong or named_app:
+                    close_app = next((i for i in self.intents() if i.id == "close_app"), None)
+                    if close_app is not None:
+                        match = Match(close_app, 1.0, True)
+                        return send()
             # A task word first ("photos" is the picture viewer, never Windows Photos),
             # unless the question is one of an answer's own phrases word for word
             # ("do i need the terminal" is the No-Terminal answer, not Open Terminal; 0.6.27).

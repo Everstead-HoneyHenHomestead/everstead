@@ -44,6 +44,7 @@ from horizon.health.checks import HealthContext
 from horizon.health.service import HealthService
 from horizon.actions.runner import ActionRunner
 from horizon.app_recovery import AppRecoveryService
+from horizon.app_closer import AppCloseService
 from horizon.system import wayland_activation
 from horizon.assistant.assistant import AssistantService
 from horizon.error_explainer import ErrorExplainer
@@ -172,10 +173,13 @@ wayland_activation.start_tracking(app)
 app_recovery = AppRecoveryService(applications, launch=application_launcher.launch,
                                   token_source=_activation_token)
 app_recovery.historyChanged.connect(action_runner.loadHistory)
+# Close a frozen or stuck app from Home ("close Firefox"; 0.6.29).
+app_closer = AppCloseService(applications)
+app_closer.historyChanged.connect(action_runner.loadHistory)
 
 # The Home command bar's Assistant. It only matches questions against a
 # fixed phrase library and offers registered actions; nothing typed is run.
-assistant = AssistantService(health=health_service)
+assistant = AssistantService(health=health_service, close_apps=app_closer.app_names)
 # Explain an error: pasted messages and the PC's recent problems in plain
 # English. Read-only, never online, nothing pasted is saved.
 error_explainer = ErrorExplainer()
@@ -317,7 +321,7 @@ class _AppListReloader(QObject):
         applications = new_applications
         icon_provider.set_applications(applications)          # sets each app's icon_url
         for holder in (application_groups, application_launcher, file_actions,
-                       application_actions, software_service, app_recovery):
+                       application_actions, software_service, app_recovery, app_closer):
             holder.set_applications(applications)
         engine.rootContext().setContextProperty("applications", applications)
 
@@ -374,6 +378,7 @@ engine.rootContext().setContextProperty("trackerShield", tracker_shield)
 engine.rootContext().setContextProperty("privacy", privacy_service)
 engine.rootContext().setContextProperty("welcome", welcome)
 engine.rootContext().setContextProperty("appRecovery", app_recovery)
+engine.rootContext().setContextProperty("appCloser", app_closer)
 engine.rootContext().setContextProperty("horizonTray", horizon_tray)
 engine.rootContext().setContextProperty("startInTray", start_in_tray and horizon_tray.available
                                         and not tester_mode)

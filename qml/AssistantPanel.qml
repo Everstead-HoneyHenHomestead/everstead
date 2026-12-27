@@ -29,9 +29,17 @@ Rectangle {
     property bool showsProblems: confident && answer.page === "recentProblems"
     // "app won't open": the Application recovery card (Running apps first).
     property bool showsRecovery: confident && answer.intentId === "app_not_opening"
+    // "close Firefox", "app frozen": the Close-an-app card (0.6.29).
+    property bool showsCloser: confident && answer.intentId === "close_app"
     onAnswerChanged: {
         if (appRecovery.card && appRecovery.card.state)
             appRecovery.close()
+        if (appCloser.card && appCloser.card.state)
+            appCloser.close()
+        if (showsCloser) {
+            appCloser.refreshRunning()
+            appCloser.openFromQuestion(answer.question || "")
+        }
         if (!showsRecovery)
             return
         appRecovery.refreshRunning()
@@ -609,6 +617,14 @@ Rectangle {
                         }
                     }
                 }
+            }
+
+            AppCloseCard {
+                visible: panel.showsCloser
+                Layout.fillWidth: true
+                Layout.leftMargin: 18
+                Layout.rightMargin: 18
+                technical: panel.technical
             }
 
             AppRecoveryCard {

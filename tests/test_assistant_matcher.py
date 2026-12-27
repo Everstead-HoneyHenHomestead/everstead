@@ -99,7 +99,6 @@ REWORDINGS = {
     "app_not_opening": [
         "my app won't open",
         "nothing happens when I click on it",
-        "Firefox is not responding",
     ],
     "recent_problems": [
         "What went wrong on my PC?",
@@ -260,6 +259,11 @@ REWORDINGS = {
         "which distro looks the most like windows 11",
         "can I make the desktop look like windows",
         "I want a windows style taskbar and start menu",
+    ],
+    "close_app": [
+        "Firefox is not responding",
+        "my program is frozen and stuck",
+        "the app is hung and unresponsive",
     ],
     "sudo_password": [
         "what does sudo mean",
