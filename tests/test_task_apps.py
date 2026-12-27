@@ -231,3 +231,51 @@ def test_what_a_windows_newcomer_types_gets_an_answer():
         unanswered.append(question)
     assert len(NEWCOMER) >= 60
     assert unanswered == []
+
+
+# Contacts (0.6.24): GNOME Contacts, or Thunderbird's Address Book; GNOME Contacts to install.
+CONTACT_WORDS = ["contacts", "address book", "rolodex", "phone numbers", "my contacts", "open my contacts",
+                 "Contacts", "show me my contacts", "phone book", "contact list"]
+
+
+@pytest.mark.parametrize("question", CONTACT_WORDS)
+def test_contact_words(question):
+    assert task_for(question).key == "contacts"
+
+
+def _contacts(installed_id="", name=""):
+    task = next(t for t in TASKS if t.key == "contacts")
+    return resolve(task, lambda mime: "", lambda ids: (installed_id, name) if installed_id in ids else ("", ""))
+
+
+SYNC = "Want them kept in sync with a Google or Nextcloud account? Add the account in Settings → Online Accounts."
+
+
+def test_contacts_opens_gnome_contacts():
+    result = _contacts("org.gnome.Contacts.desktop", "Contacts")
+    assert result["open"] == {"id": "org.gnome.Contacts.desktop", "name": "Contacts"}
+    assert result["install"] is None and result["answer"].endswith(SYNC)
+
+
+def test_contacts_in_thunderbird_says_address_book():
+    result = _contacts("thunderbird.desktop", "Thunderbird")
+    assert result["open"]["id"] == "thunderbird.desktop"
+    assert result["answer"] == f"Here's your contacts app: Thunderbird. Your contacts are in its Address Book. {SYNC}"
+
+
+def test_no_contacts_app_offers_gnome_contacts():
+    result = _contacts()
+    assert result["open"] is None
+    assert result["install"] == {"id": "org.gnome.Contacts", "name": "GNOME Contacts"}
+    assert "GNOME Contacts is a free one" in result["answer"] and result["answer"].endswith(SYNC)
+
+
+def test_gnome_contacts_comes_before_thunderbird():
+    task = next(t for t in TASKS if t.key == "contacts")
+    assert task.known.index("org.gnome.Contacts.desktop") < task.known.index("thunderbird.desktop")
+
+
+@pytest.mark.parametrize("question", ["phone numbers", "contacts", "my contacts"])
+def test_contact_words_are_not_file_sending(question):
+    from horizon.assistant.transfer_words import transfer_kind
+    assert transfer_kind(question) == ""

@@ -1,5 +1,17 @@
 # Everstead release notes
 
+## 0.6.25 (Dec 27, 2026): fixes from the 0.6.24 retest, "download <app>"
+
+- **Open buttons in Home answers work again:** "Move it to another folder on this PC", "Download something from the internet" and every task-word button (email, music, photos, notes, calculator, contacts…) said "This application is not in the approved application list". Home named the apps one way ("…desktop") and the app list another. Both work now, and an app installed twice (for example a deb and a Flatpak Firefox) can be opened by either name.
+- **Send a big file opens at its question:** a quick second click (or a double click) on Home's "Send it to another device or person" could land on "Here, on the same Wi-Fi" as the page opened. The two choices now ignore clicks for a moment after the page appears.
+- **"download <app>":** "download firefox", "get vlc", "install gimp", "add steam" (with or without "how do I…") offer that app in Install apps with a "Get" button, which asks before installing. Everstead checks the name against the app catalogs already on your computer, so nothing is sent anywhere, then against Zorin's list of Windows apps. Anything that isn't an app gets the same answer as before, and "where are my downloads" still opens Downloads.
+
+## 0.6.24 (Dec 27, 2026): Home understands more ways to say "send a file"
+
+- **Home search → Send a big file:** many more phrasings now open it, such as "send video", "transfer photos", "send to my phone", "share a file", "file to another computer" and "get photos off my phone". Size words all count the same (big, large, huge, giant, massive, heavy, oversized, or a size like "4GB"), so "send a huge video", "transfer a 4GB file" and "video too big for email" work too, as do "how do I…", "how to…", "I want to…" and "can I…" in front.
+- **Unclear words ask first:** "move file", "copy file", "transfer", "download" or "upload" on their own answer "What would you like to do?" with three buttons: Send it to another device or person, Move it to another folder on this PC (opens your file manager), Download something from the internet (opens your web browser).
+- **Contacts:** "contacts", "address book", "rolodex", "phone numbers" or "my contacts" open your contacts app (GNOME Contacts, or Thunderbird's Address Book). If there isn't one, Home offers GNOME Contacts to get from Install apps, which asks before installing. The answer also says Settings → Online Accounts can keep your contacts in sync with a Google or Nextcloud account.
+
 ## 0.6.23 (Dec 26, 2026): Send a big file, other ways if LocalSend doesn't open
 
 - **Send a big file → Here, on the same Wi-Fi:** a line under LocalSend: "If LocalSend doesn't open, try Zorin Connect (for your phone) or Warp instead." It names your system's own phone link, or only Warp when there isn't one.

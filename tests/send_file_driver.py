@@ -79,6 +79,46 @@ def drive(app):
         if SHOTS:
             window.grabWindow().save(os.path.join(SHOTS, name))
 
+    def vague():
+        assistant.ask("move video")
+        QTimer.singleShot(1500, choices)
+
+    def choices():
+        answer = assistant.property("answer") or {}
+        labels = [c.get("label") for c in answer.get("choices") or []]
+        report["steps"]["vague"] = {"intent": answer.get("intentId"), "answer": answer.get("answer"),
+                                    "labels": labels,
+                                    "buttons": [button(label) is not None for label in labels]}
+        send = button("Send it to another device or person")
+        if send is None:
+            return finish()
+        # A real double click with the mouse, as a person might: the page must
+        # still open at its question (0.6.24 retest: it opened on "same Wi-Fi").
+        from PySide6.QtCore import QPoint, Qt
+        from PySide6.QtTest import QTest
+        centre = send.mapToScene(send.boundingRect().center()).toPoint()
+        QTest.mouseClick(window, Qt.LeftButton, Qt.NoModifier, QPoint(centre.x(), centre.y()))
+        QTest.mouseDClick(window, Qt.LeftButton, Qt.NoModifier, QPoint(centre.x(), centre.y()))
+        QTimer.singleShot(150, early)
+
+    def early():
+        # A quick extra click on "Here, on the same Wi-Fi" right after the page opens.
+        near = named("sendNear")
+        if near is not None:
+            from PySide6.QtCore import QPoint, Qt
+            from PySide6.QtTest import QTest
+            centre = near.mapToScene(near.boundingRect().center()).toPoint()
+            QTest.mouseClick(window, Qt.LeftButton, Qt.NoModifier, QPoint(centre.x(), centre.y()))
+        QTimer.singleShot(1000, chosen)
+
+    def chosen():
+        report["steps"]["chosen"] = {"page": ev("stack.currentItem ? stack.currentItem.objectName : ''"),
+                                     "where": ev("stack.currentItem && stack.currentItem.where !== undefined "
+                                                 "? stack.currentItem.where : 'none'"),
+                                     "depth": ev("stack.depth")}
+        ev("stack.pop()")
+        QTimer.singleShot(800, ask)
+
     def ask():
         assistant.ask("send a big file")
         QTimer.singleShot(1500, answered)
@@ -139,7 +179,7 @@ def drive(app):
         print(json.dumps(report), flush=True)
         app.quit()
 
-    QTimer.singleShot(2500, ask)
+    QTimer.singleShot(2500, vague)
 
 
 def fake_exec(app):

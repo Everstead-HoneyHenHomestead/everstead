@@ -44,6 +44,8 @@ class Task:
     my_ok: bool = True                # "my email" still means the app
     page: str = ""                    # an Everstead page offered too
     tip: str = ""                     # said whether or not an app is found
+    note: str = ""                    # said after the answer, always
+    app_tips: tuple[tuple[str, str], ...] = ()   # (desktop id, where to look in that app)
 
 
 TASKS: tuple[Task, ...] = (
@@ -53,6 +55,20 @@ TASKS: tuple[Task, ...] = (
                 "net.thunderbird.Thunderbird.desktop", "org.gnome.Evolution.desktop", "org.gnome.Geary.desktop",
                 "org.kde.kmail2.desktop"),
          install={"id": "org.mozilla.Thunderbird", "name": "Thunderbird"}),
+    # "contacts", "address book" (0.6.24). Thunderbird keeps them in its Address Book.
+    Task("contacts", ("contacts", "contact", "my contacts", "contact list", "address book",
+                      "addressbook", "address books", "rolodex", "phone numbers", "phone book",
+                      "phonebook"), "contacts app",
+         known=("org.gnome.Contacts.desktop", "gnome-contacts.desktop", "org.kde.kaddressbook.desktop",
+                "thunderbird.desktop", "thunderbird_thunderbird.desktop", "org.mozilla.Thunderbird.desktop",
+                "net.thunderbird.Thunderbird.desktop", "org.gnome.Evolution.desktop"),
+         install={"id": "org.gnome.Contacts", "name": "GNOME Contacts"},
+         note="Want them kept in sync with a Google or Nextcloud account? "
+              "Add the account in Settings → Online Accounts.",
+         app_tips=tuple((i, "Your contacts are in its Address Book.") for i in (
+             "thunderbird.desktop", "thunderbird_thunderbird.desktop", "org.mozilla.Thunderbird.desktop",
+             "net.thunderbird.Thunderbird.desktop")) + (
+             ("org.gnome.Evolution.desktop", "Your contacts are under Contacts at the bottom left."),)),
     Task("browser", ("internet", "the internet", "browser", "web browser", "internet browser", "web",
                      "the web", "internet explorer"), "web browser",
          mime="x-scheme-handler/https",
@@ -222,6 +238,10 @@ def resolve(task: Task, default_for: Callable[[str], str] = default_apps.default
                   "you can get it in Install apps.")
     else:
         answer = f"Everstead couldn't find a {task.label} on this computer."
+    app_tip = dict(task.app_tips).get(desktop_id, "") if desktop_id else ""
+    for extra in (app_tip, task.note):
+        if extra:
+            answer = f"{answer} {extra}"
     return {
         "task": task.key,
         "label": task.label,
@@ -242,6 +262,16 @@ class TaskApps:
         self._default_for = default_for
         self._installed = installed
         self._is_browser = is_browser
+
+    def by_key(self, key: str) -> dict | None:
+        """The answer for one task ("files", "browser"), or None."""
+        task = next((t for t in TASKS if t.key == key), None)
+        if task is None:
+            return None
+        try:
+            return resolve(task, self._default_for, self._installed, self._is_browser)
+        except Exception:
+            return None
 
     def find(self, question: str) -> dict | None:
         task = task_for(question)

@@ -27,6 +27,15 @@ def run(tmp_path_factory):
     return report["steps"]
 
 
+def test_move_video_asks_which_and_send_opens_the_page(run):
+    vague = run["vague"]
+    assert vague["intent"] == "transfer_which" and vague["answer"] == "What would you like to do?"
+    assert vague["labels"][:2] == ["Send it to another device or person", "Move it to another folder on this PC"]
+    assert all(vague["buttons"])
+    # Opens at its question, even after a double click or a quick extra click.
+    assert run["chosen"] == {"page": "sendFilePage", "where": "", "depth": 2}
+
+
 def test_home_offers_the_page(run):
     assert run["home"] == {"intent": "send_file", "button": True}
     assert run["page"] == {"page": "sendFilePage", "near": False, "far": False}   # asks first

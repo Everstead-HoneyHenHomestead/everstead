@@ -18,6 +18,17 @@ Page {
     // then the buttons wait, so they never say "Get…" for an installed app.
     property var st: ({ checked: false, localsend: {}, warp: {}, phoneLink: {}, firewall: false })
     property string where: ""            // "near" or "far"
+    // When the page appeared. The second click of a double click on Home's
+    // button would land on "Here, on the same Wi-Fi" (0.6.24 retest), so the
+    // two choices ignore clicks for a moment after the page opens.
+    property double shownAt: 0
+    readonly property int settleMs: 700
+
+    function choose(place) {
+        if (Date.now() - shownAt < settleMs)
+            return
+        where = place
+    }
 
     signal softwareRequested(string search, string appId)
 
@@ -42,8 +53,8 @@ Page {
 
     // Look again when the page is shown (coming back from Install apps) and
     // when the window comes back into focus (an app installed elsewhere).
-    Component.onCompleted: refresh()
-    StackView.onActivated: refresh()
+    Component.onCompleted: { shownAt = Date.now(); refresh() }
+    StackView.onActivated: { shownAt = Date.now(); refresh() }
 
     Connections {
         target: Qt.application
@@ -157,14 +168,14 @@ Page {
                             objectName: "sendNear"
                             text: "Here, on the same Wi-Fi"
                             strong: sendPage.where === "near"
-                            onClicked: sendPage.where = "near"
+                            onClicked: sendPage.choose("near")
                         }
 
                         ChipButton {
                             objectName: "sendFar"
                             text: "Somewhere else"
                             strong: sendPage.where === "far"
-                            onClicked: sendPage.where = "far"
+                            onClicked: sendPage.choose("far")
                         }
                     }
                 }

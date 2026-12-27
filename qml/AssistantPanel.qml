@@ -219,6 +219,36 @@ Rectangle {
                 wrapMode: Text.WordWrap
             }
 
+            // "move file", "download": which one the person means (0.6.24).
+            Flow {
+                objectName: "transferChoices"
+                Layout.fillWidth: true
+                Layout.leftMargin: 22
+                Layout.rightMargin: 22
+                spacing: 8
+                visible: panel.confident && !assistant.busy
+                         && !!panel.answer.choices && panel.answer.choices.length > 0
+
+                Repeater {
+                    model: panel.confident && panel.answer.choices ? panel.answer.choices : []
+
+                    ChipButton {
+                        objectName: "transferChoice_" + modelData.key
+                        text: modelData.label
+                        strong: index === 0
+                        onClicked: {
+                            if (modelData.page) {
+                                panel.pageRequested(modelData.page, "")
+                                return
+                            }
+                            var result = applicationLauncher.launch(modelData.app)
+                            notificationManager.show(result, result.indexOf("Launch request sent") === 0
+                                                     ? "success" : "error")
+                        }
+                    }
+                }
+            }
+
             // A task word: open the app this computer uses, or get a free one.
             ColumnLayout {
                 objectName: "taskAppAnswer"

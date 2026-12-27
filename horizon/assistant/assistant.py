@@ -43,6 +43,7 @@ from horizon.application_launcher import ApplicationLauncher
 from horizon.assistant.matcher import MAX_QUESTION_LENGTH, STOP_WORDS, Intent, Match, normalise
 from horizon import web_search
 from horizon.task_apps import TaskApps
+from horizon.assistant import install_words, transfer_words
 from horizon.windows_app_answers import WindowsAppAnswers
 from horizon.assistant.provider import AssistantProvider, PhraseLibraryProvider
 from horizon import brand
@@ -274,6 +275,7 @@ def build_answer(question: str, match: Match, distro_name: str,
         "onlineProblem": "",
         "windowsApp": None,
         "taskApp": None,
+        "choices": [],
         "openPage": False,
     }
     if not answer["confident"]:
@@ -413,6 +415,47 @@ def task_app_answer(task: dict) -> dict:
     }
 
 
+TRANSFER_QUESTION = "What would you like to do?"
+
+
+def transfer_choices(files: dict | None, browser: dict | None) -> list[dict]:
+    """The three choices for "move file", "download" and the like. Apps are
+    only ones this computer has; without a file manager, My Files instead."""
+    choices = [{"key": "send", "label": "Send it to another device or person",
+                "page": "sendFile", "app": ""}]
+    files_app = (files or {}).get("open") or {}
+    choices.append({"key": "folder", "label": "Move it to another folder on this PC",
+                    "page": "" if files_app.get("id") else "myFiles",
+                    "app": files_app.get("id", "")})
+    browser_app = (browser or {}).get("open") or {}
+    if browser_app.get("id"):
+        choices.append({"key": "internet", "label": "Download something from the internet",
+                        "page": "", "app": browser_app["id"]})
+    return choices
+
+
+def transfer_answer(choices: list[dict]) -> dict:
+    """The parts of an answer that change for an unclear "move file"."""
+    return {
+        "confident": True,
+        "intentId": "transfer_which",
+        "answer": TRANSFER_QUESTION,
+        "didYouMean": "",
+        "steps": [],
+        "checks": [],
+        "actions": [],
+        "panel": "",
+        "panelTitle": "",
+        "apps": [],
+        "helpTopic": "",
+        "page": "",
+        "pageTitle": "",
+        "folder": "",
+        "openPage": False,
+        "choices": choices,
+    }
+
+
 def windows_app_answer(windows: dict) -> dict:
     """The parts of an answer that change for a Windows app's name."""
     return {
@@ -469,6 +512,7 @@ class AssistantService(QObject):
         help_topics: Sequence[dict] | None = None,
         windows_apps: WindowsAppAnswers | None = None,
         task_apps: TaskApps | None = None,
+        find_app: Callable[[str], Optional[dict]] | None = None,
         open_url: Callable[[str], bool] | None = None,
         parent: QObject | None = None,
     ) -> None:
@@ -486,6 +530,8 @@ class AssistantService(QObject):
         self._windows_apps = windows_apps if windows_apps is not None else WindowsAppAnswers()
         # Plain task words ("email", "music"): the app this computer uses (0.6.15).
         self._task_apps = task_apps if task_apps is not None else TaskApps()
+        # "download vlc": is it an app? The catalogs on this PC (0.6.25).
+        self._find_app = find_app
         self._open_url = open_url or (lambda href: QDesktopServices.openUrl(QUrl(href)))
 
         self._generation = 0
@@ -609,16 +655,44 @@ class AssistantService(QObject):
                 match = provider.match(question)
             except Exception:
                 match = Match(None, 0.0, False)
+
+            def send(windows=None, task=None, choices=None) -> None:
+                try:
+                    self._matched.emit(generation, question, (match, windows, task, choices))
+                except RuntimeError:
+                    pass   # Everstead is closing.
+
+            # "send video to my phone": Send a big file. "move file": ask which (0.6.24).
+            kind = transfer_words.transfer_kind(question)
+            if kind == transfer_words.SEND:
+                send_file = next((i for i in self.intents() if i.id == "send_file"), None)
+                if send_file is not None:
+                    match = Match(send_file, 1.0, True)
+                    return send()
+            if kind == transfer_words.ASK:
+                return send(choices=transfer_choices(self._task_apps.by_key("files"),
+                                                     self._task_apps.by_key("browser")))
             # A task word first ("photos" is the picture viewer, never Windows Photos).
             try:
                 task = self._task_apps.find(question)
             except Exception:
                 task = None
+            # "download vlc", "get gimp": that app in Install apps, if it is one (0.6.25).
+            if task is None:
+                name = install_words.app_name_in(question)
+                finder = self._find_app or install_words.find_app
+                app = finder(name) if name else None
+                if app is not None:
+                    task = install_words.install_task(app)
+                elif name:
+                    try:
+                        found = self._windows_apps.find(name)
+                    except Exception:
+                        found = None
+                    if found is not None:
+                        return send(windows=found)
             windows = None if task is not None else windows_app_for(question, match, self._windows_apps)
-            try:
-                self._matched.emit(generation, question, (match, windows, task))
-            except RuntimeError:
-                pass   # Everstead is closing.
+            send(windows, task)
 
         self._pool.start(_Task(job))
         return True
@@ -681,9 +755,15 @@ class AssistantService(QObject):
     def _on_matched(self, generation: int, question: str, match) -> None:
         if generation != self._generation:
             return   # an older question; a newer one is on its way
-        match, windows, task = match if isinstance(match, tuple) else (match, None, None)
+        choices = None
+        if isinstance(match, tuple) and len(match) == 4:
+            match, windows, task, choices = match
+        else:
+            match, windows, task = match if isinstance(match, tuple) else (match, None, None)
         self._set_answer(question, match)
-        if task is not None:
+        if choices is not None:
+            self._answer.update(transfer_answer(choices))
+        elif task is not None:
             self._answer.update(task_app_answer(task))
         elif windows is not None:
             self._answer.update(windows_app_answer(windows))

@@ -133,7 +133,7 @@ def test_open_starts_only_fixed_desktop_ids():
 def test_the_page_checks_again_when_shown_and_on_focus():
     from pathlib import Path
     page = (Path(__file__).resolve().parents[1] / "qml" / "SendFilePage.qml").read_text()
-    assert "StackView.onActivated: refresh()" in page
+    assert "StackView.onActivated: { shownAt = Date.now(); refresh() }" in page
     assert "Qt.ApplicationActive" in page
     assert '"Pair your phone first"' in page
 

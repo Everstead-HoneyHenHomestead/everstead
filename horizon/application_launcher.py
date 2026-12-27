@@ -11,6 +11,11 @@ from horizon.system import launch_guard, steam
 from horizon.system.settings_app import SETTINGS_PANELS, open_settings_panel
 
 
+def _bare(desktop_id: str) -> str:
+    """A desktop id without ".desktop", as the app list keeps it."""
+    return desktop_id[: -len(".desktop")] if desktop_id.endswith(".desktop") else desktop_id
+
+
 class _Task(QRunnable):
     def __init__(self, job):
         super().__init__()
@@ -70,13 +75,16 @@ class ApplicationLauncher(QObject):
             if not installations:
                 continue
 
-            desktop_id = installations[0].get("desktop_id")
-
-            if desktop_id:
+            # Every copy of the app counts (a deb and a Flatpak Firefox are one
+            # entry): the system's default may be the second one (0.6.24 retest).
+            for number, installation in enumerate(installations):
+                desktop_id = _bare(installation.get("desktop_id") or "")
+                if not desktop_id or desktop_id in found:
+                    continue
                 found[desktop_id] = application["name"]
-                files[desktop_id] = installations[0].get("source_file", "")
+                files[desktop_id] = installation.get("source_file", "")
                 game = application.get("steam")
-                if game:
+                if game and number == 0:
                     games[desktop_id] = (game.get("kind", ""), str(game.get("gameId", "")))
 
         self.applications = found
@@ -99,6 +107,9 @@ class ApplicationLauncher(QObject):
     def launch(self, desktop_id):
         """Request an application launch without waiting for it."""
 
+        # Home's task words name apps as "org.gnome.Nautilus.desktop"; the app
+        # list has them without ".desktop" (0.6.24 retest).
+        desktop_id = _bare(str(desktop_id or ""))
         if desktop_id not in self.applications:
             return "This application is not in the approved application list."
 
