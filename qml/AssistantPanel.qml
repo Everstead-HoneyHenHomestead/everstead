@@ -945,6 +945,7 @@ Rectangle {
                 Layout.topMargin: 4
                 visible: panel.confident && !assistant.busy && (panel.answer.question || "").length > 0
                 question: panel.hasAnswer ? (panel.answer.question || "") : ""
+                lookupWord: panel.hasAnswer && panel.answer.dictionary ? (panel.answer.dictionary.lookup || "") : ""
             }
 
             Item {

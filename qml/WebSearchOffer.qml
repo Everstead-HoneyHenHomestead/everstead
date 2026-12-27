@@ -10,8 +10,32 @@ ColumnLayout {
     id: offer
 
     property string question: ""
+    // A dictionary question (0.6.35): the word to look up, from the answer itself.
+    property string lookupWord: ""
 
     spacing: 6
+
+    ChipButton {
+        objectName: "dictionaryButton"
+        visible: offer.lookupWord.length > 0
+        text: "Look up “" + offer.lookupWord + "” in the dictionary"
+        onClicked: {
+            var result = assistant.lookUpWord()
+            notificationManager.show(result, result.indexOf("Looking up ") === 0 ? "success" : "error")
+        }
+    }
+
+    Label {
+        objectName: "dictionaryNote"
+        visible: offer.lookupWord.length > 0
+        Layout.fillWidth: true
+        Layout.bottomMargin: 6
+        text: assistant.dictionaryNote
+        textFormat: Text.PlainText
+        font.pixelSize: 13
+        color: horizonTheme.muted
+        wrapMode: Text.WordWrap
+    }
 
     ChipButton {
         objectName: "webSearchButton"

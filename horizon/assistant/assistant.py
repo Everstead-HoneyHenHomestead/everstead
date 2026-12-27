@@ -19,6 +19,7 @@ from __future__ import annotations
 import json
 import os
 import re
+from urllib.parse import quote
 import shutil
 import subprocess
 from pathlib import Path
@@ -43,9 +44,10 @@ from horizon.actions.registry import ACTIONS
 from horizon.application_launcher import ApplicationLauncher
 from horizon.assistant.matcher import MAX_QUESTION_LENGTH, STOP_WORDS, Intent, Match, normalise
 from horizon import web_search
+from horizon.system import spelling
 from horizon.task_apps import TASKS, TaskApps
 from horizon.assistant import closest as closest_module, install_words, transfer_words
-from horizon.assistant import close_words, drive_words
+from horizon.assistant import close_words, dictionary_words, drive_words
 from horizon.assistant import linux_words, not_understood
 from horizon.windows_app_answers import WindowsAppAnswers
 from horizon.assistant.provider import AssistantProvider, PhraseLibraryProvider
@@ -562,6 +564,74 @@ def updates_lead(results: Sequence[dict]) -> str:
     return "Checking for waiting updates…"
 
 
+# ----------------------------------------------------------------------
+# Dictionary questions (0.6.35): "define serendipity", "how do you spell
+# necessary". Spelling is checked offline; Look up opens Wiktionary only on click.
+# ----------------------------------------------------------------------
+
+WIKTIONARY = "https://en.wiktionary.org/wiki/"
+DICTIONARY_NOTE = "Opens en.wiktionary.org (a free dictionary) in your web browser. This uses the internet."
+
+
+def own_answer_named(word: str, intents: Sequence[Intent]) -> Intent | None:
+    """The Everstead answer whose own name this is ("wifi", "password vault"), so
+    "what does wifi mean" shows Everstead's Wi-Fi answer, not the dictionary."""
+    wanted = " ".join(word.lower().replace("-", " ").split())
+    for intent in intents:
+        if intent.id != "dictionary" and intent.id.replace("_", " ") == wanted:
+            return intent
+    return None
+
+
+def dictionary_info(request: "dictionary_words.DictionaryRequest", spell) -> dict:
+    """Check each word's spelling offline, and pick the word to look up."""
+    words = request.word.split()
+    checked, correct, fixed = True, True, []
+    for word in words:
+        try:
+            result = spell(word)
+        except Exception:
+            result = spelling.Spelling(False)
+        if not result.available:
+            checked = False
+            fixed.append(word)
+        elif result.correct:
+            fixed.append(word)
+        else:
+            correct = False
+            fixed.append(result.best or word)
+    suggestion = " ".join(fixed) if fixed != words else ""
+    return {
+        "kind": request.kind,
+        "word": request.word,
+        "checked": checked,
+        "correct": checked and correct,
+        "suggestion": suggestion,
+        "lookup": suggestion if request.kind == dictionary_words.SPELL and suggestion else request.word,
+    }
+
+
+def dictionary_answer(info: dict) -> dict:
+    """The answer's words for a dictionary question."""
+    word, suggestion = info["word"], info["suggestion"]
+    if info["kind"] == dictionary_words.SPELL:
+        if not info["checked"]:
+            text = (f"Everstead couldn't check the spelling of “{word}”: this computer has no spell checker "
+                    "installed. You can look it up in the dictionary instead.")
+        elif info["correct"]:
+            text = f"“{word}” is spelled correctly."
+        elif suggestion:
+            text = f"Did you mean “{suggestion}”? That's the usual spelling (you typed “{word}”)."
+        else:
+            text = (f"Everstead's spell checker doesn't know “{word}” and has no close match. "
+                    "Try looking it up in the dictionary.")
+    else:
+        text = f"Everstead doesn't have a dictionary built in yet. You can look up “{word}” in Wiktionary, a free dictionary."
+        if suggestion and info["checked"] and not info["correct"]:
+            text += f" (Did you mean “{suggestion}”?)"
+    return {"answer": text, "dictionary": dict(info), "steps": [], "actions": [], "checks": []}
+
+
 def windows_app_answer(windows: dict) -> dict:
     """The parts of an answer that change for a Windows app's name."""
     return {
@@ -624,6 +694,7 @@ class AssistantService(QObject):
         closest=None,
         not_understood_log: "not_understood.NotUnderstoodLog | None" = None,
         close_apps: Callable[[], list] | None = None,
+        spell: Callable | None = None,
         open_url: Callable[[str], bool] | None = None,
         parent: QObject | None = None,
     ) -> None:
@@ -650,6 +721,7 @@ class AssistantService(QObject):
         self._not_understood = not_understood_log or not_understood.NotUnderstoodLog()
         # (desktop id, name) of the installed apps, for "close <app>" (AppCloseService.app_names).
         self._close_apps = close_apps or (lambda: [])
+        self._spell = spell or spelling.check          # offline spelling (0.6.35)
         self._open_url = open_url or (lambda href: QDesktopServices.openUrl(QUrl(href)))
 
         self._generation = 0
@@ -812,6 +884,24 @@ class AssistantService(QObject):
             self.webSearchEngineChanged.emit()
         return True
 
+    def _get_dictionary_note(self) -> str:
+        return DICTIONARY_NOTE
+
+    dictionaryNote = Property(str, _get_dictionary_note, constant=True)
+
+    @Slot(result=str)
+    def lookUpWord(self) -> str:
+        """Open the word from the current dictionary answer in Wiktionary, only when
+        clicked. The word comes from the answer itself, never from QML (0.6.35)."""
+        info = self._answer.get("dictionary") if isinstance(self._answer, dict) else None
+        lookup = (info or {}).get("lookup", "")
+        if not lookup or not dictionary_words.parse("define " + lookup):
+            return "There's no word to look up."
+        url = WIKTIONARY + quote(lookup.replace(" ", "_"), safe="")
+        if not self._open_url(url):
+            return "Your web browser couldn't be opened."
+        return f"Looking up “{lookup}” in Wiktionary in your web browser."
+
     @Slot(result=str)
     def searchWeb(self) -> str:
         """Search the web for the question that was asked (the words on the button),
@@ -889,6 +979,25 @@ class AssistantService(QObject):
                 match = linux_word_match(word, self.intents()) or match
                 if match.confident:
                     return send()
+            # "define serendipity", "how do you spell necessary": the dictionary (0.6.35),
+            # unless the word is one of Everstead's own answers ("what does firewall mean").
+            request = dictionary_words.parse(question)
+            if request is not None and not (match.intent is not None and match.score >= 1.0
+                                            and match.intent.id != "dictionary"):
+                named = own_answer_named(request.word, self.intents())
+                try:
+                    own = provider.match(request.word)
+                except Exception:
+                    own = Match(None, 0.0, False)
+                lookup = next((i for i in self.intents() if i.id == "dictionary"), None)
+                if named is not None and request.kind == dictionary_words.DEFINE:
+                    match = Match(named, 1.0, True)
+                    return send()
+                if lookup is not None and not (own.intent is not None and own.score >= 1.0
+                                               and own.intent.id != "dictionary"):
+                    info = dictionary_info(request, self._spell)
+                    match = Match(lookup, 1.0, True)
+                    return send(choices={"dictionary": info})
             # "close Firefox", "kill zoom", "app frozen": the Close-an-app card (0.6.29).
             # A plain "close/stop <x>" only when <x> is one of your apps ("stop updates"
             # isn't); "kill", "force close", the protected names and "app frozen" always.
@@ -1048,7 +1157,9 @@ class AssistantService(QObject):
         else:
             match, windows, task = match if isinstance(match, tuple) else (match, None, None)
         self._set_answer(question, match)
-        if isinstance(choices, dict):
+        if isinstance(choices, dict) and "dictionary" in choices:
+            self._answer.update(dictionary_answer(choices["dictionary"]))
+        elif isinstance(choices, dict):
             self._answer.update(closest_answer(choices.get("closest", [])))
         elif choices is not None:
             self._answer.update(transfer_answer(choices))

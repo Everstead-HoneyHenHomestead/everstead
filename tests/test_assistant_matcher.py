@@ -280,6 +280,11 @@ REWORDINGS = {
         "turn the volume down",
         "the sound is too loud",
     ],
+    "dictionary": [
+        "look up a word",
+        "check the spelling of a word",
+        "where is the dictionary",
+    ],
     "usb_where": [
         "where did my usb stick go",
         "find my flash drive",

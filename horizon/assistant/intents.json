@@ -1013,6 +1013,32 @@
       ]
     },
     {
+      "id": "dictionary",
+      "phrases": [
+        "define a word",
+        "look up a word in the dictionary",
+        "look up a word",
+        "what does this word mean",
+        "how do you spell a word",
+        "check my spelling",
+        "open a dictionary"
+      ],
+      "keywords": [
+        "dictionary",
+        "define",
+        "definition",
+        "spell",
+        "spelling",
+        "meaning"
+      ],
+      "answer": "Type the word you want after “define” or “how do you spell”, for example “define serendipity” or “how do you spell necessary”. Everstead checks spelling on this computer, and can look the word up in Wiktionary, a free online dictionary, when you click.",
+      "steps": [
+        "Type “define” and the word, for example “define serendipity”.",
+        "Or type “how do you spell” and your best guess, for example “how do you spell necesary”.",
+        "Click “Look up … in the dictionary” to open Wiktionary in your web browser. This uses the internet."
+      ]
+    },
+    {
       "id": "notifications",
       "phrases": [
         "stop notifications",

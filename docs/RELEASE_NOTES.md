@@ -1,5 +1,11 @@
 # Everstead release notes
 
+## 0.6.35 (Dec 27, 2026): Look up a word
+
+- **Dictionary questions in Home search:** "define serendipity", "what does ubiquitous mean", "meaning of ephemeral" show a **Look up "…" in the dictionary** button next to Search the web. It opens Wiktionary, a free dictionary, in your browser, only when you click it (the button says it uses the internet).
+- **Spelling, offline:** "how do you spell necesary" answers "Did you mean "necessary"?" using your computer's own spell checker, with nothing sent anywhere. The dictionary button then looks up the right spelling.
+- Linux words ("what does sudo mean") and Everstead's own answers ("what does Wi-Fi mean") still come first.
+
 ## 0.6.34 (Dec 27, 2026): Eject never says "safe" while a drive is in use
 
 - **Eject and Safely remove** (Home and the Drives page) now check first whether anything is using the drive: an open file, a Terminal in its folder, or a program running from it. If so, Everstead says so plainly, names the app when it can, and doesn't touch the drive.

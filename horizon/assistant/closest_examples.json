@@ -545,6 +545,18 @@
    "whats on this cd",
    "my blu ray",
    "play an audio cd"
+  ],
+  "intent:dictionary": [
+   "what's the meaning of a word",
+   "look something up in the dictionary",
+   "find a definition",
+   "I need a dictionary",
+   "how is this word spelled",
+   "is my spelling right",
+   "spell checker",
+   "what does a word mean in english",
+   "find the correct spelling",
+   "thesaurus"
   ]
  },
  "leave_out": {
