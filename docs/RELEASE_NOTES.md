@@ -1,5 +1,9 @@
 # Everstead release notes
 
+## 0.6.40 (Dec 27, 2026): pages stay readable on wide screens
+
+- **Wide screens:** Home answers, Settings, Devices, Drives, Health and the other pages stay at most about 980 pixels wide, centred like Home's search box, so buttons like "Do this…", Open and More… sit next to their text instead of at the far edge. Smaller screens look the same as before.
+
 ## 0.6.39 (Dec 27, 2026): Safely remove double-checks; games with anti-cheat
 
 - **Safely remove** (Drives, Devices → Storage and Home) now also reads the computer's own list of open drives, not only the drive service's, before checking whether anything is using the drive. A drive that has only just been opened is never missed. Each Safely remove writes one line to the system log saying what it checked and found. It still never forces a drive closed.

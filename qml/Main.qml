@@ -2180,6 +2180,9 @@ ApplicationWindow {
                 AssistantPanel {
                     objectName: "homeAnswerPanel"
                     Layout.fillWidth: true
+                    // Answers stay near their buttons on wide screens (0.6.40).
+                    Layout.maximumWidth: horizonTheme.contentMaxWidth
+                    Layout.alignment: Qt.AlignHCenter
                     Layout.fillHeight: true
                     visible: homePage.assistantOpen
                     appMatches: homePage.homeSearchResults

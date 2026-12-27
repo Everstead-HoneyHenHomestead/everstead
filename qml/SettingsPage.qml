@@ -140,12 +140,11 @@ Page {
             ColumnLayout {
                 id: settingsContent
 
+                // At most horizonTheme.contentMaxWidth wide, centred (0.6.40).
                 anchors.top: parent.top
-                anchors.left: parent.left
-                anchors.right: parent.right
+                anchors.horizontalCenter: parent.horizontalCenter
                 anchors.topMargin: 36
-                anchors.leftMargin: 36
-                anchors.rightMargin: 36
+                width: Math.min(parent.width - 72, horizonTheme.contentMaxWidth)
 
                 spacing: 20
 

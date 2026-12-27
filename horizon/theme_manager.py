@@ -442,6 +442,14 @@ class ThemeManager(QObject):
     def pageTint(self):
         return scenery.veil(self._theme_name).page
 
+    # Pages and answers stay at most this wide, centred, so buttons stay near
+    # their text on wide screens (0.6.40). Home's search box is 720.
+    CONTENT_MAX_WIDTH = 980
+
+    @Property(int, constant=True)
+    def contentMaxWidth(self):
+        return self.CONTENT_MAX_WIDTH
+
     @Property(int, constant=True)
     def fadeDuration(self):
         return scenery.FADE_MS

@@ -236,8 +236,13 @@ Page {
     }
 
     ColumnLayout {
-        anchors.fill: parent
-        anchors.margins: 30
+        // At most horizonTheme.contentMaxWidth wide, centred (0.6.40).
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.topMargin: 30
+        anchors.bottomMargin: 30
+        width: Math.min(parent.width - 60, horizonTheme.contentMaxWidth)
         spacing: 14
 
         RowLayout {
