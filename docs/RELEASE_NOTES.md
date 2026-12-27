@@ -1,5 +1,11 @@
 # Everstead release notes
 
+## 0.6.28 (Dec 27, 2026): Linux words defined first, a Windows 11 look
+
+- **"What does … mean?":** every Linux word's answer now starts with a one-sentence plain definition, then the longer explanation. For example, "what is a distro" starts "A distro (short for distribution) is one complete version of Linux…", then explains Zorin OS. The same goes for sudo, root, Terminal, Proton, drivers, firmware and the rest.
+- **Looks like Windows 11:** "Which Linux distro looks and feels the most like Windows 11?" now says you're already using one, and how Zorin Appearance → Layout gives a Windows-style taskbar and Start menu. Button: Open Zorin Appearance (or Appearance settings if it isn't installed).
+- Fixed: an answer's "Open <app>" button now finds the app.
+
 ## 0.6.27 (Dec 27, 2026): answers for people coming from Windows
 
 - **Games and Discord:** "Can I still run my Steam games and use Discord?" explains that both run here, that many Windows games work through Steam's built-in Proton, and that some don't (especially ones with anti-cheat). It offers Get Steam and Get Discord (with the usual approval) and a link to check a game on ProtonDB.

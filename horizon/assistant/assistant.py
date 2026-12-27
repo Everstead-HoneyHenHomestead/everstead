@@ -22,6 +22,7 @@ import re
 import shutil
 import subprocess
 from pathlib import Path
+import dataclasses
 from typing import Callable, Optional, Sequence
 
 from PySide6.QtCore import (
@@ -290,7 +291,9 @@ def build_answer(question: str, match: Match, distro_name: str,
     intent: Intent = match.intent
     answer.update(
         intentId=intent.id,
-        answer=intent.answer.replace("{distro}", distro_name or "Linux"),
+        answer=next((text for word, text in intent.answer_by_distro
+                     if word.lower() in (distro_name or "").lower()), intent.answer)
+        .replace("{distro}", distro_name or "Linux"),
         steps=list(intent.steps),
         checks=list(intent.checks),
         actions=[a for a in intent.actions if a in ACTIONS],
@@ -316,7 +319,8 @@ def build_answer(question: str, match: Match, distro_name: str,
             )
     if panel in ApplicationLauncher.SETTINGS_PANELS:
         answer["panel"] = panel
-        answer["panelTitle"] = f"Open {ApplicationLauncher.SETTINGS_PANELS[panel]} settings"
+        answer["panelTitle"] = intent.panel_title or f"Open {ApplicationLauncher.SETTINGS_PANELS[panel]} settings"
+        answer["panelIfNoApp"] = intent.panel_if_no_app
     if intent.page == "installApps":
         wanted = install_search_for(question)
         if wanted:
@@ -378,7 +382,9 @@ def windows_app_for(question: str, match: Match, windows_apps) -> dict | None:
     search finds nothing useful)."""
     install = match.confident and match.intent is not None and match.intent.id == "install_app"
     # "Windows Media Player": the word "windows" alone made it "what is Linux".
-    about_linux = match.confident and match.intent is not None and match.intent.id == "what_is_linux"
+    # So did "looks like Windows" (0.6.28).
+    about_linux = match.confident and match.intent is not None and match.intent.id in ("what_is_linux",
+                                                                                      "windows_like")
     if match.confident and not install and not about_linux:
         return None
     if is_generic_install(question):
@@ -500,12 +506,16 @@ def make_closest(service) -> "closest_module.ClosestAnswers | None":
 
 
 def linux_word_match(word: "linux_words.Word", intents: Sequence[Intent]) -> Match | None:
-    """The answer for a Linux word: its own Everstead answer, or its plain meaning."""
+    """The answer for a Linux word: its definition first, then its own Everstead
+    answer (with that answer's buttons) or a short explanation (0.6.28)."""
     if word.intent:
         intent = next((i for i in intents if i.id == word.intent), None)
-        return Match(intent, 1.0, True) if intent is not None else None
+        if intent is None:
+            return None
+        return Match(dataclasses.replace(intent, answer=linux_words.answer_text(word, intent.answer)), 1.0, True)
     name = linux_words.title_for(word)
-    meaning = Intent(id="linux_word", phrases=(f"what does {name} mean",), keywords=(), answer=word.explain)
+    meaning = Intent(id="linux_word", phrases=(f"what does {name} mean",), keywords=(),
+                     answer=linux_words.answer_text(word))
     return Match(meaning, 1.0, True)
 
 
@@ -826,13 +836,13 @@ class AssistantService(QObject):
             if kind == transfer_words.ASK:
                 return send(choices=transfer_choices(self._task_apps.by_key("files"),
                                                      self._task_apps.by_key("browser")))
-            # "what does sudo mean", "what is a distro": a Linux word (0.6.27).
-            if not (match.intent is not None and match.score >= 1.0):
-                word = linux_words.word_in(question)
-                if word is not None:
-                    match = linux_word_match(word, self.intents()) or match
-                    if match.confident:
-                        return send()
+            # "what does sudo mean", "what is a distro": a Linux word, defined first
+            # (0.6.27; 0.6.28: even when the question is an answer's own phrase).
+            word = linux_words.word_in(question)
+            if word is not None:
+                match = linux_word_match(word, self.intents()) or match
+                if match.confident:
+                    return send()
             # A task word first ("photos" is the picture viewer, never Windows Photos),
             # unless the question is one of an answer's own phrases word for word
             # ("do i need the terminal" is the No-Terminal answer, not Open Terminal; 0.6.27).

@@ -57,3 +57,10 @@ def test_about_credits_the_model(run):
     assert "Apache License 2.0" in about["credit"] and "THIRD_PARTY_NOTICES" in about["credit"]
     assert about["status"].startswith("Plain-language search is on")
     assert about["switch"] is True
+
+
+def test_windows_look_offers_zorin_appearance_or_settings_never_both(run):
+    look = run["windows_look"]
+    assert look["intent"] == "windows_like"
+    assert look["zorin_appearance"] == look["installed"]
+    assert look["settings"] != look["installed"]

@@ -170,8 +170,7 @@
       "what os is this",
       "what is zorin os",
       "is linux like windows",
-      "what is linux exactly",
-      "Which Linux distro looks and feels the most like Windows 11?"
+      "what is linux exactly"
     ],
     "intent:open_settings": [
       "change screen resolution",
@@ -416,6 +415,9 @@
     ],
     "intent:sudo_password": [
       "What does sudo mean, and why does it keep asking for my password every time I install something?"
+    ],
+    "intent:windows_like": [
+      "Which Linux distro looks and feels the most like Windows 11?"
     ]
   },
   "off_topic": [
@@ -527,7 +529,7 @@
     },
     {
       "q": "Which Linux distro looks and feels the most like Windows 11?",
-      "intent": "what_is_linux"
+      "intent": "windows_like"
     },
     {
       "q": "Can I still run my Steam games and use Discord on Linux?",

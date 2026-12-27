@@ -98,6 +98,9 @@ def test_sudo_answer_compares_with_windows(ask):
 
 @pytest.mark.parametrize("question, intent", [
     ("what is a distro", "what_is_linux"),
+    ("what is linux", "what_is_linux"),
+    ("what is the terminal", "no_terminal"),
+    ("what is firmware", "firmware"),
     ("whats flatpak", "linux_word"),
     ("what does apt mean", "linux_word"),
     ("define kernel", "linux_word"),
@@ -118,4 +121,66 @@ def test_linux_words_rule():
         assert linux_words.word_in(other) is None, other
     intents = {i.id for i in load_intents()}
     assert all(w.intent in intents for w in linux_words.WORDS if w.intent)
-    assert all(bool(w.intent) != bool(w.explain) for w in linux_words.WORDS)
+    assert all(w.define and (bool(w.intent) != bool(w.more)) for w in linux_words.WORDS)
+
+
+# Every Linux word's answer starts with its one-sentence definition (0.6.28).
+
+@pytest.mark.parametrize("word", linux_words.WORDS, ids=lambda w: w.words[0])
+def test_each_word_answer_starts_with_its_definition(ask, word):
+    defined = word.define
+    assert defined.endswith(".") and defined.count(". ") <= 1, defined   # one sentence (distro: two short)
+    for name in word.words[:2]:
+        answer = ask(f"what does {name} mean")
+        assert answer["confident"], name
+        assert answer["answer"].startswith(defined), (name, answer["answer"][:120])
+        rest = answer["answer"][len(defined):]
+        assert defined not in rest, name                        # never said twice
+        assert not rest.lstrip().startswith(("Yes.", "No.")), name
+
+
+def test_distro_definition_then_the_zorin_explanation(ask):
+    answer = ask("what is a distro")
+    assert answer["answer"].startswith("A distro (short for distribution) is one complete version of Linux")
+    assert "Your computer runs Zorin OS, a free operating system built on Linux." in answer["answer"]
+
+
+def test_word_answers_keep_their_buttons(ask):
+    assert [a["name"] for a in ask("what is proton")["getApps"]] == ["Steam", "Discord"]
+    assert ask("what are drivers")["intentId"] == "drivers"
+
+
+def test_windows_11_look_answer(ask):
+    answer = ask("Which Linux distro looks and feels the most like Windows 11?")
+    assert answer["intentId"] == "windows_like"
+    assert answer["answer"].startswith("You're already using one. Zorin OS is designed to feel familiar")
+    assert "Zorin Appearance" in answer["answer"] and "Linux Mint" in answer["answer"]
+    assert answer["apps"] == ["zorin-appearance.desktop"]
+    assert (answer["panel"], answer["panelTitle"], answer["panelIfNoApp"]) == (
+        "background", "Open Appearance settings", True)
+    assert ask("make it look like windows")["intentId"] == "windows_like"
+
+
+def test_windows_11_look_on_other_distros():
+    from horizon.assistant.assistant import build_answer
+    from horizon.assistant.matcher import Match
+    intent = next(i for i in load_intents() if i.id == "windows_like")
+    for distro in ("Ubuntu", "Linux Mint", "Pop!_OS"):
+        text = build_answer("make it look like windows", Match(intent, 1.0, True), distro, [])["answer"]
+        assert "You're already using one" not in text and f"how {distro} looks" in text
+    zorin = build_answer("make it look like windows", Match(intent, 1.0, True), "Zorin OS", [])["answer"]
+    assert zorin.startswith("You're already using one.")
+
+
+def test_windows_media_player_still_gets_the_windows_app_answer_without_the_model():
+    from horizon.assistant.assistant import windows_app_for
+    from horizon.assistant.matcher import Matcher
+    from horizon.system.zorin_app_db import ZorinApp
+    from horizon.windows_app_answers import WindowsAppAnswers
+    answers = WindowsAppAnswers(zorin_loader=lambda: [ZorinApp(name="Windows Media Player",
+                                                               web_href="https://example.org")])
+    for question in ("Windows Media Player", "windows explorer looks"):
+        match = Matcher().match(question)
+        if match.confident and match.intent.id == "windows_like":
+            assert windows_app_for(question, match, answers) is not None or question != "Windows Media Player"
+    assert windows_app_for("Windows Media Player", Matcher().match("Windows Media Player"), answers) is not None

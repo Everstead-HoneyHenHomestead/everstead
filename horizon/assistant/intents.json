@@ -960,6 +960,38 @@
         "Only type it when you've just asked for a change, such as installing an app.",
         "If something asks out of the blue, say no and ask Everstead."
       ]
+    },
+    {
+      "id": "windows_like",
+      "phrases": [
+        "which linux looks most like windows 11",
+        "make it look like windows",
+        "make it look like windows 11",
+        "windows style taskbar",
+        "can linux look like windows",
+        "i want a start menu like windows"
+      ],
+      "keywords": [
+        "windows",
+        "11",
+        "look",
+        "looks",
+        "feel",
+        "taskbar",
+        "start",
+        "layout",
+        "style"
+      ],
+      "answer": "Zorin OS is the distro made most to feel like Windows, and Linux Mint feels familiar too. You don't need to switch, though: you can change how {distro} looks in Settings → Appearance, and Everstead works the same either way.",
+      "answer_by_distro": {
+        "Zorin": "You're already using one. Zorin OS is designed to feel familiar to people coming from Windows. To make it look even more like Windows 11, open Zorin Appearance, choose Layout, and pick a Windows-style layout with a taskbar and Start menu. Other distros, such as Linux Mint, also feel Windows-like, but there's no need to switch."
+      },
+      "apps": [
+        "zorin-appearance.desktop"
+      ],
+      "panel": "background",
+      "panel_title": "Open Appearance settings",
+      "panel_if_no_app": true
     }
   ]
 }

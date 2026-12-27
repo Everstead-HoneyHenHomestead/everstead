@@ -2,8 +2,9 @@
 "what's flatpak" (0.6.27). A fixed list: a question about one of these words
 gets its answer, and never falls through to "not sure". Nothing is run.
 
-A word that has its own Everstead answer names that answer's id; the others
-carry a short explanation shown as the answer.
+Every answer starts with a one-sentence plain definition of the word (
+Dec 27, 0.6.28); then either that word's Everstead answer (with its buttons)
+or a short explanation.
 """
 
 from __future__ import annotations
@@ -15,61 +16,90 @@ from dataclasses import dataclass
 @dataclass(frozen=True)
 class Word:
     words: tuple[str, ...]          # how people write it
-    explain: str = ""               # the plain-English meaning
-    intent: str = ""                # or: an Everstead answer that covers it
+    define: str                     # ONE plain sentence: what the word means (always first)
+    more: str = ""                  # a longer explanation after it
+    intent: str = ""                # or: the Everstead answer that follows it (with its buttons)
 
 
 WORDS: tuple[Word, ...] = (
-    Word(("sudo", "su", "root", "root password", "admin password", "superuser"), intent="sudo_password"),
-    Word(("terminal", "command line", "shell", "bash", "console", "command prompt"), intent="no_terminal"),
-    Word(("proton", "steam play", "wine"), intent="games_discord"),
-    Word(("linux", "distro", "distribution", "linux distro", "linux distribution", "zorin", "ubuntu",
-          "linux mint", "mint", "pop os", "pop!_os"), intent="what_is_linux"),
+    Word(("sudo",), "\"sudo\" means \"do this as the administrator\".", intent="sudo_password"),
+    Word(("root", "superuser", "su"),
+         "Root is the administrator account, the one allowed to change the whole system.",
+         intent="sudo_password"),
+    Word(("admin password", "root password", "administrator password"),
+         "The admin password is simply the password you log in with: Linux asks for it before changes.",
+         intent="sudo_password"),
+    Word(("terminal", "command line", "shell", "bash", "console", "command prompt"),
+         "The Terminal is a window where you type commands instead of clicking, like Command Prompt or "
+         "PowerShell on Windows.", intent="no_terminal"),
+    Word(("proton", "steam play"),
+         "Proton is a tool built into Steam that lets many Windows games run on Linux.", intent="games_discord"),
+    Word(("wine",),
+         "Wine is a tool that lets some Windows programs run on Linux without Windows.",
+         more="It works with many programs but not all. For games, Steam's Proton (built on Wine) is the easy way, "
+              "and Install apps often has a Linux version of the program you need."),
+    Word(("distro", "distribution", "linux distro", "linux distribution", "distros"),
+         "A distro (short for distribution) is one complete version of Linux, put together with its own look, "
+         "apps and settings. Zorin OS is a distro, and so are Ubuntu and Linux Mint.", intent="what_is_linux"),
+    Word(("linux",),
+         "Linux is a free operating system, the part that runs your computer, like Windows does.",
+         intent="what_is_linux"),
+    Word(("zorin", "zorin os", "ubuntu", "linux mint", "mint", "pop os", "pop!_os"),
+         "It's a distro: one complete version of Linux, with its own look, apps and settings.",
+         intent="what_is_linux"),
+    Word(("driver", "drivers"),
+         "A driver is the small piece of software that lets your computer talk to a device, like a graphics "
+         "card, printer or Wi-Fi chip.", intent="drivers"),
+    Word(("firmware",),
+         "Firmware is the small program built into a device, like your computer's main board (the BIOS), "
+         "a drive or a dock.",
+         intent="firmware"),
     Word(("kernel", "linux kernel"),
-         "The kernel is the core of the system: the part that talks to your hardware. You never need to touch it; "
-         "updates keep it current."),
+         "The kernel is the core of the system: the part that talks to your hardware.",
+         more="You never need to touch it; updates keep it current."),
     Word(("package", "packages", "deb", ".deb", "deb file", "package manager"),
-         "A package is how Linux delivers an app, a bit like a Windows installer. You don't need to handle them: "
-         "Install apps finds and installs apps for you."),
+         "A package is how Linux delivers an app, a bit like a Windows installer.",
+         more="You don't need to handle them: Install apps finds and installs apps for you."),
     Word(("apt", "apt get", "apt-get"),
-         "apt is the tool behind the scenes that installs and updates apps from your system's own app library. "
-         "Install apps and Software Updates use it for you, so you never need to type it."),
-    Word(("repository", "repositories", "repo", "repos", "ppa", "ppas", "source", "software sources"),
-         "A repository is a trusted online library of apps that your computer installs from, like an app store's "
-         "shelves. Install apps already uses the right ones."),
+         "apt is the tool behind the scenes that installs and updates apps from your system's own app library.",
+         more="Install apps and Software Updates use it for you, so you never need to type it."),
+    Word(("repository", "repositories", "repo", "repos", "ppa", "ppas", "software sources"),
+         "A repository is a trusted online library of apps that your computer installs from.",
+         more="It's like an app store's shelves. Install apps already uses the right ones."),
     Word(("flatpak", "flathub"),
-         "Flatpak is a way to install apps that keeps each app in its own box, with only the access it needs. "
-         "Flathub is the big app store for it. Install apps shows when an app comes from Flathub."),
+         "Flatpak is a way to install apps that keeps each app in its own box, with only the access it needs.",
+         more="Flathub is the big app store for it. Install apps shows when an app comes from Flathub."),
     Word(("snap", "snaps", "snap store"),
-         "A snap is another kind of boxed app, from Canonical's Snap Store. It works like a Flatpak. Install apps "
-         "picks the safest source for each app."),
+         "A snap is another kind of boxed app, from Canonical's Snap Store.",
+         more="It works like a Flatpak. Install apps picks the safest source for each app."),
     Word(("appimage", "app image"),
-         "An AppImage is a single file that is the whole app, a bit like a portable .exe. It runs without "
-         "installing; Install apps is usually the easier way."),
+         "An AppImage is a single file that is the whole app, a bit like a portable .exe.",
+         more="It runs without installing; Install apps is usually the easier way."),
     Word(("desktop environment", "gnome", "kde", "plasma", "cinnamon", "xfce", "mate"),
-         "The desktop environment is the look and layout of your screen: the taskbar, menus and windows. "
-         "It's like the Windows desktop; yours came set up and ready."),
+         "The desktop environment is the look and layout of your screen: the taskbar, menus and windows.",
+         more="It's like the Windows desktop; yours came set up and ready."),
     Word(("mount", "mounted", "mounting", "unmount", "eject"),
-         "Mounting means connecting a drive so you can open its files, like a USB stick showing up as a "
-         "drive letter on Windows. It happens by itself when you plug a drive in."),
+         "Mounting means connecting a drive so you can open its files.",
+         more="It's like a USB stick showing up as a drive letter on Windows, and it happens by itself when "
+              "you plug a drive in."),
     Word(("partition", "partitions"),
-         "A partition is a section of a drive, like C: and D: on one disk in Windows. You don't need to "
-         "change them for everyday use."),
+         "A partition is a section of a drive, like C: and D: on one disk in Windows.",
+         more="You don't need to change them for everyday use."),
     Word(("grub", "boot menu", "bootloader", "boot loader"),
-         "GRUB is the menu that can appear when your computer starts, letting you choose a system (for "
-         "example Linux or Windows). You can leave it as it is."),
+         "GRUB is the menu that can appear when your computer starts, letting you choose a system.",
+         more="For example Linux or Windows. You can leave it as it is."),
     Word(("swap", "swap file", "swap space"),
-         "Swap is space on the drive the computer uses when the memory is full, like Windows' page file. "
-         "It's set up for you."),
-    Word(("home folder", "home directory", "home", "/home"),
-         "Your home folder is where your own files live, like C:\\Users\\YourName on Windows. My Files opens there."),
+         "Swap is space on the drive the computer uses when the memory is full, like Windows' page file.",
+         more="It's set up for you."),
+    Word(("home folder", "home directory", "/home"),
+         "Your home folder is where your own files live, like C:\\Users\\YourName on Windows.",
+         more="My Files opens there."),
     Word(("open source", "free software", "foss", "gpl"),
-         "Open source means anyone can read and check the app's code. Most Linux apps are open source and free."),
-    Word(("driver", "drivers"), intent="drivers"),
-    Word(("firmware",), intent="firmware"),
+         "Open source means anyone can read and check an app's code.",
+         more="Most Linux apps are open source and free."),
     Word(("timeshift", "snapshot", "snapshots", "restore point"),
-         "A snapshot is a restore point for your system, like Windows System Restore. Everstead can make one "
-         "before risky changes when Timeshift is installed."),
+         "A snapshot is a restore point for your system, like Windows System Restore.",
+         more="Everstead can make one before risky changes when Timeshift is installed."),
 )
 
 # "what does X mean", "what is (a/an) X", "what's X", "X meaning", "define X",
@@ -109,3 +139,16 @@ def word_in(question: str) -> Word | None:
 
 def title_for(word: Word) -> str:
     return word.words[0]
+
+
+def answer_text(word: Word, then: str = "") -> str:
+    """The definition first, then the longer explanation. A leading "Yes." or
+    "No." from the word's answer is dropped (it answered a different question),
+    and so is a first sentence that repeats the definition."""
+    rest = then or word.more
+    for opener in ("Yes. ", "No. "):
+        if rest.startswith(opener):
+            rest = rest[len(opener):]
+    if rest.startswith(word.define):
+        rest = rest[len(word.define):].lstrip()
+    return f"{word.define} {rest}".strip()

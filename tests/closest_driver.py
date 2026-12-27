@@ -107,6 +107,16 @@ def drive(app):
                                    "clicked": "clicked: " in text,
                                    "flibbertigibbet": "flibbertigibbet wobblegong  (not sure)" in text,
                                    "understood kept": "hard drive" in text}
+        assistant.ask("make it look like windows")
+        QTimer.singleShot(1500, windows_look)
+
+    def windows_look():
+        report["steps"]["windows_look"] = {
+            "intent": (assistant.property("answer") or {}).get("intentId"),
+            "zorin_appearance": button("Open Zorin Appearance") is not None,
+            "settings": button("Open Appearance settings") is not None,
+            "installed": os.path.exists("/usr/share/applications/zorin-appearance.desktop"),
+        }
         ev("stack.push(settingsComponent)")
         QTimer.singleShot(1500, about)
 

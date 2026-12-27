@@ -343,6 +343,28 @@
    "what antivirus should i use on linux",
    "is there norton or mcafee for linux",
    "do i need windows defender here"
+  ],
+  "intent:windows_like": [
+   "looks like windows 11",
+   "which distro is most like windows",
+   "linux that looks like windows",
+   "make my desktop look like windows 10",
+   "windows 11 style start menu",
+   "move the taskbar to the bottom like windows",
+   "centered taskbar like windows 11",
+   "can i get a start button",
+   "change the layout to windows",
+   "i miss the windows look",
+   "make zorin look like windows",
+   "windows theme for linux",
+   "most windows like linux",
+   "best linux for windows users",
+   "is zorin like windows",
+   "which linux is easiest coming from windows",
+   "switch to a windows layout",
+   "get the windows 11 look",
+   "familiar desktop like windows",
+   "start menu in the corner"
   ]
  },
  "leave_out": {

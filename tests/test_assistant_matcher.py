@@ -36,7 +36,7 @@ def test_about_fifteen_starting_intents():
         "no_sound", "wifi", "printer", "install_app", "find_files", "what_is_linux",
         "open_settings", "undo_update", "horizon_history",
     } <= ids
-    assert 15 <= len(ids) <= 35          # grows a little with each feature (vault: 21, rescue: 26, firmware: 31)
+    assert 15 <= len(ids) <= 45          # grows a little with each feature (vault: 21, rescue: 26, firmware: 31, Windows switchers: 36)
 
 
 # Every id in intents.json exists -----------------------------------------
@@ -255,6 +255,11 @@ REWORDINGS = {
         "do I have to use the terminal for everything",
         "can I just click instead of typing commands",
         "do I need the command line",
+    ],
+    "windows_like": [
+        "which distro looks the most like windows 11",
+        "can I make the desktop look like windows",
+        "I want a windows style taskbar and start menu",
     ],
     "sudo_password": [
         "what does sudo mean",

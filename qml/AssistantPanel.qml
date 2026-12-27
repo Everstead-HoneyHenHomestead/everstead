@@ -77,9 +77,11 @@ Rectangle {
         if (!hasAnswer || !answer.apps)
             return null
         for (var i = 0; i < answer.apps.length; i++) {
+            // The app list keeps ids without ".desktop" (0.6.28 fix).
+            var wanted = String(answer.apps[i]).replace(/\.desktop$/, "")
             for (var j = 0; j < applications.length; j++) {
                 var installs = applications[j].installations || []
-                if (installs.length > 0 && installs[0].desktop_id === answer.apps[i])
+                if (installs.length > 0 && installs[0].desktop_id === wanted)
                     return applications[j]
             }
         }
@@ -829,7 +831,9 @@ Rectangle {
                 visible: panel.hasAnswer && !assistant.busy
 
                 ChipButton {
+                    // "Open Appearance settings" only without Zorin Appearance (0.6.28).
                     visible: panel.confident && panel.answer.panel.length > 0
+                             && !(panel.answer.panelIfNoApp && panel.installedApp() !== null)
                     text: panel.confident ? panel.answer.panelTitle : ""
                     strong: true
                     onClicked: panel.openPanel(panel.answer.panel)

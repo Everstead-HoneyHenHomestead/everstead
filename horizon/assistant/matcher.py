@@ -148,6 +148,10 @@ class Intent:
     get_apps: tuple[tuple[str, str], ...] = ()      # (catalog id, name)
     # One fixed https link the answer offers, opened only when clicked (0.6.27).
     link: tuple[str, str, str] = ()                 # (button text, https address, note)
+    panel_title: str = ""                           # the Settings button's text, if not "Open <panel> settings"
+    panel_if_no_app: bool = False                   # the Settings button only when none of apps is installed
+    # A different answer on one distro: ((word in the distro's name, answer), ...) (0.6.28).
+    answer_by_distro: tuple[tuple[str, str], ...] = ()
     phrase_words: tuple[frozenset, ...] = field(default=(), compare=False, repr=False)
     keyword_words: frozenset = field(default=frozenset(), compare=False, repr=False)
 
@@ -203,6 +207,9 @@ def _intent_from(data: dict) -> Intent:
         help_topic=str(data.get("help_topic", "")),
         get_apps=get_apps,
         link=link,
+        panel_title=str(data.get("panel_title", "")),
+        panel_if_no_app=bool(data.get("panel_if_no_app", False)),
+        answer_by_distro=tuple((str(k), str(v)) for k, v in dict(data.get("answer_by_distro", {})).items()),
         phrase_words=tuple(frozenset(meaningful_words(p)) for p in phrases),
         keyword_words=keyword_words,
     )
