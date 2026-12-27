@@ -165,8 +165,10 @@ def internal_data_drive(m: Machine) -> str:
 class FakeBus:
     """Records UDisks2 calls. Every path must be one discovery returned."""
 
-    def __init__(self, machine: Machine, busy=False, mount_to="/media/alex/NEW", fail=None):
+    def __init__(self, machine: Machine, busy=False, mount_to="/media/alex/NEW", fail=None, stuck=False):
         self.known = set(machine.objects)
+        self.machine = machine
+        self.stuck = stuck          # Unmount "works" but the drive stays open (0.6.34)
         self.calls: list[tuple] = []
         self.busy = busy
         self.mount_to = mount_to
@@ -197,6 +199,13 @@ class FakeBus:
             raise self.fail[method]
         if method == "Unmount" and self.busy:
             raise u.UDisksError("Error unmounting /dev/sdc1: target is busy", "DeviceBusy")
+        # Like the real thing: Unmount closes the part, PowerOff makes the drive go away.
+        if method == "Unmount" and not self.stuck and path in self.machine.objects:
+            self.machine.objects[path].get(u.FILESYSTEM, {})["MountPoints"] = []
+        if method == "PowerOff" and not self.stuck:
+            for other, ifaces in list(self.machine.objects.items()):
+                if other == path or ifaces.get(u.BLOCK, {}).get("Drive") == path:
+                    del self.machine.objects[other]
         if method == "Mount":
             return [self.mount_to]
         return None
@@ -392,7 +401,7 @@ def test_safely_remove_unmounts_every_part_then_powers_off():
     p1 = m.block("sde1", stick, 64 * GB, fs="exfat", label="Photos", mounts=["/media/alex/Photos"])
     p2 = m.block("sde2", stick, 64 * GB, fs="ext4", label="Linux", mounts=["/media/alex/Linux"])
     bus = FakeBus(m)
-    result = d.safely_remove(bus, m.snapshot(), stick, lambda point: [])
+    result = d.safely_remove(bus, m.snapshot(), stick, lambda point: [], m.snapshot)
     assert result.ok and result.message.endswith("is safe to unplug.")
     assert bus.calls == [(p1, "Filesystem", "Unmount"), (p2, "Filesystem", "Unmount"),
                          (stick, "Drive", "PowerOff")]
@@ -404,25 +413,60 @@ def test_busy_drive_names_the_app_and_stops():
     bus = FakeBus(m, busy=True)
     seen = []
     result = d.safely_remove(bus, m.snapshot(), stick,
-                             lambda point: seen.append(point) or ["Text Editor"])
+                             lambda point: seen.append(point) or ["Text Editor"], m.snapshot)
     assert not result.ok and result.busy
-    assert result.message == "An app is still using this drive: Text Editor. Close it, then press Try again."
+    assert result.message == ("Something is still using this drive: Text Editor. Close it (and let any "
+                              "copying finish), then try again. Everstead won't force it, so nothing is lost.")
     assert seen == ["/media/alex/SANDISK"]
-    assert [c[2] for c in bus.calls] == ["Unmount"]          # no power-off while busy
+    assert bus.calls == []          # 0.6.34: checked first, so the drive isn't even touched
 
 
 def test_busy_drive_without_a_known_app():
     m = Machine()
     stick, _ = usb_stick(m)
-    result = d.safely_remove(FakeBus(m, busy=True), m.snapshot(), stick, lambda point: [])
-    assert result.busy and result.message.startswith("An app is still using this drive.")
+    result = d.safely_remove(FakeBus(m, busy=True), m.snapshot(), stick, lambda point: [], m.snapshot)
+    assert result.busy and result.message.startswith("Something is still using this drive: a Terminal window")
 
 
-def test_power_off_failure_still_safe():
+def test_power_off_failure_never_says_safe():
+    """0.6.34: "safe to unplug" only once the drive is closed AND switched off."""
     m = Machine()
     stick, _ = usb_stick(m)
     bus = FakeBus(m, fail={"PowerOff": u.UDisksError("not supported")})
-    assert d.safely_remove(bus, m.snapshot(), stick, lambda point: []).ok
+    result = d.safely_remove(bus, m.snapshot(), stick, lambda point: [], m.snapshot)
+    assert "safe to unplug" not in result.message
+    assert result.message == ("SANDISK is closed. Everstead couldn't switch it off, so wait until its "
+                              "light stops blinking, then unplug it.")
+
+
+def test_a_drive_still_open_after_unmount_is_never_called_safe():
+    m = Machine()
+    stick, _ = usb_stick(m)
+    bus = FakeBus(m, stuck=True)            # Unmount "works", but the drive is still open
+    result = d.safely_remove(bus, m.snapshot(), stick, lambda point: [], m.snapshot)
+    assert not result.ok and result.message == d.NOT_CLOSED
+    assert [c[2] for c in bus.calls] == ["Unmount"]          # never switched off while open
+
+
+def test_still_in_the_kernels_mount_list_is_never_called_safe():
+    m = Machine()
+    stick, _ = usb_stick(m)
+    bus = FakeBus(m)
+    result = d.safely_remove(bus, m.snapshot(), stick, lambda point: [], m.snapshot,
+                             mounted_now=lambda: {"/media/alex/SANDISK"})
+    assert not result.ok and result.message == d.NOT_CLOSED
+    assert "PowerOff" not in [c[2] for c in bus.calls]
+
+
+def test_a_drive_that_does_not_go_away_after_power_off_is_never_called_safe():
+    m = Machine()
+    stick, _ = usb_stick(m)
+    bus = FakeBus(m)
+    keep = m.snapshot()                              # the drive "is still there" afterwards
+    looks = iter([m.snapshot] + [lambda: keep] * 100)
+    result = d.safely_remove(bus, m.snapshot(), stick, lambda point: [],
+                             lambda: next(looks)(), sleep=lambda s: None, wait=1.0)
+    assert result.ok and "safe to unplug" not in result.message and "couldn't switch it off" in result.message
 
 
 @pytest.mark.parametrize("which", ["system", "home", "internal 8 TB", "pop"])
@@ -436,7 +480,7 @@ def test_safely_remove_refused_for_fixed_drives(which):
     else:
         m, path = pop_pc(), f"{UD}/drives/Samsung_SSD_980"
     bus = FakeBus(m)
-    result = d.safely_remove(bus, m.snapshot(), path, lambda point: [])
+    result = d.safely_remove(bus, m.snapshot(), path, lambda point: [], m.snapshot)
     assert not result.ok and bus.calls == []
 
 
@@ -450,7 +494,7 @@ def test_encrypted_usb_drive_is_locked_after_unmounting():
     snap = m.snapshot()
     assert d.as_cards(snap, BASES, HOME)[0]["title"] == "Secret"
     bus = FakeBus(m)
-    assert d.safely_remove(bus, snap, stick, lambda point: []).ok
+    assert d.safely_remove(bus, snap, stick, lambda point: [], m.snapshot).ok
     assert bus.calls == [(clear, "Filesystem", "Unmount"), (luks, "Encrypted", "Lock"),
                          (stick, "Drive", "PowerOff")]
 
@@ -521,7 +565,7 @@ def test_paths_not_from_discovery_are_refused(path):
     bus = FakeBus(m)
     snap = m.snapshot()
     assert not d.open_part(bus, snap, path, BASES, HOME).ok
-    assert not d.safely_remove(bus, snap, path, lambda p: []).ok
+    assert not d.safely_remove(bus, snap, path, lambda p: [], m.snapshot).ok
     assert not d.rename_part(bus, snap, path, "OK", lambda p: []).ok
     assert bus.calls == []
 
@@ -533,7 +577,7 @@ def test_every_call_in_every_fixture_uses_discovered_paths():
         bus = FakeBus(m)
         snap = m.snapshot()
         for drive in snap.drives:
-            d.safely_remove(bus, snap, drive.path, lambda p: [])
+            d.safely_remove(bus, snap, drive.path, lambda p: [], m.snapshot)
             for part in drive.parts:
                 d.open_part(bus, snap, part.path, BASES, HOME)
                 d.rename_part(bus, snap, part.path, "NAME", lambda p: [])
@@ -695,8 +739,9 @@ def test_processes_using_a_drive(tmp_path):
                      (200, "bash", "")]
     names = d.app_names(found, {"/usr/share/applications/org.gnome.TextEditor.desktop": "Text Editor"})
     assert names == ["Text Editor", "a Terminal window"]
-    assert d.busy_message(names) == ("An app is still using this drive: Text Editor and "
-                                     "a Terminal window. Close it, then press Try again.")
+    assert d.busy_message(names) == ("Something is still using this drive: Text Editor and a Terminal "
+                                     "window. Close it (and let any copying finish), then try again. "
+                                     "Everstead won't force it, so nothing is lost.")
 
 
 # ----------------------------------------------------------------------

@@ -85,6 +85,7 @@ class DriveService(QObject):
             installation["source_file"]: app["name"]
             for app in applications
             for installation in app.get("installations", [])
+            if installation.get("source_file")
         }
         # Format: which file systems this computer can make (from the last
         # prepareFormat), and plans waiting for the approval card.
@@ -205,6 +206,10 @@ class DriveService(QObject):
         self._working = False
         self.busyChanged.emit()
 
+    def _look(self) -> drives.Snapshot:
+        """A fresh look at the drives (to confirm a drive really closed and went away)."""
+        return drives.read_snapshot(self._bus.managed_objects())
+
     def _find_users(self, mount_point: str) -> list[str]:
         return drives.app_names(storage.processes_using(mount_point), self._desktop_names)
 
@@ -248,14 +253,14 @@ class DriveService(QObject):
     def ejectHome(self, drive_path: str) -> bool:
         """Home's Eject: opens a disc tray, or safely removes a USB drive. Never forced."""
         return self._act(
-            lambda snap: drive_help.eject(self._bus, snap, drive_path, self._find_users),
+            lambda snap: drive_help.eject(self._bus, snap, drive_path, self._find_users, self._look),
             self.homeEjectFinished,
         )
 
     @Slot(str, result=bool)
     def safelyRemove(self, drive_path: str) -> bool:
         return self._act(
-            lambda snap: drives.safely_remove(self._bus, snap, drive_path, self._find_users),
+            lambda snap: drives.safely_remove(self._bus, snap, drive_path, self._find_users, self._look),
             self.removeFinished,
         )
 

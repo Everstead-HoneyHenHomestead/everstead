@@ -184,12 +184,19 @@ Page {
         onTriggered: driveService.refresh()
     }
 
-    Component.onCompleted: driveService.refresh()
+    Component.onCompleted: {
+        driveService.refresh()
+        Qt.callLater(startFormatOnOpen)
+    }
 
     // Home's "format usb" (0.6.33): start the usual Format checks for that drive
     // once it's found. Format itself still shows everything and asks first.
+    // 0.6.34: only once the page has finished loading (started while it was still
+    // being built, the check's answer was missed and the Format window never opened).
     property string formatOnOpen: ""
+    property bool pageReady: false
     function startFormatOnOpen() {
+        pageReady = true
         if (!formatOnOpen)
             return
         var cards = driveService.cards || []
@@ -203,9 +210,11 @@ Page {
     }
     Connections {
         target: driveService
-        function onCardsChanged() { drivesPage.startFormatOnOpen() }
+        function onCardsChanged() {
+            if (drivesPage.pageReady)
+                drivesPage.startFormatOnOpen()
+        }
     }
-    onFormatOnOpenChanged: startFormatOnOpen()
 
     background: Rectangle {
         color: horizonTheme.pageBackground

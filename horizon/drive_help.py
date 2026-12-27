@@ -222,48 +222,45 @@ def home_drives(snapshot: drives.Snapshot, bases: Sequence[Path], home: Path,
 
 def busy_text(names: Iterable[str]) -> str:
     """Why a drive can't be removed yet, in plain words. It's never forced."""
-    names = list(names)
-    if names:
-        shown = names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
-        return (f"Not yet: {shown} is still using this drive. A copy may still be running, "
-                "or a file from the drive is open. Let copies finish and close those files, "
-                "then press Eject again. Everstead won't force it, so nothing is lost.")
-    return ("Not yet: something is still using this drive. A copy may still be running, or a "
-            "file from the drive is open. Let copies finish and close those files, then press "
-            "Eject again. Everstead won't force it, so nothing is lost.")
+    return drives.busy_message(list(names))
 
 
 def eject(bus, snapshot: drives.Snapshot, drive_path: str,
-          find_users: Callable[[str], list[str]]) -> drives.Result:
+          find_users: Callable[[str], list[str]],
+          look: Callable[[], drives.Snapshot],
+          mounted_now: Callable[[], set[str]] = drives._mounted_now) -> drives.Result:
     """Eject a disc (opens the tray, also with no disc in) or safely remove a USB
-    drive. If something is still using it, say so plainly and stop: never forced."""
+    drive. Anything using it: say so and stop. Never forced (0.6.34)."""
     drive = snapshot.drive(drive_path)
     if drive is None:
         return drives.Result(False, "That drive isn't connected any more.")
-    if not drive.optical and not drives.can_remove(drive):
-        return drives.Result(False, "This drive is part of your computer, so it can't be ejected.")
+    if not drive.optical:
+        if not drives.can_remove(drive):
+            return drives.Result(False, "This drive is part of your computer, so it can't be ejected.")
+        return drives.safely_remove(bus, snapshot, drive_path, find_users, look, mounted_now)
+    names = drives.users_of(drive, find_users)
+    if names is not None:
+        return drives.Result(False, busy_text(names), busy=True)
+    points = [point for part in drive.parts for point in part.mount_points]
     for part in drive.parts:
         if not part.mounted:
             continue
         try:
             bus.call(drives._filesystem_path(part), drives.FILESYSTEM, "Unmount")
         except UDisksError as error:
-            if error.name == "NotMounted":
-                pass
-            elif error.name == "DeviceBusy":
-                names: list[str] = []
-                for point in part.mount_points:
-                    for name in find_users(point):
-                        if name not in names:
-                            names.append(name)
-                return drives.Result(False, busy_text(names), busy=True)
-            else:
+            if error.name == "DeviceBusy":
+                return drives.Result(False, busy_text([]), busy=True)
+            if error.name != "NotMounted":
                 return drives.Result(False, drives.plain_error(error, "eject"))
         part.mount_points = []
-    if drive.optical:
-        try:
-            bus.call(drive.path, drives.DRIVE, "Eject")
-        except UDisksError as error:
-            return drives.Result(False, drives.plain_error(error, "eject"))
-        return drives.Result(True, "The disc tray is opening.")
-    return drives.safely_remove(bus, snapshot, drive_path, find_users)
+    try:
+        again = look().drive(drive_path)
+    except Exception:
+        return drives.Result(False, drives.NOT_CLOSED)
+    if again is not None and any(part.mount_points for part in again.parts) or set(points) & mounted_now():
+        return drives.Result(False, drives.NOT_CLOSED)
+    try:
+        bus.call(drive.path, drives.DRIVE, "Eject")
+    except UDisksError as error:
+        return drives.Result(False, drives.plain_error(error, "eject"))
+    return drives.Result(True, "The disc tray is opening.")

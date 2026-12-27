@@ -17,6 +17,7 @@ decided here (can_format), next to the other rules.
 from __future__ import annotations
 
 import os
+import time
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable, Iterable, Sequence
@@ -473,7 +474,9 @@ def app_names(processes: Iterable[tuple[int, str, str]],
     """Plain names for the apps in storage.processes_using()."""
     names: list[str] = []
     for _pid, program, desktop_file in processes:
-        name = desktop_names.get(desktop_file, "")
+        # No launcher file (a shell in a Terminal): never look up "" (0.6.34: it
+        # matched an app with no file of its own and named the wrong app).
+        name = desktop_names.get(desktop_file, "") if desktop_file else ""
         if not name and desktop_file:
             name = Path(desktop_file).stem.split(".")[-1].replace("-", " ").title()
         if not name:
@@ -484,14 +487,17 @@ def app_names(processes: Iterable[tuple[int, str, str]],
 
 
 def busy_message(names: Sequence[str]) -> str:
+    """Why a drive can't be removed yet. Never forced, so nothing is lost (0.6.34)."""
     if not names:
-        return ("An app is still using this drive. Close any windows or files "
-                "from the drive, then press Try again.")
+        return ("Something is still using this drive: a Terminal window or a file from it may be "
+                "open, or a copy is still running. Close it and try again. Everstead won't force "
+                "it, so nothing is lost.")
     if len(names) == 1:
         shown = names[0]
     else:
         shown = ", ".join(names[:-1]) + " and " + names[-1]
-    return f"An app is still using this drive: {shown}. Close it, then press Try again."
+    return (f"Something is still using this drive: {shown}. Close it (and let any copying "
+            "finish), then try again. Everstead won't force it, so nothing is lost.")
 
 
 # ----------------------------------------------------------------------
@@ -569,14 +575,60 @@ def _unmount(bus, part: Part, find_users: Callable[[str], list[str]]) -> Result 
     return None
 
 
+def users_of(drive: Drive, find_users: Callable[[str], list[str]]) -> list[str] | None:
+    """Apps using any opened part of this drive (open files, a Terminal's folder,
+    a program running from it), or None if nothing is. Checked before Safely
+    remove touches the drive, so a busy drive is never closed under an app."""
+    names: list[str] = []
+    busy = False
+    for part in drive.parts:
+        for point in part.mount_points:
+            found = find_users(point)
+            if found:
+                busy = True
+                for name in found:
+                    if name not in names:
+                        names.append(name)
+    return names if busy else None
+
+
+def _mounted_now() -> set[str]:
+    """Every mount point on this computer right now (from the kernel's own list)."""
+    try:
+        text = Path("/proc/self/mountinfo").read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return set()
+    return {line.split()[4].replace("\\040", " ") for line in text.splitlines() if len(line.split()) > 4}
+
+
+NOT_CLOSED = ("Everstead couldn't close this drive completely, so it isn't safe to unplug yet. "
+              "Close any windows or files from it, then try again.")
+
+
 def safely_remove(bus, snapshot: Snapshot, drive_path: str,
-                  find_users: Callable[[str], list[str]]) -> Result:
+                  find_users: Callable[[str], list[str]],
+                  look: Callable[[], Snapshot],
+                  mounted_now: Callable[[], set[str]] = _mounted_now,
+                  sleep: Callable[[float], None] = time.sleep, wait: float = 4.0) -> Result:
+    """Close every part, switch the drive off, and only then say it's safe.
+
+    0.6.34 (tester report, Dec 27: with a Terminal open in the drive, Safely remove said
+    "safe to unplug"). Never forced, and nothing is assumed:
+    1. Anything using the drive? Stop and say so, before touching it.
+    2. Close each part normally (UDisks2's plain Unmount; never "force" or lazy).
+    3. Look again: if any part is still open, it isn't safe.
+    4. Switch it off, and check that it really went away.
+    """
     drive = snapshot.drive(drive_path)
     if drive is None:
         return Result(False, "That drive isn't connected any more. Press Refresh.")
     if not can_remove(drive):
         return Result(False, "This drive is part of your computer and can't be removed safely from here.")
     name = title(drive)
+    points = [point for part in drive.parts for point in part.mount_points]
+    names = users_of(drive, find_users)
+    if names is not None:
+        return Result(False, busy_message(names), busy=True)
     for part in drive.parts:
         problem = _unmount(bus, part, find_users)
         if problem:
@@ -588,16 +640,39 @@ def safely_remove(bus, snapshot: Snapshot, drive_path: str,
             except UDisksError as error:
                 return Result(False, plain_error(error, "lock"))
             part.cleartext = ""
-    # Everything is written and closed: the drive is safe to unplug now.
-    # Powering it off is a courtesy (the light goes out); if it fails, it's still safe.
+    # Really closed? Ask UDisks2 again, and the kernel's own list of mounts.
+    try:
+        fresh = look()
+    except Exception:
+        return Result(False, NOT_CLOSED)
+    again = fresh.drive(drive_path)
+    if again is not None and any(part.mount_points for part in again.parts):
+        return Result(False, NOT_CLOSED)
+    if set(points) & mounted_now():
+        return Result(False, NOT_CLOSED)
+    # Closed. Now switch it off, and only call it safe once it has gone.
+    off = f"{name} is closed. Everstead couldn't switch it off, so wait until its light stops blinking, then unplug it."
     try:
         if drive.can_power_off:
             bus.call(drive.path, DRIVE, "PowerOff")
         elif drive.ejectable:
             bus.call(drive.path, DRIVE, "Eject")
+        else:
+            return Result(True, off)
     except UDisksError:
-        pass
-    return Result(True, f"{name} is safe to unplug.")
+        return Result(True, off)
+    waited = 0.0
+    while True:
+        try:
+            gone = look().drive(drive_path)
+        except Exception:
+            gone = drive
+        if gone is None or not drive.can_power_off and not any(p.mount_points for p in gone.parts):
+            return Result(True, f"{name} is safe to unplug.")
+        if waited >= wait:
+            return Result(True, off)
+        sleep(0.25)
+        waited += 0.25
 
 
 def rename_part(bus, snapshot: Snapshot, part_path: str, new_name: str,

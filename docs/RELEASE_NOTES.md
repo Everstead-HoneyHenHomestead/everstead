@@ -1,5 +1,12 @@
 # Everstead release notes
 
+## 0.6.34 (Dec 27, 2026): Eject never says "safe" while a drive is in use
+
+- **Eject and Safely remove** (Home and the Drives page) now check first whether anything is using the drive: an open file, a Terminal in its folder, or a program running from it. If so, Everstead says so plainly, names the app when it can, and doesn't touch the drive.
+- **"Safe to unplug" only when it's true:** Everstead checks again that the drive really closed, switches it off, and confirms it has gone. If it can't switch the drive off, it says to wait for the light to stop blinking instead. It never forces a drive closed.
+- The app using a drive is named correctly (a Terminal showed up as another app's name).
+- **Format from Home** (the "format usb" answer) now opens the Format window. Before, the Drives page opened without it.
+
 ## 0.6.33 (Dec 27, 2026): USB drives and discs in Home
 
 - **"Where's my USB?"** Ask about a USB stick, flash drive, thumb drive, memory card, external drive or "E: drive", and Home lists the ones plugged in, with name, size and free space, and Open and Eject buttons. If there are none, it says so and suggests another port or cable.

@@ -171,6 +171,16 @@ def processes_using(mount_point: str, uid: int | None = None,
                             continue
                 except OSError:
                     pass
+            if not using:
+                # A program (or library) running from the drive (0.6.34).
+                try:
+                    for line in (entry / "maps").read_text(errors="replace").splitlines():
+                        fields = line.split(None, 5)
+                        if len(fields) == 6 and _inside(fields[5].removesuffix(" (deleted)"), mount_point):
+                            using = True
+                            break
+                except OSError:
+                    pass
             if using:
                 name = (entry / "comm").read_text().strip()
                 found.append((int(entry.name), name, launched_from(entry)))
