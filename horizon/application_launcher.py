@@ -7,6 +7,7 @@ from pathlib import Path
 
 from PySide6.QtCore import QObject, QRunnable, QThreadPool, Qt, Signal, Slot
 
+from horizon import installed_apps
 from horizon.system import launch_guard, steam
 from horizon.system.settings_app import SETTINGS_PANELS, open_settings_panel
 
@@ -89,6 +90,7 @@ class ApplicationLauncher(QObject):
 
         self.applications = found
         self._files = files
+        self._list = list(applications)          # in the same order as QML's "applications"
         # Steam games: desktop id -> (which Steam, game number). They start
         # only through Steam, never the game's own program.
         self.games = games
@@ -102,6 +104,15 @@ class ApplicationLauncher(QObject):
             start_new_session=True,
             env=steam.launch_environment(),
         )
+
+    @Slot(str, str, result=int)
+    def installedIndex(self, app_id, name):
+        """Where an app is in the app list (-1 if not installed), however it was
+        installed: deb, Flatpak or snap (0.6.31: Brave's deb wasn't found)."""
+        try:
+            return installed_apps.find_installed(getattr(self, "_list", []), app_id, name)
+        except Exception:
+            return -1
 
     @Slot(str, result=str)
     def launch(self, desktop_id):

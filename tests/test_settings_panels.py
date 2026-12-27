@@ -157,7 +157,9 @@ def test_unknown_desktop_gets_no_buttons(zorin):
 
 def test_tables_are_complete_and_only_use_known_pages():
     for desktop, table in sp.PAGES.items():
-        assert set(table) == set(sp.SETTINGS_PAGES), desktop
+        # Every page but Sharing is on every desktop (Linux Mint has no Sharing module).
+        assert set(table) | {"sharing"} == set(sp.SETTINGS_PAGES), desktop
+    assert "sharing" in sp.PAGES[sp.GNOME]
     for kind, page in sp.DEVICE_SETTINGS.items():
         assert page is None or page in sp.SETTINGS_PAGES, kind
     assert sp.DEVICE_SETTINGS["storage"] is None          # Drives page comes later

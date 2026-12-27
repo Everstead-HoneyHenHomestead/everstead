@@ -41,6 +41,8 @@ SETTINGS_PAGES: dict[str, str] = {
     "background": "Desktop Background",
     "keyboard": "Keyboard",
     "mouse": "Mouse & Touchpad",
+    "notifications": "Notifications",
+    "sharing": "Sharing",
 }
 
 # Kind of device (from the Devices page) -> settings page id.
@@ -97,6 +99,8 @@ PAGES: dict[str, dict[str, Page]] = {
         "background": _gnome("background"),
         "keyboard": _gnome("keyboard"),
         "mouse": _gnome("mouse"),
+        "notifications": _gnome("notifications"),
+        "sharing": _gnome("sharing"),
     },
     CINNAMON: {
         "display": _cinnamon("display"),
@@ -109,6 +113,7 @@ PAGES: dict[str, dict[str, Page]] = {
         "background": _cinnamon("backgrounds"),
         "keyboard": _cinnamon("keyboard"),
         "mouse": _cinnamon("mouse"),
+        "notifications": _cinnamon("notifications"),   # Mint has no Sharing module
     },
     COSMIC: {
         "display": _cosmic("display"),
@@ -121,6 +126,7 @@ PAGES: dict[str, dict[str, Page]] = {
         "background": _cosmic("wallpaper"),
         "keyboard": _cosmic("keyboard"),
         "mouse": _cosmic("mouse"),
+        "notifications": _cosmic("notifications"),
     },
 }
 

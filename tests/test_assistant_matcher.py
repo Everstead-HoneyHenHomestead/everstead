@@ -260,6 +260,26 @@ REWORDINGS = {
         "can I make the desktop look like windows",
         "I want a windows style taskbar and start menu",
     ],
+    "notifications": [
+        "how do I stop all these notifications",
+        "turn on do not disturb mode",
+        "too many alerts popping up",
+    ],
+    "pause_updates": [
+        "how can I pause updates",
+        "turn off automatic updates please",
+        "stop updates",
+    ],
+    "stop_sharing": [
+        "how do I stop sharing my screen",
+        "turn off screen sharing",
+        "stop sharing",
+    ],
+    "sound_volume": [
+        "how do I mute the sound",
+        "turn the volume down",
+        "the sound is too loud",
+    ],
     "close_app": [
         "Firefox is not responding",
         "my program is frozen and stuck",

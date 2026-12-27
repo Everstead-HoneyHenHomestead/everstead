@@ -195,6 +195,10 @@ def drive(app):
         steps["risky note"] = bool(visible("testerRisky"))
         real_click("testerSkipGroup")
         steps["after skipping shield"] = text_of("testerStepNumber")
+        bar = visible("testerFinishBar")
+        steps["finish bar"] = bool(bar) and bar[0].property("text")
+        steps["finish bar on screen"] = bool(bar) and 0 <= bar[0].mapToItem(window.contentItem(), 0, 0).y() \
+            and bar[0].mapToItem(window.contentItem(), 0, 0).y() + bar[0].height() <= window.height()
         # Like a person: scroll to the very end of the guide, then click Finish.
         flick = visible("testerScroll")[0].property("contentItem")
         flick.setProperty("contentY", max(0, flick.property("contentHeight") - flick.property("height")))
@@ -220,6 +224,7 @@ def drive(app):
         QTest.qWait(300)
         steps["finish message"] = text_of("testerFinishMessage")
         steps["counts"] = text_of("testerCounts")
+        steps["finish after saving"] = [text_of("testerFinish"), text_of("testerFinishBar")]
         steps["changes run"] = list(started)
         steps["modal windows"] = modal[:]
         guard.stop()

@@ -520,6 +520,9 @@ def test_the_real_window_with_the_testers_guide(tmp_path_factory, stick):
     assert steps["finish error"] in (None, "")
     # Dec 14: scrolled to the end, Finish opened its review off screen.
     assert steps["review on screen"] == [True, True]
+    # Finish is always on screen and always says Finish (0.6.31).
+    assert steps["finish bar"] == "Finish and save the results" and steps["finish bar on screen"] is True
+    assert steps["finish after saving"] == ["Finish and save the results"] * 2
     assert steps["finish message"].startswith("Done. The results are in the hand-off folder")
     assert steps["counts"].startswith("1 passed · 1 failed · 5 skipped")
     assert steps["changes run"] == [] and steps["modal windows"] == []

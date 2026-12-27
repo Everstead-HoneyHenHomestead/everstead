@@ -418,7 +418,8 @@ def test_real_processes_close_when_asked_or_are_forced():
 
 
 def test_stop_updates_gives_the_updates_answer(home):
-    assert home("stop updates")["intentId"] == "updates"
+    # 0.6.31: its own "pause updates" answer, never the running-apps list.
+    assert home("stop updates")["intentId"] == "pause_updates"
 
 
 @pytest.mark.parametrize("question", ["close software and updates", "kill updates", "quit settings"])

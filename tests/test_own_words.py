@@ -197,4 +197,4 @@ def test_stop_a_thing_is_never_the_close_card_with_the_model(ask, question, not_
 
 def test_stop_updates_gives_the_updates_answer_with_the_model(ask):
     answer = ask("stop updates")
-    assert (answer["intentId"], answer["confident"]) == ("updates", True)
+    assert (answer["intentId"], answer["confident"]) == ("pause_updates", True)       # 0.6.31

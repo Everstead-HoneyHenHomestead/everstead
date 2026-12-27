@@ -1,5 +1,15 @@
 # Everstead release notes
 
+## 0.6.31 (Dec 27, 2026): notifications, pausing updates, Brave found
+
+- **Notifications:** "stop notifications", "turn off pop-ups", "too many alerts" or "do not disturb" explains Do Not Disturb, and how to turn off one app's alerts, with an Open Notifications settings button.
+- **Pausing updates:** "stop updates" or "pause updates" explains that it's safer to pause or delay updates than to turn them off, with a button to your system's update settings.
+- **The updates answer** now matches what Everstead found: "Your computer is up to date" when nothing is waiting, "Updates are waiting" when something is.
+- **Unclear noise:** "stop the noise" or "it's so loud" offers two choices: "Quiet a loud fan" and "Turn the sound down or mute". "The fan is loud" and "mute sound" still go straight to their answer.
+- **Stop sharing:** a short answer for screen sharing in calls, Settings → Sharing, and Privacy.
+- **Apps found however they were installed:** Brave (and other apps) installed as a .deb, Flatpak or snap now counts as installed, so "open brave" no longer offers "Get Brave".
+- **Tester's guide:** "Finish and save the results" is always on screen, at the bottom with Pass / Fail / Skip, and the question box is now "Ask a question".
+
 ## 0.6.30 (Dec 27, 2026): close-app fixes, Everstead everywhere
 
 - **Close an app:** no more process counts (Firefox with 3 windows said "2 copies"). The card now says Everstead will close all of the app's windows.

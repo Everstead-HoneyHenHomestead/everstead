@@ -109,18 +109,11 @@ Rectangle {
     // this name: the system's own package may use another id (LibreOffice is
     // libreoffice-startcenter.desktop on Ubuntu). Null if it isn't installed.
     function installedById(appId, name) {
-        var wanted = [appId, appId + ".desktop"]
-        var byName = null
-        var lowered = (name || "").toLowerCase()
-        for (var j = 0; j < applications.length; j++) {
-            var installs = applications[j].installations || []
-            for (var k = 0; k < installs.length; k++)
-                if (wanted.indexOf(installs[k].desktop_id) >= 0)
-                    return applications[j]
-            if (!byName && lowered.length > 0 && (applications[j].name || "").toLowerCase() === lowered)
-                byName = applications[j]
-        }
-        return byName
+        // Read "applications" here so bindings update after installing (0.6.31:
+        // the match itself is in Python, for deb, Flatpak and snap alike).
+        var count = applications.length
+        var index = applicationLauncher.installedIndex(appId || "", name || "")
+        return index >= 0 && index < count ? applications[index] : null
     }
 
     // Its details page in Install apps (found in the catalogs on this computer;

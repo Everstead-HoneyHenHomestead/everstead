@@ -200,7 +200,7 @@
         "outdated",
         "security"
       ],
-      "answer": "Here's what's waiting. Everstead can check for new updates, and make a restore point before it opens your system's own update tool, where you install them.",
+      "answer": "Everstead is checking for waiting updates. It can check for new ones, and make a restore point before it opens your system's own update tool, where you install them.",
       "checks": [
         "updates"
       ],
@@ -1011,6 +1011,103 @@
         "If it's still running after about 5 seconds, you can choose Force close.",
         "Open it again from Applications when you're ready."
       ]
+    },
+    {
+      "id": "notifications",
+      "phrases": [
+        "stop notifications",
+        "turn off notifications",
+        "do not disturb",
+        "too many alerts",
+        "turn off pop-ups",
+        "stop notification sounds"
+      ],
+      "keywords": [
+        "notifications",
+        "notification",
+        "alerts",
+        "popups",
+        "disturb",
+        "banners"
+      ],
+      "answer": "To pause all notifications, turn on Do Not Disturb: click the clock or the corner of the screen and switch it on, or use the switch at the top of Settings → Notifications. Turn it off the same way. To stop alerts from just one app, choose that app in Settings → Notifications and switch it off.",
+      "steps": [
+        "Do Not Disturb hides pop-ups until you turn it off. You can still see them in the notification list.",
+        "For one app: Settings → Notifications, choose the app, then turn off its notifications.",
+        "Pop-ups from a website? Turn them off in your web browser's settings for that site."
+      ],
+      "panel": "notifications"
+    },
+    {
+      "id": "pause_updates",
+      "phrases": [
+        "stop updates",
+        "pause updates",
+        "turn off automatic updates",
+        "stop automatic updates",
+        "disable updates",
+        "updates keep popping up"
+      ],
+      "keywords": [
+        "pause",
+        "stop",
+        "disable",
+        "automatic",
+        "updates",
+        "turn"
+      ],
+      "answer": "Updates fix security holes, so it's safest to pause or delay them rather than turn them off. You can choose how often your computer checks for updates, and whether it installs security updates by itself, in your system's update settings. Everstead never installs updates without asking you.",
+      "steps": [
+        "Open your update settings below (Software & Updates → Updates, or Update Manager → Preferences on Linux Mint).",
+        "Set \"Check for updates\" to weekly or every two weeks, rather than Never.",
+        "Keep security updates on: they protect you when you're online.",
+        "When you're ready, ask Everstead \"check for updates\"."
+      ],
+      "apps": [
+        "software-properties-gtk.desktop",
+        "mintupdate.desktop",
+        "org.gnome.Software.desktop"
+      ]
+    },
+    {
+      "id": "stop_sharing",
+      "phrases": [
+        "stop sharing",
+        "stop sharing my screen",
+        "turn off screen sharing",
+        "stop file sharing",
+        "turn off remote desktop",
+        "who can see my screen"
+      ],
+      "keywords": [
+        "sharing",
+        "share",
+        "shared"
+      ],
+      "answer": "To stop sharing your screen in a video call, click Stop sharing in that app (Zoom, Teams, Meet). To stop this computer sharing its screen, files or remote desktop with other computers, open Settings → Sharing and turn them off. To see which apps can use your camera, microphone or location, open Privacy.",
+      "panel": "sharing",
+      "page": "privacy"
+    },
+    {
+      "id": "sound_volume",
+      "phrases": [
+        "mute sound",
+        "turn the sound down",
+        "turn the volume down",
+        "the sound is too loud",
+        "mute my computer",
+        "turn down the volume"
+      ],
+      "keywords": [
+        "mute",
+        "volume",
+        "quieter",
+        "down",
+        "loud",
+        "sound"
+      ],
+      "answer": "To turn the sound down or mute it, click the speaker icon in the corner of the screen and move the slider, or use your keyboard's volume and mute keys. Settings → Sound lets you set the volume for each app.",
+      "panel": "sound"
     }
   ]
 }

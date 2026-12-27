@@ -519,6 +519,48 @@ def linux_word_match(word: "linux_words.Word", intents: Sequence[Intent]) -> Mat
     return Match(meaning, 1.0, True)
 
 
+# "stop the noise", "it's so loud": the fan or the sound? (0.6.31) Clear ones
+# ("the fan is loud", "mute sound") go straight to their answer instead.
+NOISE_WORDS = frozenset("noise noises noisy loud louder racket din quiet quieter".split())
+FAN_WORDS = frozenset("fan fans whirring whirr hum humming buzz buzzing hot heat overheating rattling clicking".split())
+SOUND_WORDS = frozenset("""sound sounds volume speaker speakers music video videos audio mute muted headphones
+song songs youtube film movie notification notifications beep beeping""".split())
+NOISE_CHOICES = (
+    ("too_hot", "Quiet a loud fan", "the fan is loud"),
+    ("sound_volume", "Turn the sound down or mute", "turn the sound down"),
+)
+
+
+def noise_choices(question: str, intents: Sequence[Intent]) -> list[dict] | None:
+    """The two "Closest matches" for an unclear noise question, or None."""
+    words = set(re.findall(r"[a-z]+", normalise(question)))
+    if not words & NOISE_WORDS or words & (FAN_WORDS | SOUND_WORDS | {"mode", "focus", "disturb"}):
+        return None
+    by_id = {i.id: i for i in intents}
+    if not all(key in by_id for key, _label, _question in NOISE_CHOICES):
+        return None
+    return [{"key": "intent:" + key, "label": label, "question": asked, "page": "", "app": ""}
+            for key, label, asked in NOISE_CHOICES]
+
+
+UPDATES_TAIL = ("Everstead can check for new updates, and make a restore point before it opens your "
+                "system's own update tool, where you install them.")
+
+
+def updates_lead(results: Sequence[dict]) -> str:
+    """The updates answer's first words, matching what the check found (0.6.31:
+    it said "Here's what's waiting" when nothing was)."""
+    found = next((r for r in results if r.get("id") == "updates"), None)
+    status = (found or {}).get("status", "")
+    if status == "ok":
+        return "Your computer is up to date: no updates are waiting."
+    if status in ("attention", "problem"):
+        return "Updates are waiting."
+    if status == "unknown":
+        return "Everstead couldn't check for updates just now."
+    return "Checking for waiting updates…"
+
+
 def windows_app_answer(windows: dict) -> dict:
     """The parts of an answer that change for a Windows app's name."""
     return {
@@ -861,6 +903,12 @@ class AssistantService(QObject):
                     if close_app is not None:
                         match = Match(close_app, 1.0, True)
                         return send()
+            # "stop the noise": the fan or the sound? Both, as Closest matches (0.6.31).
+            if not (match.intent is not None and match.score >= 1.0):
+                noise = noise_choices(question, self.intents())
+                if noise:
+                    match = Match(None, 0.5, False)
+                    return send(choices={"closest": noise})
             # A task word first ("photos" is the picture viewer, never Windows Photos),
             # unless the question is one of an answer's own phrases word for word
             # ("do i need the terminal" is the No-Terminal answer, not Open Terminal; 0.6.27).
@@ -1035,4 +1083,9 @@ class AssistantService(QObject):
         else:
             self._check_results = []
         self._offered = offered_actions(self._answer, self._check_results)
+        if self._answer.get("intentId") == "updates" and self._answer.get("confident"):
+            text = f"{updates_lead(self._check_results)} {UPDATES_TAIL}"
+            if text != self._answer.get("answer"):
+                self._answer["answer"] = text
+                self.answerChanged.emit()
         self.checksChanged.emit()

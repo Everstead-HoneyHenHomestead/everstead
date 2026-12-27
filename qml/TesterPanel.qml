@@ -395,7 +395,7 @@ Rectangle {
                 spacing: 6
 
                 Label {
-                    text: "Ask the developer a question"
+                    text: "Ask a question"
                     font.pixelSize: 16
                     font.weight: Font.DemiBold
                     color: horizonTheme.textStrong
@@ -457,7 +457,8 @@ Rectangle {
 
                 Button {
                     objectName: "testerFinish"
-                    text: tester.finished ? "Save the results again" : "Finish and save the results"
+                    // Always this text (0.6.31): after saving, it used to stop saying Finish.
+                    text: "Finish and save the results"
                     onClicked: {
                         // Open the review first: if building the log fails, the review
                         // (with the error) is still shown, never "nothing happened".
@@ -697,6 +698,18 @@ Rectangle {
                         text: "Skip"
                         Layout.fillWidth: true
                         onClicked: if (panel.settled()) tester.mark("skip", noteField.text)
+                    }
+                }
+
+                // Always on screen (0.6.31): Finish never scrolls away.
+                Button {
+                    objectName: "testerFinishBar"
+                    Layout.fillWidth: true
+                    text: "Finish and save the results"
+                    onClicked: {
+                        tester.clearError()
+                        panel.showFinish = true
+                        finishText.text = tester.finishPreview()
                     }
                 }
                 RowLayout {
