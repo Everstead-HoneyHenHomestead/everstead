@@ -523,6 +523,15 @@ def test_the_real_window_with_the_testers_guide(tmp_path_factory, stick):
     # Finish is always on screen and always says Finish (0.6.31).
     assert steps["finish bar"] == "Finish and save the results" and steps["finish bar on screen"] is True
     assert steps["finish after saving"] == ["Finish and save the results"] * 2
+    # 0.6.32: after saving, the bar's Finish is still on screen with the same label
+    # (also after going back), the review page is solid and its checkbox label wraps.
+    assert steps["bar during review"] == [True, "Finish and save the results"]
+    assert steps["finish after going back"] == "Finish and save the results"
+    assert steps["finish bar on screen after saving"] is True
+    assert steps["review alpha"] == 1.0
+    truncated, fits, _lines = steps["include label"]
+    assert truncated is False and fits is True, steps["include label"]
+    assert steps["second save"].startswith("Done. The results are in the hand-off folder"), steps["second save"]
     assert steps["finish message"].startswith("Done. The results are in the hand-off folder")
     assert steps["counts"].startswith("1 passed · 1 failed · 5 skipped")
     assert steps["changes run"] == [] and steps["modal windows"] == []
@@ -619,3 +628,16 @@ def test_the_tester_guide_names_everstead_s_files():               # Dec 23 (0.6
     commands = [step.get("terminal", "") for group in plan["groups"] for step in group["steps"]]
     assert "dpkg -s everstead | grep Version" in commands
     assert not any("horizon" in command for command in commands)
+
+
+def test_finish_page_is_solid_keeps_the_bar_and_wraps_its_checkbox():
+    """0.6.32: the guide showed through the Finish page, the page hid the bar's
+    Finish button after saving, and the checkbox label was cut off."""
+    qml = (ROOT / "qml" / "TesterPanel.qml").read_text()
+    start = qml.index('objectName: "testerFinishReview"')
+    review = qml[start:qml.index("ColumnLayout", start)]
+    assert "color: horizonTheme.overlay" in review and "anchors.bottom: bottomBar.top" in review
+    assert "anchors.fill: parent" not in review
+    start = qml.index('objectName: "testerIncludeNotUnderstood"')
+    checkbox = qml[start:qml.index("onToggled", start)]
+    assert "contentItem: Label" in checkbox and "wrapMode: Text.WordWrap" in checkbox

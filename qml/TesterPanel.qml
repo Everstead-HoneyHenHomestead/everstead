@@ -485,13 +485,18 @@ Rectangle {
     // Finish: the review covers the whole guide (Dec 14: shown below the
     // panel's end it was off screen, so Finish seemed to do nothing). The buttons
     // are at the top, so they're always visible; the log scrolls underneath.
+    // 0.6.32: a solid fill (the guide showed through it), and it stops above the
+    // bottom bar, so "Finish and save the results" stays on screen after saving.
     Rectangle {
         objectName: "testerFinishReview"
-        anchors.fill: parent
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: bottomBar.top
         anchors.margins: 1
         visible: panel.showFinish
         z: 10
-        color: horizonTheme.surface
+        color: horizonTheme.overlay
 
         ColumnLayout {
             anchors.fill: parent
@@ -519,6 +524,16 @@ Rectangle {
                 Layout.fillWidth: true
                 text: "Include the questions Everstead didn't understand"
                 checked: false
+                // Wraps instead of being cut off in the narrow guide (0.6.32).
+                contentItem: Label {
+                    objectName: "testerIncludeNotUnderstoodLabel"
+                    text: includeNotUnderstood.text
+                    leftPadding: includeNotUnderstood.indicator.width + includeNotUnderstood.spacing
+                    verticalAlignment: Text.AlignVCenter
+                    wrapMode: Text.WordWrap
+                    color: horizonTheme.text
+                    font: includeNotUnderstood.font
+                }
                 onToggled: {
                     tester.setIncludeNotUnderstood(checked)
                     if (checked)

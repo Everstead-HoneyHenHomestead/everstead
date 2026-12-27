@@ -225,6 +225,37 @@ def drive(app):
         steps["finish message"] = text_of("testerFinishMessage")
         steps["counts"] = text_of("testerCounts")
         steps["finish after saving"] = [text_of("testerFinish"), text_of("testerFinishBar")]
+        shots = os.environ.get("HORIZON_TESTER_SHOTS", "")
+        if shots:
+            window.grabWindow().save(os.path.join(shots, "after_save.png"))
+        # 0.6.32: still on the review page, the bar's Finish is on screen with its label,
+        # the page is solid, and the checkbox label wraps rather than being cut off.
+        steps["bar during review"] = [on_screen("testerFinishBar"), text_of("testerFinishBar")]
+        review = visible("testerFinishReview")[0]
+        steps["review alpha"] = review.property("color").alphaF()
+        label = visible("testerIncludeNotUnderstoodLabel")[0]
+        steps["include label"] = [label.property("truncated"),
+                                  label.property("contentWidth") <= label.width() + 1,
+                                  label.property("lineCount")]
+        # Save again after more steps: the bar's Finish opens the review once more.
+        real_click("testerFinishBar")
+        QTest.qWait(300)
+        real_click("testerSaveResults")
+        # Wait for the save itself (a busy computer can take longer than a second).
+        for _ in range(150):
+            QTest.qWait(100)
+            message = text_of("testerFinishMessage") or ""
+            if message.startswith("Done") or message.startswith("Everstead couldn"):
+                break
+        tester.flush()
+        QTest.qWait(300)
+        steps["second save"] = text_of("testerFinishMessage")
+        real_click("testerFinishBack")
+        QTest.qWait(300)
+        steps["finish after going back"] = text_of("testerFinishBar")
+        steps["finish bar on screen after saving"] = on_screen("testerFinishBar")
+        if shots:
+            window.grabWindow().save(os.path.join(shots, "after_back.png"))
         steps["changes run"] = list(started)
         steps["modal windows"] = modal[:]
         guard.stop()

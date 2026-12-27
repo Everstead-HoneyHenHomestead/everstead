@@ -1,5 +1,11 @@
 # Everstead release notes
 
+## 0.6.32 (Dec 27, 2026): tester's Finish page
+
+- **Finish always there:** the Finish page no longer covers the bottom bar, so "Finish and save the results" stays on screen after saving, ready to save again after more steps.
+- **Solid Finish page:** the guide's text no longer shows through behind it.
+- **Checkbox label wraps:** "Include the questions Everstead didn't understand" is no longer cut off.
+
 ## 0.6.31 (Dec 27, 2026): notifications, pausing updates, Brave found
 
 - **Notifications:** "stop notifications", "turn off pop-ups", "too many alerts" or "do not disturb" explains Do Not Disturb, and how to turn off one app's alerts, with an Open Notifications settings button.
