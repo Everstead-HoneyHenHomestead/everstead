@@ -31,6 +31,13 @@ Rectangle {
     property bool showsRecovery: confident && answer.intentId === "app_not_opening"
     // "close Firefox", "app frozen": the Close-an-app card (0.6.29).
     property bool showsCloser: confident && answer.intentId === "close_app"
+    // Offer the Ctrl+Alt+Del shortcut only where it works and while it's off (0.6.38).
+    property bool ctrlAltDelOffer: typeof ctrlAltDel !== "undefined" && ctrlAltDel.status.available === true
+        && ctrlAltDel.status.on !== true
+    property var shownActions: assistant.offeredActions.filter(function(id) {
+        return id !== "ctrl_alt_del_on" || panel.ctrlAltDelOffer
+    })
+    onShowsCloserChanged: if (showsCloser && typeof ctrlAltDel !== "undefined") ctrlAltDel.refresh()
     // "where's my usb", "eject the dvd": the drive card (0.6.33).
     readonly property var driveModes: ({ "usb_where": "where", "usb_eject": "eject", "usb_read_only": "readOnly",
                                          "usb_not_showing": "notShowing", "usb_format": "format",
@@ -642,6 +649,20 @@ Rectangle {
                 technical: panel.technical
             }
 
+            // Ctrl+Alt+Del like on Windows (tester, Dec 27, 0.6.38): the button is
+            // below, under "What Everstead can do", with its approval card.
+            Label {
+                objectName: "ctrlAltDelTip"
+                visible: panel.showsCloser && panel.ctrlAltDelOffer
+                Layout.fillWidth: true
+                Layout.leftMargin: 22
+                Layout.rightMargin: 22
+                text: "Tip: you can make Ctrl+Alt+Del work like on Windows, so it opens this list."
+                font.pixelSize: 14
+                color: horizonTheme.secondary
+                wrapMode: Text.WordWrap
+            }
+
             AppRecoveryCard {
                 visible: panel.showsRecovery
                 Layout.fillWidth: true
@@ -654,7 +675,7 @@ Rectangle {
             Label {
                 Layout.leftMargin: 22
                 Layout.topMargin: 4
-                visible: panel.confident && assistant.offeredActions.length > 0
+                visible: panel.confident && panel.shownActions.length > 0
                 text: "What Everstead can do"
                 font.pixelSize: 16
                 font.weight: Font.DemiBold
@@ -662,7 +683,7 @@ Rectangle {
             }
 
             Repeater {
-                model: panel.confident ? assistant.offeredActions : []
+                model: panel.confident ? panel.shownActions : []
 
                 delegate: Rectangle {
                     id: actionRow

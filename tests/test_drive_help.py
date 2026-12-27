@@ -447,7 +447,7 @@ def test_home_eject_of_a_busy_stick_in_the_window(tmp_path_factory):
     """0.6.34: a Terminal open in the stick. Eject explains, names it, and sends
     nothing at all to the drive."""
     steps = _run_window(tmp_path_factory, busy=True)
-    assert steps["intent"] == "usb_eject" and steps["button"] == "Eject"
+    assert steps["intent"] == "usb_eject" and steps["button"] == "Safely remove"   # USB says "Safely remove" (0.6.38)
     assert steps["result"].startswith("Something is still using this drive: a Terminal window.")
     assert "safe" not in steps["result"] and steps["calls"] == []
 

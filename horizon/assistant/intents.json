@@ -501,6 +501,56 @@
       "help_topic": "Finding your way around Everstead"
     },
     {
+      "id": "dual_boot",
+      "phrases": [
+        "how do i dual boot",
+        "can i keep windows and linux",
+        "install linux alongside windows",
+        "can i have windows and zorin on the same computer",
+        "dual boot windows and linux",
+        "can i still use windows too"
+      ],
+      "keywords": [
+        "dual",
+        "boot",
+        "alongside",
+        "both"
+      ],
+      "answer": "Yes. You can keep Windows and install {distro} next to it, then choose which one to use each time the computer starts. The installer does the hard part for you.",
+      "steps": [
+        "Back up your files first, to a USB drive or online. Installing next to Windows changes how the disk is divided, and if anything goes wrong your files are safe.",
+        "If Windows uses BitLocker, write down its recovery key before you start.",
+        "Start the computer from the {distro} USB stick and open the installer.",
+        "When it asks how to install, choose the option to install it alongside Windows. Windows and its files stay.",
+        "From then on, a menu at startup lets you choose Windows or {distro}."
+      ],
+      "link": {
+        "text": "Open the official installation guide (opens your browser)",
+        "url": "https://ubuntu.com/tutorials/install-ubuntu-desktop"
+      },
+      "link_by_distro": {
+        "Zorin": {
+          "text": "Open Zorin OS's installation guide (opens your browser)",
+          "url": "https://help.zorin.com/docs/getting-started/install-zorin-os/"
+        },
+        "Mint": {
+          "text": "Open Linux Mint's installation guide (opens your browser)",
+          "url": "https://linuxmint-installation-guide.readthedocs.io/en/latest/"
+        },
+        "Pop": {
+          "text": "Open Pop!_OS's installation guide (opens your browser)",
+          "url": "https://support.system76.com/articles/install-pop/"
+        },
+        "Ubuntu": {
+          "text": "Open Ubuntu's installation guide (opens your browser)",
+          "url": "https://ubuntu.com/tutorials/install-ubuntu-desktop"
+        }
+      },
+      "answer_by_distro": {
+        "Zorin": "Yes. You can keep Windows and install Zorin OS next to it, then choose which one to use each time the computer starts. Zorin OS's installer does the hard part for you: on its \"Installation type\" screen, choose \"Install Zorin OS alongside\" Windows."
+      }
+    },
+    {
       "id": "open_settings",
       "phrases": [
         "open settings",
@@ -905,6 +955,53 @@
       }
     },
     {
+      "id": "other_games",
+      "phrases": [
+        "how do i play a non-steam game",
+        "how do i play games that aren't on steam",
+        "can i play my epic games",
+        "how do i play gog games",
+        "how do i play battle.net games",
+        "can i play a windows game that isn't on steam"
+      ],
+      "keywords": [
+        "epic",
+        "gog",
+        "battle.net",
+        "battlenet",
+        "heroic",
+        "lutris",
+        "non-steam",
+        "launcher"
+      ],
+      "answer": "Many can. For games from other stores, use a free game launcher: Heroic for Epic, GOG and Amazon games, Lutris for Battle.net, EA, Ubisoft and others, and Bottles for other Windows games. Before you buy or install a game, check it on ProtonDB. Online games with anti-cheat often don't work on Linux, because their makers block it (Fortnite and Valorant, for example).",
+      "steps": [
+        "Get Heroic, Lutris or Bottles below. Everstead shows what each can access and asks before installing.",
+        "Epic, GOG or Amazon: open Heroic, sign in to your store account, and your games are listed there.",
+        "Battle.net, EA app or Ubisoft Connect: open Lutris, search for the launcher, and install it.",
+        "A Windows game you have as a setup file (.exe): open Bottles, make a Gaming bottle, and run the setup file in it.",
+        "Check the game on ProtonDB first. \"Platinum\" and \"Gold\" mean it plays well."
+      ],
+      "get_apps": [
+        {
+          "id": "com.heroicgameslauncher.hgl",
+          "name": "Heroic Games Launcher"
+        },
+        {
+          "id": "net.lutris.Lutris",
+          "name": "Lutris"
+        },
+        {
+          "id": "com.usebottles.bottles",
+          "name": "Bottles"
+        }
+      ],
+      "link": {
+        "text": "Check a game on ProtonDB (opens your browser)",
+        "url": "https://www.protondb.com"
+      }
+    },
+    {
       "id": "no_terminal",
       "phrases": [
         "do i have to use the terminal",
@@ -1010,6 +1107,9 @@
         "Choose the app, then Close. Everstead asks it to close, like clicking its ×.",
         "If it's still running after about 5 seconds, you can choose Force close.",
         "Open it again from Applications when you're ready."
+      ],
+      "actions": [
+        "ctrl_alt_del_on"
       ]
     },
     {
@@ -1158,6 +1258,27 @@
         "Plug the drive in. After a few seconds it shows on the left of My Files.",
         "It's also on Everstead's Devices page, under Drives."
       ]
+    },
+    {
+      "id": "drive_letters",
+      "phrases": [
+        "where is my c drive",
+        "why can't i see my c: drive",
+        "where is my d drive",
+        "what happened to my drive letters"
+      ],
+      "keywords": [
+        "c:",
+        "d:"
+      ],
+      "answer": "Linux doesn't use drive letters like C: or D:. Your own files are in your Home folder, in Documents, Pictures, Downloads, Music and Videos. Other drives and USB sticks show on the left of Files, in its sidebar.",
+      "steps": [
+        "Open My Files (or the Files app). It starts in your Home folder: that's where your files are, like C:\\Users\\you on Windows.",
+        "Other drives, USB sticks and memory cards are listed on the left, in the sidebar. Click one to open it.",
+        "Everstead's Drives page shows every drive too, with Open and Safely remove.",
+        "Files you had on Windows aren't copied here by themselves. If they're still on your old drive, plug it in and they show in the sidebar."
+      ],
+      "page": "myFiles"
     },
     {
       "id": "usb_eject",

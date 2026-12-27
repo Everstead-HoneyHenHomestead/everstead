@@ -198,12 +198,23 @@ Page {
     // 0.6.34: only once the page has finished loading (started while it was still
     // being built, the check's answer was missed and the Format window never opened).
     property string formatOnOpen: ""
+    // Devices → Storage's Safely remove (0.6.38): the drive's device name ("sdb").
+    property string removeOnOpen: ""
     property bool pageReady: false
     function startFormatOnOpen() {
         pageReady = true
+        var cards = driveService.cards || []
+        if (removeOnOpen) {
+            for (var r = 0; r < cards.length; r++) {
+                if (cards[r].device === removeOnOpen && cards[r].canRemove) {
+                    removeOnOpen = ""
+                    safelyRemove(cards[r])
+                    return
+                }
+            }
+        }
         if (!formatOnOpen)
             return
-        var cards = driveService.cards || []
         for (var i = 0; i < cards.length; i++) {
             if (cards[i].path === formatOnOpen && cards[i].canFormat) {
                 formatOnOpen = ""

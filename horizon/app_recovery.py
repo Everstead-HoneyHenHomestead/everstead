@@ -219,7 +219,7 @@ class AppRecoveryService(QObject):
         base = ap.identity_for(info["desktopId"], entry.get("exec", ""))
         identity = ap.AppIdentity(
             desktop_id=base.desktop_id, program=base.program, flatpak_id=base.flatpak_id,
-            snap_name=base.snap_name, extra_ids=tuple(i for i in info["otherIds"] if i),
+            snap_name=base.snap_name, folder=base.folder, extra_ids=tuple(i for i in info["otherIds"] if i),
         )
         return identity, entry
 

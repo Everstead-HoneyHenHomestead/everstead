@@ -46,6 +46,9 @@ class Task:
     tip: str = ""                     # said whether or not an app is found
     note: str = ""                    # said after the answer, always
     app_tips: tuple[tuple[str, str], ...] = ()   # (desktop id, where to look in that app)
+    # Names that mean this task wherever they are in the question ("does norton
+    # work on linux", "download malwarebytes"; 0.6.38). Only distinctive names.
+    brands: tuple[str, ...] = ()
 
 
 TASKS: tuple[Task, ...] = (
@@ -169,8 +172,14 @@ TASKS: tuple[Task, ...] = (
          page="health", tip="Linux doesn't need defragmenting: it keeps files tidy by itself. Everstead's Health "
                             "page shows how much space you have."),
     Task("antivirus", ("antivirus", "anti virus", "windows defender", "defender", "virus scan", "virus scanner"), "",
-         page="health", tip="Windows viruses can't run on Linux. Keep your updates on and get apps from Install apps, "
-                            "and your computer stays safe. Health shows whether updates are waiting."),
+         page="health", tip="Windows viruses can't run on Linux, so Windows security programs (Malwarebytes, Norton, "
+                            "McAfee and the like) aren't needed here, and most don't run. Keep your updates on and "
+                            "get apps from Install apps, and your computer stays safe. Health shows whether updates "
+                            "are waiting.",
+         # Windows security programs (tester, Dec 27, 0.6.38: "malwarebytes" gave Closest matches).
+         brands=("malwarebytes", "malware bytes", "norton", "norton 360", "mcafee", "mc afee", "avast", "avg",
+                 "kaspersky", "bitdefender", "bit defender", "windows defender", "microsoft defender", "eset",
+                 "avira", "webroot", "trend micro", "sophos", "panda antivirus", "total av", "totalav")),
     Task("power", ("shut down", "shutdown", "turn off", "power off", "restart", "reboot", "log out", "sign out",
                    "log off"), "",
          tip="Click the power icon at the corner of the taskbar (the system menu) to restart, shut down or "
@@ -197,6 +206,11 @@ def task_for(question: str) -> Task | None:
     words = re.findall(r"[a-z0-9]+", normalise(question))
     if not words or len(words) > 8:
         return None
+    for task in TASKS:
+        for brand in task.brands:
+            named = brand.split()
+            if any(words[start:start + len(named)] == named for start in range(len(words) - len(named) + 1)):
+                return task
     for task in TASKS:
         for phrase in task.words:
             named = phrase.split()

@@ -816,6 +816,8 @@ def as_cards(snapshot: Snapshot, bases: Sequence[Path], home: Path) -> list[dict
             "status": status(drive),
             "kind": kind_text(drive),
             "removable": drive.removable,
+            # "sdb": the Devices page's Safely remove finds the card by it (0.6.38).
+            "device": drive.block.rsplit("/", 1)[-1] if drive.block else "",
             "system": drive.system,
             "backup": drive.backup,
             "partsText": f"{len(files)} parts" if len(files) > 1 else "",

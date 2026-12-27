@@ -22,6 +22,7 @@ from __future__ import annotations
 import os
 import re
 import shlex
+import shutil
 import signal
 import time
 from dataclasses import dataclass, field
@@ -64,6 +65,7 @@ class ProcessInfo:
     cgroup: str               # the systemd cgroup path
     launched_by: str          # desktop id GLib recorded, or ""
     start_ticks: int          # start time in clock ticks after boot (spots pid reuse)
+    exe_dir: str = ""         # the folder of the running program (/opt/brave.com/brave)
 
 
 @dataclass(frozen=True)
@@ -75,6 +77,8 @@ class AppIdentity:
     flatpak_id: str = ""
     snap_name: str = ""
     extra_ids: tuple[str, ...] = field(default=())
+    # The app's own install folder, when its launcher lives in one (0.6.38).
+    folder: str = ""
 
 
 def _unescape(text: str) -> str:
@@ -82,7 +86,36 @@ def _unescape(text: str) -> str:
     return re.sub(r"\\x([0-9a-fA-F]{2})", lambda m: chr(int(m.group(1), 16)), text)
 
 
-def identity_for(desktop_id: str, exec_line: str = "") -> AppIdentity:
+# Folders many programs share: an app's own folder is never one of these.
+SHARED_FOLDERS = frozenset({
+    "/bin", "/sbin", "/usr/bin", "/usr/sbin", "/usr/local/bin", "/usr/local/sbin", "/usr/games",
+    "/usr/local/games", "/usr/lib", "/usr/lib64", "/usr/libexec", "/usr/lib/x86_64-linux-gnu",
+    "/usr/lib/aarch64-linux-gnu", "/usr/share", "/snap/bin", "/app/bin", "/opt", "/usr/local/lib",
+    "/var/lib/flatpak/exports/bin",
+})
+
+
+def _own_folder(program_path: str) -> str:
+    """The app's own install folder, from its launcher's real place.
+
+    Brave's launcher /usr/bin/brave-browser-stable is a link to the script
+    /opt/brave.com/brave/brave-browser, which starts /opt/brave.com/brave/brave.
+    Brave then files itself under "org.chromium.Chromium" and isn't started with
+    a desktop id, so its folder is the only sure way to know its processes
+    (tester, Dec 27, 0.6.38: Brave stayed running after it was closed).
+    """
+    if not program_path:
+        return ""
+    path = program_path if os.path.isabs(program_path) else (shutil.which(program_path) or "")
+    if not path:
+        return ""
+    folder = os.path.dirname(os.path.realpath(path))
+    if folder in SHARED_FOLDERS or folder.endswith("/.local/bin") or folder.startswith(("/tmp", "/home/")):
+        return ""
+    return folder
+
+
+def identity_for(desktop_id: str, exec_line: str = "", resolve: Callable[[str], str] = _own_folder) -> AppIdentity:
     """Read an app's Exec line (never run) to learn how its processes look."""
     desktop_id = str(desktop_id).removesuffix(".desktop")
     try:
@@ -101,10 +134,16 @@ def identity_for(desktop_id: str, exec_line: str = "") -> AppIdentity:
         flatpak_id = next((w for w in rest if not w.startswith("-")), "")
     if words and words[0].startswith("/snap/bin/"):
         snap_name = program.split(".")[0]
+    folder = ""
     if program in SHARED_PROGRAMS:
         program = ""
+    elif program and not flatpak_id and not snap_name:
+        try:
+            folder = resolve(words[0])
+        except (OSError, ValueError):
+            folder = ""
     return AppIdentity(desktop_id=desktop_id, program=program, flatpak_id=flatpak_id,
-                       snap_name=snap_name)
+                       snap_name=snap_name, folder=folder)
 
 
 LAUNCHER_PARTS = frozenset({"gnome", "cinnamon", "kde", "cosmic", "xfce", "mate", "flatpak", "dbus"})
@@ -159,6 +198,8 @@ def belongs_to(process: ProcessInfo, app: AppIdentity) -> bool:
         return True
     if app.program and app.program in (process.program, process.argv0):
         return True
+    if app.folder and process.exe_dir == app.folder:
+        return True
     # comm keeps 15 characters only.
     return bool(app.program) and not process.program and process.name == app.program[:15]
 
@@ -194,9 +235,11 @@ def read_process(pid: int, proc: Path = PROC) -> ProcessInfo | None:
     if not cmdline or not cmdline[0]:
         return None                                    # kernel threads and zombies
     try:
-        program = os.path.basename(os.readlink(base / "exe")).removesuffix(" (deleted)")
+        exe = os.readlink(base / "exe").removesuffix(" (deleted)")
     except OSError:
-        program = ""
+        exe = ""
+    program = os.path.basename(exe)
+    exe_dir = os.path.dirname(exe) if exe.startswith("/") else ""
     cgroup = _read(base / "cgroup").strip().splitlines()
     cgroup_name = cgroup[-1].split("::", 1)[-1] if cgroup else ""
     launched_by = ""
@@ -207,7 +250,7 @@ def read_process(pid: int, proc: Path = PROC) -> ProcessInfo | None:
     return ProcessInfo(
         pid=pid, ppid=ppid, name=_read(base / "comm").strip(),
         program=program, argv0=os.path.basename(cmdline[0].split(" ")[0]),
-        cgroup=cgroup_name, launched_by=launched_by, start_ticks=start_ticks,
+        cgroup=cgroup_name, launched_by=launched_by, start_ticks=start_ticks, exe_dir=exe_dir,
     )
 
 

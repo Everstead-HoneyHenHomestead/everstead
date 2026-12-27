@@ -14,7 +14,7 @@ if _bundled_libraries.is_dir():
 # Use high-contrast Wayland window decorations for Everstead.
 os.environ.setdefault("QT_WAYLAND_DECORATION", "bradient")
 
-from PySide6.QtCore import QObject, QUrl, Signal
+from PySide6.QtCore import QObject, QTimer, QUrl, Signal
 from PySide6.QtWidgets import QApplication
 from PySide6.QtQml import QQmlApplicationEngine
 from PySide6.QtQuickControls2 import QQuickStyle
@@ -45,6 +45,7 @@ from horizon.health.service import HealthService
 from horizon.actions.runner import ActionRunner
 from horizon.app_recovery import AppRecoveryService
 from horizon.app_closer import AppCloseService
+from horizon.ctrl_alt_del_service import CtrlAltDelService
 from horizon.system import wayland_activation
 from horizon.assistant.assistant import AssistantService
 from horizon.error_explainer import ErrorExplainer
@@ -81,6 +82,9 @@ app.setDesktopFileName(tray_icons.DESKTOP_FILE_NAME)
 start_in_tray = "--tray" in sys.argv[1:]
 # "everstead --tester": the Tester's guide beside the normal app (Dec 14).
 tester_mode = "--tester" in sys.argv[1:]
+# "everstead --close-app": Ctrl+Alt+Del's close-an-app list, when the person
+# turned that on (0.6.38, horizon/system/ctrl_alt_del.py).
+show_close_app = "--close-app" in sys.argv[1:]
 
 project_dir = Path(__file__).resolve().parent
 
@@ -89,7 +93,8 @@ project_dir = Path(__file__).resolve().parent
 instance_server = None
 if single_instance.enabled():
     code_version = single_instance.code_version(project_dir)
-    answer = single_instance.ask_running(code_version, tester=tester_mode)
+    answer = single_instance.ask_running(code_version, tester=tester_mode,
+                                         show="closeApp" if show_close_app else "")
     if answer == "raised":
         sys.exit(0)
     if answer == "busy":
@@ -175,6 +180,8 @@ app_recovery = AppRecoveryService(applications, launch=application_launcher.laun
 app_recovery.historyChanged.connect(action_runner.loadHistory)
 # Close a frozen or stuck app from Home ("close Firefox"; 0.6.29).
 app_closer = AppCloseService(applications, notifier=notification_manager)
+ctrl_alt_del_service = CtrlAltDelService()
+action_runner.actionFinished.connect(ctrl_alt_del_service.actionFinished)
 app_closer.historyChanged.connect(action_runner.loadHistory)
 
 # The Home command bar's Assistant. It only matches questions against a
@@ -232,6 +239,7 @@ app.aboutToQuit.connect(horizon_tray.hide)
 if instance_server is not None:
     # Starting Everstead again while it runs: like a tray click (Health during an alert).
     instance_server.raiseRequested.connect(lambda: horizon_tray.leftClicked("started again"))
+    instance_server.showRequested.connect(horizon_tray.openPage)
     instance_server.quitRequested.connect(horizon_tray.quitRequested.emit)
     app.aboutToQuit.connect(instance_server.close)
 
@@ -379,6 +387,7 @@ engine.rootContext().setContextProperty("privacy", privacy_service)
 engine.rootContext().setContextProperty("welcome", welcome)
 engine.rootContext().setContextProperty("appRecovery", app_recovery)
 engine.rootContext().setContextProperty("appCloser", app_closer)
+engine.rootContext().setContextProperty("ctrlAltDel", ctrl_alt_del_service)
 engine.rootContext().setContextProperty("horizonTray", horizon_tray)
 engine.rootContext().setContextProperty("startInTray", start_in_tray and horizon_tray.available
                                         and not tester_mode)
@@ -394,6 +403,9 @@ if not engine.rootObjects():
 horizon_tray.startupCheck()
 tester.set_window(engine.rootObjects()[0])
 app.aboutToQuit.connect(tester.shutdown)
+if show_close_app:
+    # Started by Ctrl+Alt+Del: open the close-an-app list once the window is up.
+    QTimer.singleShot(0, lambda: horizon_tray.openPage("closeApp"))
 
 exit_code = app.exec()
 

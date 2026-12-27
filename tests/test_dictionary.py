@@ -215,7 +215,7 @@ def test_a_misspelling_says_did_you_mean_and_looks_up_the_right_word(home):
 
 def test_a_correct_spelling(home):
     answer = home("how do you spell necessary")
-    assert answer["answer"] == "“necessary” is spelled correctly."
+    assert answer["answer"] == "That's spelled correctly: necessary"
 
 
 def test_an_unknown_word_with_no_suggestion(home):

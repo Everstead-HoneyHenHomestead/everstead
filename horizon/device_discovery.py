@@ -350,14 +350,21 @@ class DeviceDiscovery(QObject):
 
             status = "In use" if mountpoints else "Not mounted"
 
-            devices.append(
-                self._device(
-                    name,
-                    "{} · {}".format(size, transport.upper()),
-                    status,
-                    "storage",
-                )
+            device = self._device(
+                name,
+                "{} · {}".format(size, transport.upper()),
+                status,
+                "storage",
             )
+            # A USB stick or memory card gets its own Safely remove button
+            # (0.6.38). Never one the computer runs from; the Drives page
+            # checks again before anything is done.
+            system = any(point in ("/", "/boot", "/boot/efi", "/home", "[SWAP]")
+                         for point in mountpoints)
+            removable = drive.get("rm") in (True, 1, "1") or drive.get("tran") in ("usb", "mmc")
+            device["removable"] = bool(removable and not system)
+            device["device"] = str(drive.get("name") or "")
+            devices.append(device)
 
         return devices
 

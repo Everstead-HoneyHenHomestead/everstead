@@ -563,5 +563,52 @@
   "task:files": [
    "computer"
   ]
- }
+ },
+ "task:antivirus": [
+  "malwarebytes",
+  "norton",
+  "mcafee",
+  "avast antivirus",
+  "kaspersky",
+  "bitdefender",
+  "do i need malwarebytes",
+  "can i install norton on linux",
+  "is there avg for linux"
+ ],
+ "intent:drive_letters": [
+  "where is my c drive",
+  "why can't i see my c: drive",
+  "where did all my files go",
+  "where is my d drive",
+  "where is this pc",
+  "where is my computer",
+  "how do i find my c drive",
+  "what happened to my drive letters",
+  "where is the c drive on linux",
+  "linux has no c drive"
+ ],
+ "intent:dual_boot": [
+  "how do i dual boot",
+  "can i keep windows and linux",
+  "install zorin alongside windows",
+  "can i have windows and linux on the same computer",
+  "dual boot windows and zorin",
+  "can i still use windows",
+  "choose windows or linux at startup",
+  "keep windows installed too",
+  "can i go back to windows sometimes",
+  "run windows and linux on one pc"
+ ],
+ "intent:other_games": [
+  "how do i play a non-steam game",
+  "how do i play epic games on linux",
+  "can i play gog games",
+  "does battle.net work on linux",
+  "windows game not on steam",
+  "play games from other stores",
+  "how do i install a windows game",
+  "is there an epic games launcher for linux",
+  "can i play my ea games",
+  "how to play ubisoft games on linux"
+ ]
 }

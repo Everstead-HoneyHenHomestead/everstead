@@ -320,6 +320,23 @@ REWORDINGS = {
         "my program is frozen and stuck",
         "the app is hung and unresponsive",
     ],
+    # 0.6.38 (first newcomer test). Home's own rules pick these first
+    # (drive_words.py, topic_words.py); the word matching is the fallback.
+    "drive_letters": [
+        "where's my c drive gone",
+        "i can't see the c: drive",
+        "what happened to the drive letters",
+    ],
+    "dual_boot": [
+        "how do I dual boot with windows",
+        "install linux alongside windows on my laptop",
+        "can I keep windows and linux both",
+    ],
+    "other_games": [
+        "how do I play non-steam games",
+        "can I play epic or gog games here",
+        "is there a game launcher for battle.net",
+    ],
     "sudo_password": [
         "what does sudo mean",
         "why does it keep asking for my password when I install",

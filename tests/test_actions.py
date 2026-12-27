@@ -68,6 +68,9 @@ DESIGN_TABLE = {
     "reconnect_network": (False, Risk.LOW, False),
     "start_print_service": (True, Risk.LOW, False),
     "install_recommended_drivers": (True, Risk.MEDIUM, True),
+    # Ctrl+Alt+Del like Task Manager (0.6.38): the user's own desktop settings.
+    "ctrl_alt_del_on": (False, Risk.LOW, False),
+    "ctrl_alt_del_off": (False, Risk.LOW, False),
 }
 
 
@@ -106,6 +109,8 @@ def test_local_and_admin_actions_are_separate():
         # Settings → Before you uninstall: puts back what Everstead changed for the user.
         "undo_my_horizon_changes",
         "remove_old_horizon_files",
+        # Settings → Keyboard: Ctrl+Alt+Del (0.6.38).
+        "ctrl_alt_del_on", "ctrl_alt_del_off",
     }
 
 
@@ -175,8 +180,10 @@ def test_health_checks_only_offer_registered_actions():
     # "Open the update tool" is still offered by the assistant and error explainer.
     # "Check again" is offered from Help, Explain an error and the Home bar (Dec 14).
     # "Start the print service" is offered by Fix my printer (0.6.17), not Health.
+    # Ctrl+Alt+Del is offered by Home's frozen-app answer and Settings (0.6.38).
     assert offered == (set(ACTIONS) - {"check_restore_point_drive", "start_print_service",
-                                     "install_recommended_drivers"}) | {"install_updates"}
+                                     "install_recommended_drivers", "ctrl_alt_del_on",
+                                     "ctrl_alt_del_off"}) | {"install_updates"}
 
 
 # ----------------------------------------------------------------------

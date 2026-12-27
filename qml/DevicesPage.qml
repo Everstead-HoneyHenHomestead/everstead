@@ -36,6 +36,13 @@ Page {
         notificationManager.show(result, result.indexOf("Opening ") === 0 ? "success" : "error")
     }
 
+    // Safely remove from the Storage list (0.6.38): the Drives page does it,
+    // so its usual checks and messages apply.
+    function safelyRemove(device) {
+        if (drivesPage)
+            pageStack.push(drivesPage, { removeOnOpen: device })
+    }
+
     // Keyboard users: scroll so the focused button is on screen.
     function ensureVisible(item) {
         var flick = deviceScroll.contentItem
@@ -416,6 +423,28 @@ Page {
                                                     ToolTip.delay: 700
 
                                                     onClicked: devicesPage.openSettings(modelData.settings)
+                                                }
+
+                                                // A USB stick or memory card: Safely remove right here
+                                                // (0.6.38). It opens Drives, which checks nothing is
+                                                // using the drive first and says how it went.
+                                                ChipButton {
+                                                    id: deviceRemoveButton
+                                                    objectName: "deviceSafelyRemove"
+                                                    visible: !!modelData.removable && !!modelData.device
+                                                        && !!devicesPage.drivesPage
+                                                    onActiveFocusChanged: {
+                                                        if (activeFocus)
+                                                            devicesPage.ensureVisible(deviceRemoveButton)
+                                                    }
+                                                    implicitHeight: 30
+                                                    text: "Safely remove"
+                                                    font.pixelSize: 12
+                                                    Accessible.name: "Safely remove " + modelData.name
+                                                    ToolTip.text: "Finish writing and close the drive, so you can unplug it."
+                                                    ToolTip.visible: hovered
+                                                    ToolTip.delay: 700
+                                                    onClicked: devicesPage.safelyRemove(modelData.device)
                                                 }
                                             }
 

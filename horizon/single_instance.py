@@ -55,16 +55,25 @@ def code_version(project_dir: Path) -> int:
     return newest
 
 
+# What a new launch may ask the running copy to show (one fixed word each).
+# "closeApp": Ctrl+Alt+Del's close-an-app list ("everstead --close-app", 0.6.38).
+SHOW_PAGES = frozenset({"closeApp"})
+
+
 def ask_running(version: int, name: str | None = None, wait_quit: float = 30.0,
-                tester: bool = False) -> str:
+                tester: bool = False, show: str = "") -> str:
     """Talk to a running copy. Returns "none", "raised", "replaced" or "busy".
-    tester: this launch is "everstead --tester"; a normal running copy makes way for it."""
+    tester: this launch is "everstead --tester"; a normal running copy makes way for it.
+    show: one of SHOW_PAGES for the running copy to open, or ""."""
     name = name or server_name()
     socket = QLocalSocket()
     socket.connectToServer(name)
     if not socket.waitForConnected(1000):
         return "none"
-    socket.write((json.dumps({"version": int(version), "tester": bool(tester)}) + "\n").encode())
+    message = {"version": int(version), "tester": bool(tester)}
+    if show in SHOW_PAGES:
+        message["show"] = show
+    socket.write((json.dumps(message) + "\n").encode())
     socket.flush()
     reply = ""
     if socket.waitForReadyRead(3000):
@@ -88,6 +97,7 @@ class InstanceServer(QObject):
 
     raiseRequested = Signal()
     quitRequested = Signal()
+    showRequested = Signal(str)      # one of SHOW_PAGES
 
     def __init__(self, version: int, name: str | None = None, parent: QObject | None = None,
                  tester: bool = False):
@@ -122,8 +132,9 @@ class InstanceServer(QObject):
             message = json.loads(line)
             version = int(message.get("version", 0))
             wants_tester = message.get("tester") is True
+            show = message.get("show") if message.get("show") in SHOW_PAGES else ""
         except (ValueError, TypeError, AttributeError):
-            version, wants_tester = 0, False
+            version, wants_tester, show = 0, False, ""
         # Newer code replaces this copy, and so does "everstead --tester" when this
         # copy is the normal app (the Tester's guide needs its own start; Dec 14).
         newer = version > self._version or (wants_tester and not self._tester)
@@ -133,5 +144,7 @@ class InstanceServer(QObject):
         socket.disconnectFromServer()
         if newer:
             self.quitRequested.emit()   # the name is freed when Everstead has really quit
+        elif show:
+            self.showRequested.emit(show)
         else:
             self.raiseRequested.emit()

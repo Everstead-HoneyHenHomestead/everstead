@@ -61,6 +61,7 @@ class ActionContext:
     disks_by_uuid: Path = Path("/dev/disk/by-uuid")
     clock: Callable[[], float] = time.monotonic
     proc: Path = Path("/proc")
+    ctrl_alt_del: object = None   # a ctrl_alt_del.CtrlAltDel; None means the real one
 
 
 def _run_admin(action_id: str, report: Callable[[str], None]) -> tuple:
@@ -556,12 +557,34 @@ def undo_my_horizon_changes(ctx: ActionContext, report: Report, stop: threading.
             done.append("the autofill setup")
         else:
             left.append("the autofill setup" + (f" ({result.message})" if result else ""))
+    # 4. Ctrl+Alt+Del (0.6.38): only when Everstead remembers changing it.
+    shortcut = _ctrl_alt_del(ctx)
+    if shortcut.remembered():
+        result = shortcut.turn_off()
+        (done if result.ok else left).append("Ctrl+Alt+Del")
     if not done and not left:
         return ActionOutcome("done", "Everstead hadn't changed anything for you. Nothing was changed.")
     message = ("Put back: " + ", ".join(done) + "." if done else "")
     if left:
         message += (" " if message else "") + "Left alone: " + "; ".join(left) + "."
     return ActionOutcome("done" if not left else "failed", message)
+
+
+def _ctrl_alt_del(ctx: ActionContext):
+    from horizon import brand
+    from horizon.system import ctrl_alt_del
+
+    return ctx.ctrl_alt_del or ctrl_alt_del.CtrlAltDel(state_dir=brand.config_dir(ctx.home))
+
+
+def ctrl_alt_del_on(ctx: ActionContext, report: Report, stop: threading.Event) -> ActionOutcome:
+    result = _ctrl_alt_del(ctx).turn_on()
+    return ActionOutcome("done" if result.ok else "failed", result.message)
+
+
+def ctrl_alt_del_off(ctx: ActionContext, report: Report, stop: threading.Event) -> ActionOutcome:
+    result = _ctrl_alt_del(ctx).turn_off()
+    return ActionOutcome("done" if result.ok else "failed", result.message)
 
 
 LOCAL_FUNCTIONS: dict[str, Callable[[ActionContext, Report, threading.Event], ActionOutcome]] = {
@@ -580,4 +603,6 @@ LOCAL_FUNCTIONS: dict[str, Callable[[ActionContext, Report, threading.Event], Ac
     "turn_on_tracker_shield": turn_on_tracker_shield,
     "update_tracker_blocklist": update_tracker_blocklist,
     "undo_my_horizon_changes": undo_my_horizon_changes,
+    "ctrl_alt_del_on": ctrl_alt_del_on,
+    "ctrl_alt_del_off": ctrl_alt_del_off,
 }

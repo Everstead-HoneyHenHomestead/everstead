@@ -270,7 +270,11 @@ ColumnLayout {
                         objectName: "driveHelpEject"
                         visible: (modelData.canEject || modelData.optical) && card.mode !== "format"
                         enabled: card.pendingEject !== modelData.path
-                        text: card.pendingEject === modelData.path ? "Ejecting…" : "Eject"
+                        // USB drives and memory cards say "Safely remove", like the Drives page;
+                        // discs keep "Eject" (0.6.38).
+                        text: card.pendingEject === modelData.path
+                            ? (modelData.optical ? "Ejecting…" : "Removing…")
+                            : (modelData.optical ? "Eject" : "Safely remove")
                         onClicked: card.eject(modelData)
                     }
                 }

@@ -1,5 +1,16 @@
 # Everstead release notes
 
+## 0.6.38 (Dec 27, 2026): fixes from the first newcomer test
+
+- **Ctrl+Alt+Del like Task Manager (opt-in):** the frozen-app answer and Settings → Keyboard offer "Make Ctrl+Alt+Del open the close-an-app list". It shows an approval card first, and "Put Ctrl+Alt+Del back" in Settings restores what it did before (on Zorin OS, the Log Out window). GNOME-based desktops only for now; elsewhere Everstead says so and changes nothing.
+- **Closing Brave closes all of it:** Everstead didn't recognise Brave's processes (it runs from its own folder and files itself under "Chromium"), so Brave could keep running in the background with its tray icon. Apps are now also recognised by their own install folder.
+- **Spelling:** "how do you spell definitely" answers "That's spelled correctly: definitely" before the dictionary button.
+- **Games from other stores:** "how do I play a non-Steam game", Epic, GOG, Battle.net or "Windows game not on Steam" explain Heroic, Lutris and Bottles, with Get buttons, the ProtonDB check and a note about anti-cheat.
+- **Safely remove everywhere:** a removable drive in Devices → Storage has its own Safely remove button, and Home's USB button now says Safely remove too (discs keep Eject).
+- **Windows security programs:** Malwarebytes, Norton, McAfee, Avast, AVG, Kaspersky, Bitdefender and Windows Defender go straight to the antivirus answer.
+- **"Where's my C: drive?"** Linux has no drive letters: your files are in your Home folder, and other drives are in Files' sidebar. Also "D drive", "My Computer" and "This PC".
+- **Dual boot:** a short answer (back up first, choose the installer's "alongside Windows" option, pick Windows or Zorin OS at startup) with a button to the official installation guide.
+
 ## 0.6.37 (Dec 27, 2026): no left-over "safe to unplug", friendly app names
 
 - **No left-over popups:** a "… is safe to unplug" popup could wait while Everstead's window was hidden and appear minutes later, even while the drive was in use. Popups now go after 5 seconds of real time, and any "safe to unplug" popup still on screen is taken down when you check a drive again or it turns out to be busy.

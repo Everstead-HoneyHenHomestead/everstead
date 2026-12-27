@@ -97,7 +97,10 @@ Page {
         if (!st || st.setUpByHorizon === undefined)
             return null
         // Each change named on the page itself (0.6.20), not just its kind.
-        return st.setUpByHorizon === true ? ["KeePassXC autofill is set up for your browser"] : []
+        var changes = st.setUpByHorizon === true ? ["KeePassXC autofill is set up for your browser"] : []
+        if (typeof ctrlAltDel !== "undefined" && ctrlAltDel.status && ctrlAltDel.status.on === true)
+            changes.push("Ctrl+Alt+Del opens Everstead's close-an-app list")
+        return changes
     }
 
     function changesForYouText() {
@@ -115,6 +118,8 @@ Page {
     Component.onCompleted: {
         if (typeof autofill !== "undefined")
             autofill.refresh()
+        if (typeof ctrlAltDel !== "undefined")
+            ctrlAltDel.refresh()
     }
 
     background: Rectangle {
@@ -1122,6 +1127,74 @@ Page {
                                 checked: busyWatch.sensitivity === modelData.id
                                 onToggled: if (checked) busyWatch.setSensitivity(modelData.id)
                             }
+                        }
+                    }
+                }
+
+                // Keyboard: Ctrl+Alt+Del like Windows' Task Manager (tester, Dec 27, 0.6.38).
+                // Opt-in; both buttons go through the approval card.
+                Rectangle {
+                    id: keyboardCard
+
+                    objectName: "keyboardSettingsSection"
+                    visible: settingsPage.matchesSearch(
+                        "keyboard shortcut ctrl alt del delete control task manager frozen close app log out"
+                    )
+
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: keyboardColumn.implicitHeight + 48
+
+                    radius: 16
+                    color: horizonTheme.surface
+                    border.color: horizonTheme.border
+
+                    property var cad: typeof ctrlAltDel !== "undefined" ? ctrlAltDel.status : ({})
+
+                    Component.onCompleted: if (typeof ctrlAltDel !== "undefined") ctrlAltDel.refresh()
+
+                    ColumnLayout {
+                        id: keyboardColumn
+
+                        anchors.fill: parent
+                        anchors.margins: 24
+                        spacing: 10
+
+                        Label {
+                            text: "Keyboard"
+                            font.pixelSize: 21
+                            font.weight: Font.DemiBold
+                            color: horizonTheme.textStrong
+                        }
+
+                        Label {
+                            objectName: "ctrlAltDelStatus"
+                            Layout.fillWidth: true
+                            text: !keyboardCard.cad.loaded ? "Checking Ctrl+Alt+Del…"
+                                : !keyboardCard.cad.available ? "Ctrl+Alt+Del: " + keyboardCard.cad.problem
+                                : keyboardCard.cad.on
+                                    ? "Ctrl+Alt+Del opens Everstead's close-an-app list, like Task Manager on Windows."
+                                      + (keyboardCard.cad.before ? " Before, it would " + keyboardCard.cad.before + "." : "")
+                                    : "Ctrl+Alt+Del can open Everstead's close-an-app list, like Task Manager on Windows."
+                                      + (keyboardCard.cad.before ? " Right now it would " + keyboardCard.cad.before + "." : "")
+                            font.pixelSize: 14
+                            color: horizonTheme.muted
+                            wrapMode: Text.WordWrap
+                        }
+
+                        ChipButton {
+                            objectName: "ctrlAltDelOn"
+                            visible: keyboardCard.cad.available === true && keyboardCard.cad.on !== true
+                            enabled: !actionRunner.busy
+                            text: "Make Ctrl+Alt+Del open the close-an-app list…"
+                            onClicked: settingsPage.requestAction("ctrl_alt_del_on")
+                        }
+
+                        ChipButton {
+                            objectName: "ctrlAltDelOff"
+                            visible: keyboardCard.cad.on === true
+                            enabled: !actionRunner.busy
+                            text: "Put Ctrl+Alt+Del back…"
+                            onClicked: settingsPage.requestAction("ctrl_alt_del_off")
                         }
                     }
                 }

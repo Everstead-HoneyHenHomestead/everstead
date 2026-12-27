@@ -150,6 +150,13 @@ class TrayService(QObject):
         log(f"{source}, alert {'on' if self._attention else 'off'}: {page or 'window'}")
         self.openRequested.emit(page)
 
+    @Slot(str)
+    def openPage(self, page: str) -> None:
+        """A fixed page a new launch asked for ("closeApp": Ctrl+Alt+Del, 0.6.38)."""
+        if page == "closeApp":
+            log("Ctrl+Alt+Del: close-an-app list")
+            self.openRequested.emit(page)
+
     def _update_icon(self) -> None:
         if self._icon is None:
             return

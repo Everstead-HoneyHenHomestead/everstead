@@ -275,6 +275,41 @@ ACTIONS: dict[str, Action] = {
             ),
             local_function="reconnect_network",
         ),
+        # Ctrl+Alt+Del like Windows' Task Manager (tester, Dec 27, 0.6.38). Opt-in,
+        # with "Put Ctrl+Alt+Del back" in Settings (horizon/system/ctrl_alt_del.py).
+        Action(
+            id="ctrl_alt_del_on",
+            title="Make Ctrl+Alt+Del open the close-an-app list",
+            what_it_does=(
+                "Pressing Ctrl+Alt+Del will open Everstead's list of apps to close, like Task "
+                "Manager on Windows. Everstead remembers what Ctrl+Alt+Del does now (usually it "
+                "opens the Log Out window), so you can put it back."
+            ),
+            risk=Risk.LOW,
+            needs_admin=False,
+            snapshot_first=False,
+            undo_hint="Settings → Keyboard → \u201cPut Ctrl+Alt+Del back\u201d.",
+            estimated_time="A second",
+            progress_text="Changing Ctrl+Alt+Del…",
+            operation=("gsettings: take <Control><Alt>Delete out of org.gnome.settings-daemon.plugins."
+                       "media-keys (logout); add the custom shortcut everstead-close-app: "
+                       "<Control><Alt>Delete runs \u201ceverstead --close-app\u201d"),
+            local_function="ctrl_alt_del_on",
+        ),
+        Action(
+            id="ctrl_alt_del_off",
+            title="Put Ctrl+Alt+Del back",
+            what_it_does="Ctrl+Alt+Del does what it did before Everstead changed it.",
+            risk=Risk.LOW,
+            needs_admin=False,
+            snapshot_first=False,
+            undo_hint="You can make Ctrl+Alt+Del open the close-an-app list again at any time.",
+            estimated_time="A second",
+            progress_text="Putting Ctrl+Alt+Del back…",
+            operation=("gsettings: remove the custom shortcut everstead-close-app; put back the "
+                       "media-keys shortcuts Everstead remembered"),
+            local_function="ctrl_alt_del_off",
+        ),
     )
 }
 
@@ -667,6 +702,8 @@ RELATED_CHECKS: dict[str, tuple[str, ...]] = {
     "reconnect_network": ("network",),
     "start_print_service": (),
     "install_recommended_drivers": (),
+    "ctrl_alt_del_on": (),
+    "ctrl_alt_del_off": (),
 }
 
 
@@ -679,8 +716,8 @@ UNINSTALL_ACTIONS: dict[str, Action] = {
             id="undo_my_horizon_changes",
             title="Undo Everstead's changes for you",
             what_it_does=(
-                "Puts back what Everstead changed for you: the KeePassXC autofill setup. "
-                "Anything changed by something else since is left alone. Your vault, files and "
+                "Puts back what Everstead changed for you: the KeePassXC autofill setup and "
+                "Ctrl+Alt+Del. Anything changed by something else since is left alone. Your vault, files and "
                 "Everstead's settings stay."
             ),
             risk=Risk.LOW,
@@ -689,7 +726,7 @@ UNINSTALL_ACTIONS: dict[str, Action] = {
             undo_hint="You can turn each of these on again in Everstead.",
             estimated_time="A few seconds",
             progress_text="Putting your settings back…",
-            operation="KeePassXC browser setting back",
+            operation="KeePassXC browser setting back; Ctrl+Alt+Del back",
             local_function="undo_my_horizon_changes",
         ),
         # Horizon was renamed Everstead (0.6.0, Dec 19). Its old folders are

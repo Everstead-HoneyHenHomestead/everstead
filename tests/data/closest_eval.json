@@ -160,8 +160,7 @@
       "i lost a file",
       "where do downloads go",
       "where is my stuff saved",
-      "find my pictures",
-      "Why can't I see my C: drive, and where did all my files go?"
+      "find my pictures"
     ],
     "intent:what_is_linux": [
       "what is this operating system",
@@ -423,6 +422,9 @@
       "my app froze up",
       "program wont respond",
       "how to force close a stuck window"
+    ],
+    "intent:drive_letters": [
+      "Why can't I see my C: drive, and where did all my files go?"
     ]
   },
   "off_topic": [
@@ -546,7 +548,7 @@
     },
     {
       "q": "Why can't I see my C: drive, and where did all my files go?",
-      "closest_has": "Where are my files"
+      "intent": "drive_letters"
     },
     {
       "q": "Do I actually have to use the terminal for everything, or can I just click around?",
@@ -558,7 +560,7 @@
     },
     {
       "q": "How do I dual-boot Linux and Windows without accidentally deleting my Windows files?",
-      "not_sure": true
+      "intent": "dual_boot"
     },
     {
       "q": "What does sudo mean, and why does it keep asking for my password every time I install something?",

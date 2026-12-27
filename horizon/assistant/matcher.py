@@ -152,6 +152,8 @@ class Intent:
     panel_if_no_app: bool = False                   # the Settings button only when none of apps is installed
     # A different answer on one distro: ((word in the distro's name, answer), ...) (0.6.28).
     answer_by_distro: tuple[tuple[str, str], ...] = ()
+    # A different link on one distro: ((word in the distro's name, (text, url, note)), ...) (0.6.38).
+    link_by_distro: tuple[tuple[str, tuple[str, str, str]], ...] = ()
     phrase_words: tuple[frozenset, ...] = field(default=(), compare=False, repr=False)
     keyword_words: frozenset = field(default=frozenset(), compare=False, repr=False)
 
@@ -191,6 +193,12 @@ def _intent_from(data: dict) -> Intent:
             raise IntentLibraryError(f"Intent {intent_id}: link needs an https:// url.")
         link = (str(link_data.get("text", "Open the website")), str(link_data["url"]),
                 str(link_data.get("note", "")))
+    link_by_distro = []
+    for word, item in dict(data.get("link_by_distro", {})).items():
+        if not isinstance(item, dict) or not str(item.get("url", "")).startswith("https://"):
+            raise IntentLibraryError(f"Intent {intent_id}: each link_by_distro needs an https:// url.")
+        link_by_distro.append((str(word), (str(item.get("text", "Open the website")), str(item["url"]),
+                                           str(item.get("note", "")))))
     keyword_words = frozenset(w for k in keywords for w in meaningful_words(k))
     return Intent(
         id=intent_id,
@@ -210,6 +218,7 @@ def _intent_from(data: dict) -> Intent:
         panel_title=str(data.get("panel_title", "")),
         panel_if_no_app=bool(data.get("panel_if_no_app", False)),
         answer_by_distro=tuple((str(k), str(v)) for k, v in dict(data.get("answer_by_distro", {})).items()),
+        link_by_distro=tuple(link_by_distro),
         phrase_words=tuple(frozenset(meaningful_words(p)) for p in phrases),
         keyword_words=keyword_words,
     )

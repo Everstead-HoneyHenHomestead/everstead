@@ -47,7 +47,7 @@ from horizon import web_search
 from horizon.system import spelling
 from horizon.task_apps import TASKS, TaskApps
 from horizon.assistant import closest as closest_module, install_words, transfer_words
-from horizon.assistant import close_words, dictionary_words, drive_words
+from horizon.assistant import close_words, dictionary_words, drive_words, topic_words
 from horizon.assistant import linux_words, not_understood
 from horizon.windows_app_answers import WindowsAppAnswers
 from horizon.assistant.provider import AssistantProvider, PhraseLibraryProvider
@@ -297,7 +297,7 @@ def build_answer(question: str, match: Match, distro_name: str,
         answer=next((text for word, text in intent.answer_by_distro
                      if word.lower() in (distro_name or "").lower()), intent.answer)
         .replace("{distro}", distro_name or "Linux"),
-        steps=list(intent.steps),
+        steps=[step.replace("{distro}", distro_name or "Linux") for step in intent.steps],
         checks=list(intent.checks),
         actions=[a for a in intent.actions if a in ACTIONS],
         page=intent.page,
@@ -309,6 +309,11 @@ def build_answer(question: str, match: Match, distro_name: str,
         link=({"text": intent.link[0], "url": intent.link[1], "note": intent.link[2]}
               if intent.link else None),
     )
+    # This distro's own guide, when the answer has one (0.6.38: dual boot).
+    distro_link = next((link for word, link in intent.link_by_distro
+                        if word.lower() in (distro_name or "").lower()), None)
+    if distro_link:
+        answer["link"] = {"text": distro_link[0], "url": distro_link[1], "note": distro_link[2]}
     panel = intent.panel
     if panel == "auto":
         panel = panel_for(question)
@@ -619,7 +624,7 @@ def dictionary_answer(info: dict) -> dict:
             text = (f"Everstead couldn't check the spelling of “{word}”: this computer has no spell checker "
                     "installed. You can look it up in the dictionary instead.")
         elif info["correct"]:
-            text = f"“{word}” is spelled correctly."
+            text = f"That's spelled correctly: {word}"
         elif suggestion:
             text = f"Did you mean “{suggestion}”? That's the usual spelling (you typed “{word}”)."
         else:
@@ -1022,6 +1027,18 @@ class AssistantService(QObject):
                 if drive_intent is not None:
                     match = Match(drive_intent, 1.0, True)
                     return send()
+            # "how do I play a non-Steam game", "how do I dual boot" (tester, Dec 27, 0.6.38).
+            # An exact phrase of another answer still wins.
+            topic = topic_words.parse(question)
+            if topic and not (match.intent is not None and match.score >= 1.0
+                              and match.intent.id not in topic_words.INTENTS):
+                topic_intent = next((i for i in self.intents() if i.id == topic), None)
+                if topic_intent is not None:
+                    try:
+                        self._matched.emit(generation, question, (Match(topic_intent, 1.0, True), "", ""))
+                    except RuntimeError:
+                        pass
+                    return
             # "stop the noise": the fan or the sound? Both, as Closest matches (0.6.31).
             if not (match.intent is not None and match.score >= 1.0):
                 noise = noise_choices(question, self.intents())

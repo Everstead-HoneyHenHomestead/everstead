@@ -21,7 +21,10 @@ USB_INTENT = {
     "format": "usb_format",
 }
 DISC_INTENT = "disc_drive"
-INTENTS = frozenset(USB_INTENT.values()) | {DISC_INTENT}
+# "Where's my C: drive", "This PC": Linux has no drive letters (tester, Dec 27, 0.6.38).
+LETTERS_INTENT = "drive_letters"
+INTENTS = frozenset(USB_INTENT.values()) | {DISC_INTENT, LETTERS_INTENT}
+SPACE_INTENT = "free_space"
 
 # Things people call a USB drive or memory card.
 USB_NOUNS = (
@@ -33,6 +36,15 @@ USB_NOUNS = (
 )
 # "E: drive", "D drive": Windows letters for a plugged-in drive.
 DRIVE_LETTER = re.compile(r"\b[d-k] ?(?::|drive\b)")
+
+# C: is always the Windows drive; D: is often a second one. "This PC" and "My
+# Computer" are where Windows lists them.
+WINDOWS_LETTER = re.compile(r"\b[cd] ?(?::|drive\b)|\bdrive letters?\b|\bthis pc\b")
+MY_COMPUTER = re.compile(r"^(?:where is |where s |where are |open |find |show me |how do i open |how do i find )?"
+                         r"(?:the )?(?:my computer|my pc|this computer)(?: icon| window| folder)?$")
+
+# "my C: drive is full" is the free-space answer's.
+SPACE = re.compile(r"\b(?:full|space|storage|clean|cleanup|free up|freeing|almost full|running out)\b")
 
 DISC_NOUNS = ("cd", "dvd", "dvds", "cds", "disc", "discs", "blu ray", "bluray", "cd drive", "dvd drive",
               "cd rom", "cdrom", "disc drive", "disc tray", "cd tray", "dvd player", "music cd", "audio cd")
@@ -71,7 +83,17 @@ def parse(question: str) -> str | None:
     text = normalise(question).replace("’", "'").replace("'", " ")
     text = " ".join(re.sub(r"[^a-z0-9:]+", " ", text).split())
     text = SHORT_FORMS.sub(lambda m: m.group(1) + " t", text)      # "cant" -> "can t"
-    if not text or len(text.split()) > 14 or NOT_DRIVES.search(text):
+    if not text or NOT_DRIVES.search(text):
+        return None
+    usb_named = _has(text, USB_NOUNS)
+    # "my C: drive is full": the free-space answer (0.6.38).
+    if WINDOWS_LETTER.search(text) and SPACE.search(text) and not usb_named:
+        return SPACE_INTENT
+    if (WINDOWS_LETTER.search(text) or MY_COMPUTER.match(text)) and not usb_named \
+            and not EJECT.search(text) and not FORMAT.search(text) and not SPACE.search(text) \
+            and len(text.split()) <= 20:
+        return LETTERS_INTENT
+    if len(text.split()) > 14:
         return None
     disc = _has(text, DISC_NOUNS) or bool(TRAY.search(text))
     usb = _has(text, USB_NOUNS) or bool(DRIVE_LETTER.search(text))

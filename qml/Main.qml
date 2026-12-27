@@ -465,6 +465,12 @@ ApplicationWindow {
         root.raise()
         root.requestActivate()
         var before = stack.currentItem ? stack.currentItem.objectName : ""
+        // Ctrl+Alt+Del (0.6.38): Home's close-an-app list, as if asked "close a frozen app".
+        if (page === "closeApp") {
+            Navigation.goHome(stack)
+            if (stack.currentItem && stack.currentItem.askAssistant)
+                stack.currentItem.askAssistant("close a frozen app")
+        }
         if (page === "health" || page === "explainError") {
             var wanted = page === "health" ? "healthPage" : "errorExplainerPage"
             if (before !== wanted) {
