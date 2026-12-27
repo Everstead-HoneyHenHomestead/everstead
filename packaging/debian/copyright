@@ -6,7 +6,10 @@ Comment: Everstead bundles these libraries in /opt/everstead/lib, each under its
  cryptography, Apache-2.0 or BSD-3-Clause; argon2-cffi, MIT; secretstorage,
  BSD-3-Clause; jeepney, MIT; lxml, BSD-3-Clause; pycryptodomex, BSD-2-Clause
  and public domain; construct, MIT; pyotp, MIT; cffi, MIT; pycparser,
- BSD-3-Clause; importlib_metadata and lazy-importer, Apache-2.0; zipp, MIT.
+ BSD-3-Clause; importlib_metadata and lazy-importer, Apache-2.0; zipp, MIT;
+ and for plain-language search (0.6.26) onnxruntime, MIT; tokenizers,
+ Apache-2.0; protobuf, BSD-3-Clause; flatbuffers, Apache-2.0; packaging,
+ Apache-2.0 or BSD-2-Clause. NumPy comes from the system (python3-numpy).
 
 Files: *
 Copyright: 2026 Michael L. Moore <support@honeyhenhomestead.com>
@@ -50,6 +53,17 @@ License: CC0-1.0
  .
  On Debian-based systems the full text of CC0 1.0 is in
  /usr/share/common-licenses/CC0-1.0.
+
+Files: opt/everstead/models/all-MiniLM-L6-v2/*
+Copyright: the sentence-transformers authors (Nils Reimers and contributors);
+ based on MiniLM by Microsoft
+License: Apache-2.0
+ all-MiniLM-L6-v2 (https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2,
+ commit 1110a243fdf4706b3f48f1d95db1a4f5529b4d41), used by Everstead's
+ plain-language search since 0.6.26.
+ .
+ Licensed under the Apache License, Version 2.0. On Debian-based systems the
+ full text is in /usr/share/common-licenses/Apache-2.0.
 
 Files: opt/everstead/assets/fonts/*
 Copyright: 2016 The Mulish Project Authors (https://github.com/googlefonts/mulish)

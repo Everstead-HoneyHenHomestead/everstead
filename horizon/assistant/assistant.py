@@ -42,8 +42,9 @@ from horizon.actions.registry import ACTIONS
 from horizon.application_launcher import ApplicationLauncher
 from horizon.assistant.matcher import MAX_QUESTION_LENGTH, STOP_WORDS, Intent, Match, normalise
 from horizon import web_search
-from horizon.task_apps import TaskApps
-from horizon.assistant import install_words, transfer_words
+from horizon.task_apps import TASKS, TaskApps
+from horizon.assistant import closest as closest_module, install_words, transfer_words
+from horizon.assistant import not_understood
 from horizon.windows_app_answers import WindowsAppAnswers
 from horizon.assistant.provider import AssistantProvider, PhraseLibraryProvider
 from horizon import brand
@@ -456,6 +457,43 @@ def transfer_answer(choices: list[dict]) -> dict:
     }
 
 
+CLOSEST_QUESTION = "I'm not completely sure what you mean. Is it one of these?"
+
+
+def closest_choices(ids, intents: Sequence[Intent], tasks=TASKS) -> list[dict]:
+    """Buttons for the closest answers. Each asks that answer's own first phrase
+    again, which matches it word for word (so nothing new can be run)."""
+    by_intent = {i.id: i for i in intents}
+    by_task = {t.key: t for t in tasks}
+    choices = []
+    for answer_id in ids:
+        kind, _, key = str(answer_id).partition(":")
+        if kind == "intent" and key in by_intent:
+            phrase = by_intent[key].phrases[0]
+            label = phrase[:1].upper() + phrase[1:]
+        elif kind == "task" and key in by_task:
+            task = by_task[key]
+            phrase = task.words[0]
+            label = f"Open your {task.label}" if task.label else phrase[:1].upper() + phrase[1:]
+        else:
+            continue
+        choices.append({"key": key, "label": label, "question": phrase, "page": "", "app": ""})
+    return choices
+
+
+def closest_answer(choices: list[dict]) -> dict:
+    """The parts of an answer that change for a "Closest matches" row."""
+    answer = transfer_answer(choices)
+    answer.update(intentId="closest_matches", answer=CLOSEST_QUESTION)
+    return answer
+
+
+def make_closest(service) -> "closest_module.ClosestAnswers | None":
+    """Plain-language matching for this service (tests replace this)."""
+    return closest_module.ClosestAnswers(
+        lambda: closest_module.answer_phrases(service.intents(), TASKS))
+
+
 def windows_app_answer(windows: dict) -> dict:
     """The parts of an answer that change for a Windows app's name."""
     return {
@@ -497,6 +535,8 @@ class AssistantService(QObject):
     checksChanged = Signal()
     modeChanged = Signal()
     webSearchEngineChanged = Signal()
+    notUnderstoodChanged = Signal()
+    closestChanged = Signal()
 
     _matched = Signal(int, str, object)
 
@@ -513,6 +553,8 @@ class AssistantService(QObject):
         windows_apps: WindowsAppAnswers | None = None,
         task_apps: TaskApps | None = None,
         find_app: Callable[[str], Optional[dict]] | None = None,
+        closest=None,
+        not_understood_log: "not_understood.NotUnderstoodLog | None" = None,
         open_url: Callable[[str], bool] | None = None,
         parent: QObject | None = None,
     ) -> None:
@@ -532,6 +574,11 @@ class AssistantService(QObject):
         self._task_apps = task_apps if task_apps is not None else TaskApps()
         # "download vlc": is it an app? The catalogs on this PC (0.6.25).
         self._find_app = find_app
+        # Plain-language matching (0.6.26): loads in the background; until then
+        # (or if it can't load) the older word matching answers.
+        self._closest = closest if closest is not None else make_closest(self)
+        # Questions Everstead didn't understand: only kept when the person turns it on.
+        self._not_understood = not_understood_log or not_understood.NotUnderstoodLog()
         self._open_url = open_url or (lambda href: QDesktopServices.openUrl(QUrl(href)))
 
         self._generation = 0
@@ -544,6 +591,8 @@ class AssistantService(QObject):
         self._mode = mode if mode in MODES else DEFAULT_MODE
 
         self._matched.connect(self._on_matched, Qt.ConnectionType.QueuedConnection)
+        if self._closest is not None:
+            self._pool.start(_Task(self._load_closest))
         if health is not None:
             health.resultsChanged.connect(self._update_checks)
 
@@ -585,6 +634,96 @@ class AssistantService(QObject):
         return web_search.engine_or_default(str(self._settings.value(web_search.SETTING, web_search.DEFAULT_ENGINE)))
 
     webSearchEngine = Property(str, _get_web_search_engine, notify=webSearchEngineChanged)
+
+    def _load_closest(self) -> None:
+        try:
+            self._closest.load()
+        finally:
+            try:
+                self.closestChanged.emit()
+            except RuntimeError:
+                pass   # Everstead is closing.
+
+    def _get_closest_status(self) -> str:
+        """For About: whether plain-language search is working, in plain English."""
+        closest = self._closest
+        if closest is None:
+            return "Plain-language search is off."
+        if closest.ready:
+            return "Plain-language search is on. It runs on this PC only."
+        return getattr(closest, "problem", "") or "Plain-language search is starting…"
+
+    closestStatus = Property(str, _get_closest_status, notify=closestChanged)
+
+    def _get_closest_credit(self) -> str:
+        """For About and credits: the model, its makers and its licence."""
+        manifest = getattr(self._closest, "manifest", None) or closest_module.load_manifest()
+        return (f"Plain-language search uses {manifest.get('credit', manifest.get('name', 'a sentence model'))}, "
+                f"under the {('Apache License 2.0' if manifest.get('licence') == 'Apache-2.0' else manifest.get('licence', ''))}, "
+                "run with ONNX Runtime (MIT licence).")
+
+    closestCredit = Property(str, _get_closest_credit, constant=True)
+
+    def _get_not_understood_on(self) -> bool:
+        return str(self._settings.value(not_understood.SETTING, "false")).lower() == "true"
+
+    notUnderstoodOn = Property(bool, _get_not_understood_on, notify=notUnderstoodChanged)
+
+    @Slot(bool)
+    def setNotUnderstood(self, on: bool) -> None:
+        """Settings → Privacy: keep a list of questions Everstead didn't understand."""
+        self._settings.setValue(not_understood.SETTING, "true" if on else "false")
+        self.notUnderstoodChanged.emit()
+
+    @Slot(result=str)
+    def notUnderstoodText(self) -> str:
+        try:
+            return self._not_understood.text()
+        except OSError:
+            return ""
+
+    @Slot()
+    def clearNotUnderstood(self) -> None:
+        try:
+            self._not_understood.clear()
+        except OSError:
+            pass
+        self.notUnderstoodChanged.emit()
+
+    @Slot(str)
+    def noteChoice(self, label: str) -> None:
+        """A "Closest matches" button was clicked: note which (if the list is on)."""
+        if self._get_not_understood_on():
+            log = self._not_understood
+            self._pool.start(_Task(lambda: self._safely(lambda: log.note_choice(label))))
+
+    @staticmethod
+    def _safely(job) -> None:
+        try:
+            job()
+        except OSError:
+            pass
+
+    def _remember_not_understood(self, question: str) -> None:
+        if not self._get_not_understood_on():
+            return
+        answer = self._answer
+        if answer.get("intentId") == "closest_matches":
+            outcome = not_understood.CLOSEST
+            offered = [c.get("label", "") for c in answer.get("choices", [])]
+        elif not answer.get("confident"):
+            outcome, offered = not_understood.NOT_SURE, None
+        else:
+            return
+        log = self._not_understood
+        self._pool.start(_Task(lambda: self._safely(lambda: log.add(question, outcome, offered))))
+
+    def _get_web_search_note(self) -> str:
+        host = web_search.engine_host(self._get_web_search_engine())
+        return f"Opens {host} in your web browser. This uses the internet."
+
+    webSearchNote = Property(str, _get_web_search_note, notify=webSearchEngineChanged)
+
 
     def _get_web_search_note(self) -> str:
         host = web_search.engine_host(self._get_web_search_engine())
@@ -691,8 +830,32 @@ class AssistantService(QObject):
                         found = None
                     if found is not None:
                         return send(windows=found)
-            windows = None if task is not None else windows_app_for(question, match, self._windows_apps)
-            send(windows, task)
+            closest = self._closest
+            model_on = closest is not None and closest.ready
+            exact = match.intent is not None and match.score >= 1.0
+            # With the model on, the older word matching only counts word for word.
+            loose = match if exact or not model_on else Match(match.intent, match.score, False)
+            windows = None if task is not None else windows_app_for(question, loose, self._windows_apps)
+            if task is not None or windows is not None or not model_on or exact:
+                return send(windows, task)
+            try:
+                decision = closest.decide(question)
+            except Exception:
+                decision = closest_module.Decision(closest_module.NOT_SURE)
+            if decision.kind == closest_module.SURE:
+                kind, _, key = decision.ids[0].partition(":")
+                intent = next((i for i in self.intents() if i.id == key), None) if kind == "intent" else None
+                found = self._task_apps.by_key(key) if kind == "task" else None
+                if intent is not None or found is not None:
+                    match = Match(intent, decision.score, intent is not None)
+                    return send(task=found)
+            elif decision.kind == closest_module.CLOSE:
+                choices = closest_choices(decision.ids, self.intents())
+                if choices:
+                    match = Match(None, decision.score, False)
+                    return send(choices={"closest": choices})
+            match = Match(None, decision.score, False)
+            send()
 
         self._pool.start(_Task(job))
         return True
@@ -761,12 +924,15 @@ class AssistantService(QObject):
         else:
             match, windows, task = match if isinstance(match, tuple) else (match, None, None)
         self._set_answer(question, match)
-        if choices is not None:
+        if isinstance(choices, dict):
+            self._answer.update(closest_answer(choices.get("closest", [])))
+        elif choices is not None:
             self._answer.update(transfer_answer(choices))
         elif task is not None:
             self._answer.update(task_app_answer(task))
         elif windows is not None:
             self._answer.update(windows_app_answer(windows))
+        self._remember_not_understood(question)
         self._busy = False
         self.busyChanged.emit()
         self.answerChanged.emit()

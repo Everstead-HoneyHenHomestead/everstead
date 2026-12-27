@@ -1,0 +1,508 @@
+{
+  "about": "Hand-written test phrasings for plain-language matching (Dec 27). Never copy these into closest_examples.json: they measure how well Everstead understands questions it has never seen.",
+  "messy": {
+    "intent:pc_slow": [
+      "my computer is soooo slow",
+      "pc takes forever to do anything",
+      "everything is lagging",
+      "why does my laptop take ages to start",
+      "computer running like a snail",
+      "its really slow when i open chrome and the fan is loud",
+      "slow pc help",
+      "my computer keeps freezing up",
+      "things take forever to load",
+      "how do i speed up my computer",
+      "computer is slugish",
+      "laptop very slow after update"
+    ],
+    "intent:free_space": [
+      "my c drive is full",
+      "not enough disk space",
+      "it says low disk space",
+      "how do i make more room on my computer",
+      "hard drive almost full what do i delete",
+      "clear space",
+      "storage is full",
+      "delete junk files",
+      "clean up my computer",
+      "disk cleanup",
+      "running out of storage",
+      "how much space do i have left"
+    ],
+    "intent:check_problems": [
+      "is everything ok with my pc",
+      "scan my computer for problems",
+      "something feels off with my computer",
+      "run a diagnostic",
+      "check my computer health",
+      "is my laptop healthy",
+      "help my computer is weird",
+      "computer acting strange",
+      "do a system check"
+    ],
+    "intent:restore_point": [
+      "make a backup of my system before i change things",
+      "create a system restore point",
+      "save my computer as it is now",
+      "snapshot my system",
+      "how do i make a system restore",
+      "back up windows settings",
+      "save a restore point please"
+    ],
+    "intent:drivers": [
+      "my graphics card driver is old",
+      "install nvidia driver",
+      "get the latest drivers",
+      "need drivers for my wifi card",
+      "update graphic driver",
+      "where is device driver update",
+      "driver update",
+      "amd drivers"
+    ],
+    "intent:firmware": [
+      "update my bios",
+      "bios update",
+      "is there new firmware for my laptop",
+      "update the firmware on my pc",
+      "check firmware"
+    ],
+    "intent:updates": [
+      "windows update",
+      "how do i update my computer",
+      "are there any updates for me",
+      "install updates",
+      "update everything",
+      "is my system up to date",
+      "check for updats",
+      "software updates"
+    ],
+    "intent:too_hot": [
+      "laptop gets really hot",
+      "fan is super loud all the time",
+      "my pc is overheating",
+      "computer is burning up",
+      "fan won't stop",
+      "why is my laptop so warm",
+      "cpu temperature too high",
+      "noisy fan"
+    ],
+    "intent:no_sound": [
+      "no audio",
+      "speakers not working",
+      "cant hear anything from youtube",
+      "sound stopped working",
+      "headphones no sound",
+      "volume not working",
+      "my computer has no sound",
+      "audio is broken",
+      "sound doesnt work",
+      "no sound coming out"
+    ],
+    "intent:wifi": [
+      "my wify dosnt work",
+      "internet keeps dropping",
+      "cant connect to wi-fi",
+      "no internet connection",
+      "wifi keeps disconnecting",
+      "internet is down",
+      "wireless not working",
+      "how do i connect to my wifi",
+      "connected but no internet",
+      "web pages wont load"
+    ],
+    "intent:printer_problem": [
+      "printer wont print",
+      "my printer is not printing",
+      "printer says offline",
+      "printing doesnt work",
+      "print job stuck",
+      "printer error",
+      "cant print anything",
+      "the printer isnt responding"
+    ],
+    "intent:printer": [
+      "how do i add my printer",
+      "set up new printer",
+      "connect my hp printer",
+      "install printer",
+      "add printer to computer",
+      "hook up a printer"
+    ],
+    "intent:install_app": [
+      "how to put programs on my computer",
+      "where do i get new programs",
+      "install software",
+      "add a new program",
+      "how do i install things",
+      "where is the app store",
+      "get new apps",
+      "download programs"
+    ],
+    "intent:send_file": [
+      "how do i send a video thats too big for email",
+      "transfer files to my phone",
+      "share a big file with my daughter",
+      "file too big to send",
+      "send photos to my son",
+      "get pictures from my phone to my computer",
+      "move files from laptop to phone",
+      "how do i send a large attachment",
+      "share a file with someone",
+      "airdrop to iphone"
+    ],
+    "intent:find_files": [
+      "where did my download go",
+      "cant find my file",
+      "where are my documents",
+      "find a file",
+      "i lost a file",
+      "where do downloads go",
+      "where is my stuff saved",
+      "find my pictures"
+    ],
+    "intent:what_is_linux": [
+      "what is this operating system",
+      "is this windows",
+      "what am i using",
+      "what os is this",
+      "what is zorin os",
+      "is linux like windows",
+      "what is linux exactly"
+    ],
+    "intent:open_settings": [
+      "change screen resolution",
+      "make text bigger",
+      "change my background",
+      "change the wallpaper",
+      "turn up brightness",
+      "change mouse speed",
+      "settings",
+      "where are the settings",
+      "change display"
+    ],
+    "intent:undo_update": [
+      "update broke my computer",
+      "go back to how it was before the update",
+      "computer broken after update",
+      "undo the last update",
+      "roll back update",
+      "everything stopped working after updating"
+    ],
+    "intent:horizon_history": [
+      "what did you change",
+      "show me what everstead did",
+      "list the changes you made",
+      "what have you done to my computer",
+      "history of changes"
+    ],
+    "intent:what_can_you_do": [
+      "what can i do here",
+      "help",
+      "how do i use this",
+      "what is this app",
+      "what can this program do",
+      "what are you for",
+      "show me what you can do"
+    ],
+    "intent:keyboard_shortcuts": [
+      "keyboard short cuts",
+      "what keys do what",
+      "list of shortcuts",
+      "hotkeys",
+      "how do i use keyboard shortcuts",
+      "key combinations"
+    ],
+    "intent:copy_paste_files": [
+      "how do i copy a file",
+      "move a file to another folder",
+      "select lots of files",
+      "how to copy files to usb",
+      "drag and drop files",
+      "copy paste file"
+    ],
+    "intent:recent_problems": [
+      "what went wrong on my computer",
+      "show me the errors",
+      "any errors today",
+      "something crashed",
+      "what crashed",
+      "show recent errors"
+    ],
+    "intent:explain_error": [
+      "i got an error message",
+      "what does this message mean",
+      "strange error popped up",
+      "explain this error",
+      "error code meaning",
+      "an error appeared"
+    ],
+    "intent:app_not_opening": [
+      "program wont start",
+      "app doesnt open",
+      "nothing happens when i click the app",
+      "the program won't load",
+      "app keeps crashing",
+      "steam won't open",
+      "app wont launch"
+    ],
+    "intent:drive_health": [
+      "is my hard disk dying",
+      "check my ssd",
+      "hard drive making clicking noise",
+      "is my drive ok",
+      "disk health",
+      "check hard drive for errors"
+    ],
+    "intent:password_vault": [
+      "where are my saved passwords",
+      "password manager",
+      "store my passwords safely",
+      "i forgot where i saved my passwords",
+      "keep passwords"
+    ],
+    "intent:tracker_shield": [
+      "stop ads",
+      "block adverts",
+      "too many ads",
+      "stop websites tracking me",
+      "ad blocker",
+      "block popups and trackers"
+    ],
+    "intent:rescue_usb": [
+      "computer won't boot",
+      "pc doesnt start",
+      "make a recovery usb",
+      "recovery drive",
+      "boot from usb to fix",
+      "black screen when i turn on"
+    ],
+    "intent:privacy": [
+      "is my computer spying on me",
+      "privacy settings",
+      "who can see my data",
+      "keep my stuff private",
+      "stop apps watching me"
+    ],
+    "intent:restore_point_drive": [
+      "timeshift failed",
+      "restore point couldnt be made",
+      "backup drive not found"
+    ],
+    "task:email": [
+      "check my emails",
+      "open my inbox",
+      "read my mail",
+      "outlook",
+      "gmail app"
+    ],
+    "task:contacts": [
+      "my phone book",
+      "addresses",
+      "address list",
+      "contact list"
+    ],
+    "task:browser": [
+      "go on the internet",
+      "open the internet",
+      "web browser",
+      "google chrome",
+      "surf the web"
+    ],
+    "task:music": [
+      "play some music",
+      "listen to songs",
+      "music player",
+      "play my songs"
+    ],
+    "task:photos": [
+      "look at my photos",
+      "view pictures",
+      "photo viewer",
+      "see my pictures"
+    ],
+    "task:videos": [
+      "watch a movie",
+      "play a video",
+      "video player",
+      "watch my videos"
+    ],
+    "task:documents": [
+      "write a letter",
+      "word processor",
+      "microsoft word",
+      "type a document"
+    ],
+    "task:spreadsheet": [
+      "excel",
+      "make a spreadsheet",
+      "open spreadsheet"
+    ],
+    "task:calculator": [
+      "calculator please",
+      "do some maths",
+      "add up numbers"
+    ],
+    "task:camera": [
+      "take a picture with the webcam",
+      "open webcam",
+      "use the camera"
+    ],
+    "task:screenshot": [
+      "take a screen shot",
+      "capture the screen",
+      "print screen",
+      "snipping tool"
+    ],
+    "task:files": [
+      "file explorer",
+      "my computer",
+      "this pc",
+      "windows explorer"
+    ],
+    "task:monitor": [
+      "task manager",
+      "ctrl alt del",
+      "end task",
+      "what is using my cpu"
+    ],
+    "task:terminal": [
+      "command line",
+      "cmd",
+      "open terminal"
+    ],
+    "task:pdf": [
+      "open a pdf",
+      "pdf reader",
+      "read a pdf file"
+    ],
+    "task:trash": [
+      "recycle bin",
+      "deleted files",
+      "empty the trash",
+      "get a deleted file back"
+    ],
+    "task:control": [
+      "control panel",
+      "where is control panel"
+    ],
+    "task:power": [
+      "turn off the computer",
+      "shut down",
+      "power off",
+      "restart the pc"
+    ],
+    "task:usb": [
+      "usb stick",
+      "my flash drive",
+      "open usb drive"
+    ],
+    "task:antivirus": [
+      "antivirus",
+      "do i need antivirus",
+      "windows defender",
+      "scan for viruses"
+    ]
+  },
+  "off_topic": [
+    "what's the weather tomorrow",
+    "who won the football last night",
+    "recipe for banana bread",
+    "how tall is mount everest",
+    "tell me a joke",
+    "what time is it in tokyo",
+    "best pizza near me",
+    "how do i lose weight",
+    "what is the capital of australia",
+    "convert 5 miles to km",
+    "who is the president",
+    "how old is the queen",
+    "translate hello into french",
+    "when is easter this year",
+    "how do i tie a tie",
+    "what should i have for dinner",
+    "is it going to rain",
+    "how many ounces in a pound",
+    "what's 15 percent of 80",
+    "how do i grow tomatoes",
+    "chicken soup recipe",
+    "what does photosynthesis mean",
+    "who wrote hamlet",
+    "how far is the moon",
+    "how do i bake bread",
+    "best movies of 2025",
+    "how to train a puppy",
+    "how do i fix a leaky tap",
+    "my car won't start",
+    "how to change a tyre",
+    "what is the meaning of life",
+    "where is my nearest bank",
+    "how do i knit a scarf",
+    "how to make pancakes",
+    "what are the symptoms of flu",
+    "how long to boil an egg",
+    "is coffee bad for you",
+    "how do i get a passport",
+    "how much is a stamp",
+    "what's on tv tonight",
+    "football scores",
+    "horoscope for today",
+    "write me a poem",
+    "what's the population of france",
+    "how do volcanoes work",
+    "how many legs does a spider have",
+    "how to get rid of ants",
+    "plan a holiday to spain",
+    "cheap flights to london",
+    "how to paint a room",
+    "what's the best dog breed",
+    "who invented the telephone",
+    "how do i make my garden grow",
+    "how do i look after chickens",
+    "how to sharpen a knife",
+    "what is a black hole",
+    "how do i do my taxes",
+    "when was the war of 1812",
+    "how to clean an oven",
+    "sing me a song",
+    "what day is christmas",
+    "how do i propose",
+    "my back hurts",
+    "how do i cook rice",
+    "name a good book",
+    "what is bitcoin worth",
+    "how do i fix my bike chain",
+    "what's the speed of light",
+    "how to whistle",
+    "i'm bored",
+    "good morning",
+    "thank you",
+    "you are great",
+    "hello there",
+    "what's your name",
+    "do you like cats",
+    "how do airplanes fly",
+    "how deep is the ocean",
+    "what's the time",
+    "how do i make friends",
+    "my cat is sick",
+    "what is love",
+    "how do i jump start a car",
+    "how to iron a shirt",
+    "how to play chess",
+    "who is the best football player",
+    "what's the best phone to buy",
+    "how much does a tesla cost",
+    "how do i unclog a drain",
+    "how to fold a fitted sheet",
+    "what's a good name for a dog",
+    "how do i make a cup of tea",
+    "how many days until christmas",
+    "what's the date today",
+    "how do bees make honey",
+    "can you order me a pizza",
+    "how do i write a cv",
+    "how do i apply for a job",
+    "what's the stock market doing",
+    "lottery numbers"
+  ]
+}

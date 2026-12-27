@@ -1,0 +1,4 @@
+# Built for one Python version, so it lives in /opt/everstead/lib/py312 and
+# is only loaded on Python 3.12 (Zorin 18, Mint 22, Ubuntu 24.04, Pop!_OS).
+# Other versions fall back to the older Home matching (About says so).
+onnxruntime==1.32.0

@@ -1,0 +1,19 @@
+{
+  "about": "The model Home search uses to find the closest Everstead answer (Dec 27, 0.6.26). To switch models, put the new files in models/<folder> and change this file; horizon/assistant/closest.py reads everything from here. Lines are tuned by tests/test_closest_accuracy.py.",
+  "name": "all-MiniLM-L6-v2",
+  "folder": "all-MiniLM-L6-v2",
+  "credit": "all-MiniLM-L6-v2, by the sentence-transformers project (Nils Reimers and contributors)",
+  "licence": "Apache-2.0",
+  "source": "https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2",
+  "commit": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+  "kind": "onnx-mean-pool",
+  "files": {
+    "model": {"name": "model_quint8_avx2.onnx", "sha256": "b941bf19f1f1283680f449fa6a7336bb5600bdcd5f84d10ddc5cd72218a0fd21",
+              "from": "onnx/model_quint8_avx2.onnx"},
+    "tokenizer": {"name": "tokenizer.json", "sha256": "be50c3628f2bf5bb5e3a7f17b1f74611b2561a3a27eeab05e5aa30f411572037",
+                  "from": "tokenizer.json"}
+  },
+  "max_tokens": 128,
+  "not_sure_below": 0.48,
+  "sure_lead": 0.05
+}

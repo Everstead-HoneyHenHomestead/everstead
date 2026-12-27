@@ -219,7 +219,8 @@ Rectangle {
                 wrapMode: Text.WordWrap
             }
 
-            // "move file", "download": which one the person means (0.6.24).
+            // "move file", "download": which one the person means (0.6.24),
+            // and "Closest matches" when Home isn't sure (0.6.26).
             Flow {
                 objectName: "transferChoices"
                 Layout.fillWidth: true
@@ -237,6 +238,12 @@ Rectangle {
                         text: modelData.label
                         strong: index === 0
                         onClicked: {
+                            // "Closest matches": ask that answer's own phrase (0.6.26).
+                            if (modelData.question) {
+                                assistant.noteChoice(modelData.label)
+                                panel.askRequested(modelData.question)
+                                return
+                            }
                             if (modelData.page) {
                                 panel.pageRequested(modelData.page, "")
                                 return

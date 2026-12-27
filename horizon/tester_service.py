@@ -92,6 +92,7 @@ class TesterService(QObject):
         self._system = ""
         self._save_message = ""
         self._finish_message = ""
+        self._include_not_understood = False      # Finish: off unless ticked (0.6.26)
         self._error = ""
         self._folder_problem = ""
         self._candidates: list[dict] = []
@@ -548,6 +549,19 @@ class TesterService(QObject):
     def finishMessage(self) -> str:
         return self._finish_message
 
+    @Slot(result=str)
+    @guarded("")
+    def notUnderstoodText(self) -> str:
+        """The questions Everstead didn't understand (personal details already
+        removed), shown at Finish before the tester chooses to include them."""
+        from horizon.assistant.not_understood import NotUnderstoodLog
+        return self._cleaner()(NotUnderstoodLog().text())
+
+    @Slot(bool)
+    def setIncludeNotUnderstood(self, include: bool) -> None:
+        """Finish's "Include the questions Everstead didn't understand" box (off by default)."""
+        self._include_not_understood = bool(include)
+
     @Slot()
     @guarded(None)
     def finish(self) -> None:
@@ -565,12 +579,13 @@ class TesterService(QObject):
         self.saveChanged.emit()
         _progress, data, folder, _answers = self._snapshot()
         results_dir = self._results_dir
+        extra = self.notUnderstoodText() if self._include_not_understood else ""
         self._save()
 
         def work() -> str:
             try:
                 shots = sorted((results_dir / kit.SCREENSHOTS).glob("*.png"))
-                bundle = kit.finished_bundle(data, bundle_log, shots)
+                bundle = kit.finished_bundle(data, bundle_log, shots, extra)
                 kit.write_atomic(results_dir / kit.FINISHED_ZIP, bundle)
             except OSError:
                 return "Couldn't save the results on this PC. Is the disk full?"

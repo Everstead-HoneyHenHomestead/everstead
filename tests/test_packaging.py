@@ -160,6 +160,11 @@ def test_one_deb_runs_on_every_supported_python():                # Dec 23 (Ubun
     removed = build.split('rm -rf "$APP/lib/bin"', 1)[1].split("QT=", 1)[0]
     for part in ("lib/lxml ", "lib/cffi ", "lib/_cffi_backend.*", "lib/pycparser "):
         assert part in removed, part
-    check = build.index("find \"$APP\" -name '*.cpython-3*'")
+    # Only lib/py312 (onnxruntime for plain-language search, 0.6.26) may be built
+    # for one version: it's loaded only on 3.12; other versions use older matching.
+    check = build.index("find \"$APP\" -path \"$APP/lib/py3*\" -prune -o -name '*.cpython-3*' -print")
     assert build.index("-name __pycache__") < check < build.index("dpkg-deb --root-owner-group")
     assert "exit 1" in build[check:check + 400]
+    assert re.search(rf"[ ,]python3-numpy(,|$)", depends)
+    assert '--target "$APP/lib/py312" -r "$PACKAGING/requirements-py312.txt"' in build
+    assert (PACKAGING / "requirements-py312.txt").read_text().count("==") == 1

@@ -36,6 +36,8 @@ def page_env(where, **extra) -> dict:
     # Its own single-instance name: never talks to a real running Everstead.
     import uuid
     folders["HORIZON_INSTANCE_NAME"] = "horizon-test-" + uuid.uuid4().hex
+    # No plain-language model (0.6.26) unless a test asks for it: tests/test_closest_window.py.
+    folders["HORIZON_CLOSEST_MODEL_DIR"] = str(base / "no-closest-model")
     folders.update(extra)
     return dict(os.environ, QT_QPA_PLATFORM="offscreen", **folders)
 

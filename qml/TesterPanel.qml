@@ -511,6 +511,32 @@ Rectangle {
                 font.pixelSize: 13
                 wrapMode: Text.WordWrap
             }
+            // Off unless ticked (0.6.26): the list is shown first.
+            CheckBox {
+                id: includeNotUnderstood
+                objectName: "testerIncludeNotUnderstood"
+                Layout.fillWidth: true
+                text: "Include the questions Everstead didn't understand"
+                checked: false
+                onToggled: {
+                    tester.setIncludeNotUnderstood(checked)
+                    if (checked)
+                        notUnderstoodPreview.text = tester.notUnderstoodText()
+                            || "The list is empty. (It's kept only if it's turned on in Settings → Privacy.)"
+                }
+            }
+            Label {
+                id: notUnderstoodPreview
+                objectName: "testerNotUnderstoodPreview"
+                Layout.fillWidth: true
+                Layout.maximumHeight: 160
+                visible: includeNotUnderstood.checked
+                clip: true
+                color: horizonTheme.text
+                font.pixelSize: 12
+                wrapMode: Text.WordWrap
+                textFormat: Text.PlainText
+            }
             RowLayout {
                 Layout.fillWidth: true
                 spacing: 8

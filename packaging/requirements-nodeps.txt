@@ -1,0 +1,8 @@
+# Plain-language matching (0.6.26), installed with --no-deps: the same files
+# work on every Python 3 version (abi3 or pure Python). numpy comes from the
+# system (python3-numpy in Depends); tokenizers' download helper
+# (huggingface_hub) isn't needed: the model is in the package.
+tokenizers==0.23.3
+protobuf==7.37.1
+flatbuffers==26.12.11
+packaging==26.4

@@ -1344,7 +1344,8 @@ Page {
 
                     objectName: "privacySettingsCard"
                     visible: settingsPage.matchesSearch(
-                        "privacy web search engine duckduckgo startpage brave google internet search"
+                        "privacy web search engine duckduckgo startpage brave google internet search "
+                        + "questions not understood list log testers"
                     )
 
                     Layout.fillWidth: true
@@ -1426,6 +1427,71 @@ Page {
                                     }
                                 }
                             }
+                        }
+
+                        // Questions Everstead didn't understand (0.6.26): off by
+                        // default, kept on this PC only, personal details replaced.
+                        Label {
+                            Layout.topMargin: 8
+                            text: "Questions Everstead didn't understand"
+                            font.pixelSize: 16
+                            font.weight: Font.DemiBold
+                            color: horizonTheme.textStrong
+                        }
+
+                        CheckBox {
+                            objectName: "notUnderstoodSwitch"
+                            Layout.fillWidth: true
+                            text: "Keep a list of questions Everstead didn't understand, on this PC only"
+                            checked: assistant.notUnderstoodOn
+                            onToggled: assistant.setNotUnderstood(checked)
+                        }
+
+                        Label {
+                            Layout.fillWidth: true
+                            text: "It helps improve Everstead's answers if you're testing it. Personal details "
+                                + "such as your name and folders are removed first. Nothing is sent anywhere: "
+                                + "testers can choose to add the list to their results. At most 200 questions, "
+                                + "none older than 30 days."
+                            font.pixelSize: 14
+                            color: horizonTheme.muted
+                            wrapMode: Text.WordWrap
+                        }
+
+                        RowLayout {
+                            spacing: 12
+
+                            ChipButton {
+                                objectName: "notUnderstoodShow"
+                                text: notUnderstoodList.visible ? "Hide the list" : "Show the list"
+                                onClicked: {
+                                    if (!notUnderstoodList.visible)
+                                        notUnderstoodList.text = assistant.notUnderstoodText()
+                                            || "No questions yet."
+                                    notUnderstoodList.visible = !notUnderstoodList.visible
+                                }
+                            }
+
+                            ChipButton {
+                                objectName: "notUnderstoodClear"
+                                text: "Clear the list"
+                                onClicked: {
+                                    assistant.clearNotUnderstood()
+                                    notUnderstoodList.text = "No questions yet."
+                                    notificationManager.show("The list is cleared.", "success")
+                                }
+                            }
+                        }
+
+                        TextArea {
+                            id: notUnderstoodList
+                            objectName: "notUnderstoodList"
+                            Layout.fillWidth: true
+                            visible: false
+                            readOnly: true
+                            wrapMode: TextEdit.Wrap
+                            font.pixelSize: 13
+                            textFormat: TextEdit.PlainText
                         }
                     }
                 }
@@ -1534,6 +1600,26 @@ Page {
                             text: "Everstead was called Horizon before version 0.6.0."
                             font.pixelSize: 13
                             color: horizonTheme.muted
+                        }
+
+                        // Credits (0.6.26): the plain-language search model and its licence.
+                        Label {
+                            objectName: "aboutClosestCredit"
+                            Layout.fillWidth: true
+                            text: "Credits: " + assistant.closestCredit
+                                + " Full notices: /usr/share/doc/everstead/THIRD_PARTY_NOTICES.md"
+                            font.pixelSize: 13
+                            color: horizonTheme.muted
+                            wrapMode: Text.WordWrap
+                        }
+
+                        Label {
+                            objectName: "aboutClosestStatus"
+                            Layout.fillWidth: true
+                            text: assistant.closestStatus
+                            font.pixelSize: 13
+                            color: horizonTheme.muted
+                            wrapMode: Text.WordWrap
                         }
 
                         // Opens the website in the web browser, only when clicked.

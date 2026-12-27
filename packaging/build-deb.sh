@@ -45,6 +45,15 @@ install -D -m 0644 helper/com.honeyhenhomestead.everstead.policy \
 echo "2/6 Bundled libraries (pinned, from PyPI)…"
 "${PIP[@]}" install --quiet --disable-pip-version-check --no-compile --only-binary=:all: \
     --target "$APP/lib" -r "$PACKAGING/requirements.txt" -c "$PACKAGING/constraints.txt"
+# Plain-language matching (0.6.26): version-free parts in lib/, onnxruntime for
+# Python 3.12 in lib/py312 (loaded only there); numpy comes from the system.
+"${PIP[@]}" install --quiet --disable-pip-version-check --no-compile --only-binary=:all: --no-deps \
+    --target "$APP/lib" -r "$PACKAGING/requirements-nodeps.txt"
+"${PIP[@]}" install --quiet --disable-pip-version-check --no-compile --only-binary=:all: --no-deps \
+    --python-version 3.12 --platform manylinux_2_28_x86_64 \
+    --target "$APP/lib/py312" -r "$PACKAGING/requirements-py312.txt"
+# onnxruntime's model-conversion and training tools aren't needed to run a model.
+rm -rf "$APP/lib/py312/bin" "$APP"/lib/py312/onnxruntime/{transformers,tools,quantization,datasets,backend}
 # Not needed to run Everstead: command-line tools, Qt's developer tools and headers.
 rm -rf "$APP/lib/bin"
 # Parts built for one Python version only come from the system instead
@@ -72,7 +81,7 @@ rm -rf "$APP/lib/Cryptodome/SelfTest"
 find "$APP/lib" -depth -type d -name __pycache__ -exec rm -rf {} +
 # Nothing may be tied to one Python version (a "cpython-312" file would stop
 # Everstead starting on any other Python).
-ONE_VERSION="$(find "$APP" -name '*.cpython-3*' | sed "s|^$APP/||")"
+ONE_VERSION="$(find "$APP" -path "$APP/lib/py3*" -prune -o -name '*.cpython-3*' -print | sed "s|^$APP/||")"
 if [ -n "$ONE_VERSION" ]; then
     echo "These files only work on one Python version, so the .deb would break on others:"
     echo "$ONE_VERSION"
@@ -80,6 +89,31 @@ if [ -n "$ONE_VERSION" ]; then
 fi
 # Debugging symbols aren't needed to run (and make the libraries much bigger).
 find "$APP/lib" -type f \( -name '*.so' -o -name '*.so.*' \) -exec strip --strip-unneeded {} +
+
+echo "   The plain-language matching model (checked against its SHA-256)…"
+"$PYTHON" -I - "$PROJECT" "$APP" <<'PY'
+import hashlib, json, shutil, sys
+from pathlib import Path
+project, app = Path(sys.argv[1]), Path(sys.argv[2])
+m = json.loads((project / "horizon/assistant/closest_model.json").read_text())
+source = project / "build" / "models" / m["folder"]
+target = app / "models" / m["folder"]
+target.mkdir(parents=True, exist_ok=True)
+for info in m["files"].values():
+    path = source / info["name"]
+    if not path.is_file():
+        sys.exit(f"The model file {path} is missing. Run packaging/fetch-closest-model.sh first.")
+    if hashlib.sha256(path.read_bytes()).hexdigest() != info["sha256"]:
+        sys.exit(f"{path.name}: the checksum doesn't match closest_model.json.")
+    shutil.copyfile(path, target / info["name"])
+if (source / "README.md").is_file():
+    shutil.copyfile(source / "README.md", target / "MODEL_CARD.md")
+(target / "LICENSE").write_text(
+    f"{m['credit']}.\nLicence: {m['licence']}. Source: {m['source']} (commit {m['commit']}).\n"
+    "The full Apache License 2.0 text is in /usr/share/common-licenses/Apache-2.0.\n")
+for f in target.iterdir():
+    f.chmod(0o644)
+PY
 
 echo "3/6 Start command, menu entry, icons, docs…"
 install -D -m 0755 "$PACKAGING/everstead" "$ROOT/usr/bin/everstead"
@@ -103,7 +137,7 @@ mkdir -p "$DOC"
     cat "$PACKAGING/debian/copyright"
     echo
     echo "Bundled libraries in /opt/everstead/lib (from each one's own metadata):"
-    for meta in "$APP"/lib/*.dist-info/METADATA; do
+    for meta in "$APP"/lib/*.dist-info/METADATA "$APP"/lib/py3*/*.dist-info/METADATA; do
         "$PYTHON" - "$meta" <<'PY'
 import email.parser, sys
 m = email.parser.Parser().parse(open(sys.argv[1], encoding="utf-8"), headersonly=True)
@@ -116,6 +150,7 @@ print(f" {m['Name']} {m['Version']}: {licence}")
 PY
     done
 } > "$DOC/copyright"
+install -m 0644 THIRD_PARTY_NOTICES.md "$DOC/THIRD_PARTY_NOTICES.md"
 DATE="$(date -R)"
 # The public support address (Dec 14). Never a personal address.
 MAINTAINER="Everstead <support@honeyhenhomestead.com>"

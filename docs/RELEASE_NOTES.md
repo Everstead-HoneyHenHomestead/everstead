@@ -1,5 +1,12 @@
 # Everstead release notes
 
+## 0.6.26 (Dec 27, 2026): Home understands plain language
+
+- **Plain-language search:** Home now understands questions in your own words, such as "my computer is soooo slow", "computer acting strange" or "hard drive making clicking noise". A small model on your PC finds the closest Everstead answer and shows it with its usual buttons and approval cards. It only picks from Everstead's own answers: it never writes text and never runs anything. When it isn't sure, you see "Closest matches" with up to three buttons, or Search the web. Nothing leaves your PC.
+- **Questions Everstead didn't understand:** an optional list in Settings → Privacy, off by default. It's kept on this PC only, with personal details removed, and you can show or clear it. Testers can tick a box at Finish to add it to their results.
+- **Credits:** About (in Settings) credits the model, all-MiniLM-L6-v2 by the sentence-transformers project (Apache License 2.0). The full list is in /usr/share/doc/everstead/THIRD_PARTY_NOTICES.md.
+- The package is larger (about 92 MB) and now needs python3-numpy, which apt installs with it. Plain-language search works on Python 3.12 (Zorin 18, Linux Mint 22, Ubuntu 24.04, Pop!_OS 24.04); on other versions Home uses its older matching, and About says so.
+
 ## 0.6.25 (Dec 27, 2026): fixes from the 0.6.24 retest, "download <app>"
 
 - **Open buttons in Home answers work again:** "Move it to another folder on this PC", "Download something from the internet" and every task-word button (email, music, photos, notes, calculator, contacts…) said "This application is not in the approved application list". Home named the apps one way ("…desktop") and the app list another. Both work now, and an app installed twice (for example a deb and a Flatpak Firefox) can be opened by either name.

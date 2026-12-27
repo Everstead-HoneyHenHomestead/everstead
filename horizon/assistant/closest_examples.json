@@ -1,0 +1,272 @@
+{
+ "about": "Extra example phrases for plain-language matching only (horizon/assistant/closest.py, Dec 27). Add 5-10 per answer in everyday words; never copy from tests/data/closest_eval.json, which measures questions Everstead has never seen. \"leave_out\" lists task words too general for the model (typing them still works as before).",
+ "examples": {
+  "intent:privacy": [
+   "can apps see my location",
+   "what is my computer sharing about me",
+   "control what apps can access",
+   "turn off tracking on my computer",
+   "which programs can use my microphone",
+   "camera and microphone permissions",
+   "protect my personal information",
+   "privacy check",
+   "who can see what i do on my computer",
+   "apps that can use the camera",
+   "privacy settings for apps"
+  ],
+  "intent:check_problems": [
+   "is my computer working properly",
+   "give my computer a check up",
+   "health check for my pc",
+   "check everything on my laptop",
+   "make sure my computer is fine",
+   "look for issues on my pc",
+   "find problems on my computer",
+   "full computer check",
+   "is something wrong with my computer",
+   "is my computer okay",
+   "check my computer for issues",
+   "anything wrong with my laptop"
+  ],
+  "intent:recent_problems": [
+   "what went wrong earlier",
+   "list of recent crashes",
+   "did anything crash today",
+   "errors from today",
+   "problems my computer had recently",
+   "show crash reports",
+   "what failed recently",
+   "recent errors on my computer",
+   "crash log",
+   "what errors has my computer had",
+   "show me what went wrong today",
+   "error history"
+  ],
+  "intent:wifi": [
+   "wifi not connecting",
+   "my internet stopped working",
+   "can't get on the internet",
+   "wireless keeps dropping out",
+   "the network is not working",
+   "internet very slow",
+   "no connection to the internet",
+   "lost my wifi",
+   "internet connection problem",
+   "is my internet working",
+   "wifi is slow",
+   "internet drops out"
+  ],
+  "intent:what_is_linux": [
+   "what system is this computer running",
+   "is this a mac or windows",
+   "what kind of computer software is this",
+   "tell me about linux",
+   "which operating system do i have",
+   "what is this instead of windows"
+  ],
+  "intent:free_space": [
+   "my storage is full",
+   "free some disk space",
+   "get rid of junk",
+   "computer says disk almost full",
+   "remove files i don't need",
+   "make space on my drive",
+   "clear out old files to free space",
+   "disk space is low",
+   "storage almost full",
+   "clean junk off my computer"
+  ],
+  "intent:updates": [
+   "update my computer",
+   "get the latest updates",
+   "are updates available",
+   "keep my computer up to date",
+   "update all my software",
+   "new updates"
+  ],
+  "intent:send_file": [
+   "send a file to a friend",
+   "share files with another computer",
+   "send pictures to my phone",
+   "file is too large to send by email",
+   "move photos between devices",
+   "wetransfer alternative",
+   "airdrop alternative for linux"
+  ],
+  "intent:find_files": [
+   "where are my files saved",
+   "i can't find my document",
+   "where did my file go",
+   "look for a file",
+   "find where i saved something"
+  ],
+  "intent:undo_update": [
+   "my computer broke after an update",
+   "undo an update",
+   "the last update caused problems",
+   "go back to before i updated",
+   "reverse the update"
+  ],
+  "intent:horizon_history": [
+   "what has everstead changed",
+   "show everstead's history",
+   "changes everstead made",
+   "what did everstead do",
+   "list of changes made to my computer",
+   "undo something everstead did",
+   "everstead change history",
+   "what changes has everstead made",
+   "history of what everstead did"
+  ],
+  "intent:what_can_you_do": [
+   "what is everstead",
+   "what does everstead do",
+   "how can you help me",
+   "what can i ask you",
+   "what is this program for",
+   "help me get started"
+  ],
+  "intent:drive_health": [
+   "is my disk healthy",
+   "check my hard drive",
+   "is my ssd failing",
+   "drive health check",
+   "will my hard drive die soon"
+  ],
+  "intent:password_vault": [
+   "save my passwords",
+   "keep my passwords in one place",
+   "password safe",
+   "my passwords",
+   "encrypted folder for private files"
+  ],
+  "intent:pc_slow": [
+   "computer is very slow",
+   "my laptop is laggy",
+   "pc running slowly",
+   "speed up my computer",
+   "everything takes ages"
+  ],
+  "intent:restore_point": [
+   "back up my computer settings",
+   "save my system before changes",
+   "create a system backup point",
+   "make a restore point now",
+   "make a system snapshot",
+   "restore point before changes",
+   "back up my system"
+  ],
+  "intent:drivers": [
+   "graphics driver",
+   "install drivers",
+   "nvidia driver",
+   "update my graphics card"
+  ],
+  "intent:open_settings": [
+   "change my settings",
+   "display settings",
+   "screen brightness",
+   "make everything bigger on screen"
+  ],
+  "intent:copy_paste_files": [
+   "copy files to another folder",
+   "move files around",
+   "select all files",
+   "copy a folder"
+  ],
+  "intent:tracker_shield": [
+   "block ads everywhere",
+   "stop online tracking",
+   "ad blocking",
+   "a site is broken by the ad blocker"
+  ],
+  "intent:rescue_usb": [
+   "my computer won't turn on properly",
+   "make a usb to fix my computer",
+   "computer stuck on boot"
+  ],
+  "intent:app_not_opening": [
+   "a program won't open",
+   "app does nothing when i click it",
+   "program keeps crashing"
+  ],
+  "intent:explain_error": [
+   "what does this error message mean",
+   "i got an error",
+   "explain an error to me"
+  ],
+  "task:sticky": [
+   "sticky notes app",
+   "notes on my desktop",
+   "little notes on the screen",
+   "post-it notes on my desktop",
+   "sticky note"
+  ],
+  "task:devices": [
+   "see my devices",
+   "hardware list",
+   "what devices are connected",
+   "list my devices",
+   "connected hardware",
+   "device list"
+  ],
+  "task:contacts": [
+   "address book",
+   "my contact list",
+   "phone numbers of my friends"
+  ],
+  "task:notes": [
+   "write a quick note",
+   "plain text editor",
+   "notepad app"
+  ],
+  "task:files": [
+   "open my files",
+   "browse my folders",
+   "file manager app",
+   "open the file manager",
+   "file browser",
+   "browse files and folders",
+   "my folders"
+  ],
+  "task:monitor": [
+   "see what's running",
+   "close a frozen program",
+   "which programs are using memory",
+   "open task manager",
+   "see running programs",
+   "force quit a program",
+   "what is slowing my computer down right now",
+   "system monitor app"
+  ],
+  "task:trash": [
+   "recover a deleted file",
+   "the bin",
+   "restore from trash"
+  ],
+  "task:start": [
+   "where is the start menu",
+   "apps menu",
+   "windows start button"
+  ],
+  "task:defrag": [
+   "optimise my hard drive",
+   "defragment my disk"
+  ],
+  "task:backup": [
+   "back up my files",
+   "copy my files somewhere safe",
+   "backup my documents"
+  ],
+  "task:calculator": [
+   "calculator app",
+   "do sums",
+   "work out some numbers"
+  ]
+ },
+ "leave_out": {
+  "task:files": [
+   "computer"
+  ]
+ }
+}

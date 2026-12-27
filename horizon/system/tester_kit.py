@@ -613,8 +613,12 @@ def history_text(path: Path, limit: int = 300) -> str:
     return "\n".join(out) or "(No change history yet.)"
 
 
-def finished_bundle(data: dict, log: str, screenshots: Iterable[Path]) -> bytes:
-    """One zip with the report, the results, the cleaned log and the screenshots."""
+NOT_UNDERSTOOD_TXT = "Questions Everstead didn't understand.txt"
+
+
+def finished_bundle(data: dict, log: str, screenshots: Iterable[Path], not_understood: str = "") -> bytes:
+    """One zip with the report, the results, the cleaned log and the screenshots;
+    plus the questions Everstead didn't understand, only if the tester ticked it."""
     import io
 
     buffer = io.BytesIO()
@@ -622,6 +626,8 @@ def finished_bundle(data: dict, log: str, screenshots: Iterable[Path]) -> bytes:
         bundle.writestr(f"{RESULTS}/{REPORT_HTML}", report_html(data))
         bundle.writestr(f"{RESULTS}/{REPORT_JSON}", json.dumps(data, indent=2, ensure_ascii=False))
         bundle.writestr(f"{RESULTS}/Everstead log (personal details removed).txt", log)
+        if not_understood.strip():
+            bundle.writestr(f"{RESULTS}/{NOT_UNDERSTOOD_TXT}", not_understood)
         for shot in screenshots:
             if shot.is_file():
                 bundle.write(shot, f"{SCREENSHOTS}/{shot.name}")
