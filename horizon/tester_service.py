@@ -539,7 +539,7 @@ class TesterService(QObject):
         log("Finish clicked: preparing the review.")
         c = kit.counts(self._plan, self._progress)
         text = self._cleaner()(
-            f"{self._system}\nHorizon {self._version or 'version unknown'}\n"
+            f"{self._system}\nEverstead {self._version or 'version unknown'}\n"
             f"{c['pass']} passed, {c['fail']} failed, {c['skip']} skipped, {c['left']} not done yet.\n\n"
             "What Everstead changed during the test:\n" + kit.history_text(self._history_path))
         log(f"Finish review ready ({len(text)} characters).")

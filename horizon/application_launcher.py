@@ -123,7 +123,7 @@ class ApplicationLauncher(QObject):
                 return "Could not open {} in Steam: {}".format(application_name, error)
             except OSError:
                 return "Could not open {}: Steam couldn't be started.".format(application_name)
-            return "Launch request sent: {} (through Steam)".format(application_name)
+            return "Opening {} through Steam.".format(application_name)
 
         launcher = launch_guard.read_desktop_file(self._files.get(desktop_id, "")) if self._files.get(desktop_id) else {}
         exec_line = launcher.get("Exec", "")
@@ -141,7 +141,7 @@ class ApplicationLauncher(QObject):
             )
 
             self.guard.opened(desktop_id, application_name, exec_line)
-            return "Launch request sent: {}".format(application_name)
+            return "Opening {}.".format(application_name)
 
         except FileNotFoundError:
             return "Could not find the GTK application launcher."
@@ -163,7 +163,7 @@ class ApplicationLauncher(QObject):
             self._start(steam.steam_argv(kind, self._which))
         except (steam.SteamError, OSError):
             return "Could not open Steam."
-        return "Launch request sent: Steam"
+        return "Opening Steam."
 
     @Slot(str, result=str)
     def openSettingsPanel(self, panel_id):

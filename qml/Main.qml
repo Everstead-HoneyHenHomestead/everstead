@@ -1426,7 +1426,7 @@ ApplicationWindow {
 
                 homeSearchMessage = launchResult
 
-                if (launchResult.indexOf("Launch request sent:") === 0) {
+                if (launchResult.indexOf("Opening ") === 0) {
                     notificationManager.show(launchResult, "success")
                 } else {
                     notificationManager.show(launchResult, "error")

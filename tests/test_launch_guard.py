@@ -108,7 +108,7 @@ def test_the_app_launcher_never_starts_a_second_copy(tmp_path):
     apps = [{"name": "LocalSend", "installations": [{"desktop_id": "org.localsend.localsend_app",
                                                     "source_file": str(launcher_file)}]}]
     launcher = ApplicationLauncher(apps, popen=lambda argv, **kw: started.append(argv), guard=guard)
-    assert launcher.launch("org.localsend.localsend_app").startswith("Launch request sent")
+    assert launcher.launch("org.localsend.localsend_app").startswith("Opening ")
     running.append(localsend())
     assert launcher.launch("org.localsend.localsend_app").startswith("LocalSend is already open")
     assert len(started) == 1

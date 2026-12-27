@@ -259,7 +259,7 @@ Rectangle {
                                 return
                             }
                             var result = applicationLauncher.launch(modelData.app)
-                            notificationManager.show(result, result.indexOf("Launch request sent") === 0
+                            notificationManager.show(result, result.indexOf("Opening ") === 0
                                                      ? "success" : "error")
                         }
                     }
@@ -286,7 +286,7 @@ Rectangle {
                         strong: true
                         onClicked: {
                             var result = applicationLauncher.launch(panel.taskApp.open.id)
-                            notificationManager.show(result, result.indexOf("Launch request sent") === 0
+                            notificationManager.show(result, result.indexOf("Opening ") === 0
                                                      ? "success" : "error")
                         }
                     }

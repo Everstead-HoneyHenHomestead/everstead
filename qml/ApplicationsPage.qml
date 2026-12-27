@@ -22,7 +22,7 @@ Page {
         var launchResult = applicationLauncher.launch(installation.desktop_id)
         launchMessage = launchResult
         notificationManager.show(launchResult,
-            launchResult.indexOf("Launch request sent:") === 0 ? "success" : "error")
+            launchResult.indexOf("Opening ") === 0 ? "success" : "error")
     }
     property string searchTerm: ""
 

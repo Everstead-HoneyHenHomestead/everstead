@@ -82,7 +82,15 @@
    "are updates available",
    "keep my computer up to date",
    "update all my software",
-   "new updates"
+   "new updates",
+   "stop updates",
+   "stop automatic updates",
+   "turn off updates",
+   "pause updates",
+   "disable automatic updates",
+   "can i stop the updates",
+   "updates keep popping up",
+   "stop it from updating"
   ],
   "intent:send_file": [
    "send a file to a friend",

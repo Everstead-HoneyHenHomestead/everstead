@@ -53,6 +53,7 @@ ENTRIES = {
     "/x/te.desktop": {"exec": "gnome-text-editor"},
 }
 NAMES = [("org.mozilla.firefox", "Firefox Web Browser"), ("com.spotify.Client", "Spotify"),
+         ("software-properties-gtk", "Software & Updates"), ("org.gnome.Settings", "Settings"),
          ("org.gnome.Terminal", "Terminal"), ("org.gnome.TextEditor", "Text Editor"),
          ("libreoffice-writer", "LibreOffice Writer"), ("org.gnome.Nautilus", "Files")]
 
@@ -138,7 +139,7 @@ def test_protected_names_get_an_explanation(question, kind):
     ("writer", "libreoffice-writer"),            # a whole word of its name
     ("files", "org.gnome.Nautilus"),
     ("nautilus", "org.gnome.Nautilus"),          # the last part of its id
-    ("zoom", ""), ("updates", ""), ("x", ""),
+    ("zoom", ""), ("x", ""), ("updates", "software-properties-gtk"),   # loosely (see thing words)
 ])
 def test_which_installed_app(name, expected):
     assert cw.match_app(name, NAMES) == expected
@@ -241,7 +242,8 @@ def test_running_list_with_copies(app, tmp_path):
     service, _ = make_service(tmp_path, FIREFOX + SPOTIFY + [SHELL])
     service.refreshRunning()
     assert wait_until(app, lambda: service.runningApps)
-    assert [(a["name"], a["copies"]) for a in service.runningApps] == [("Firefox Web Browser", 3), ("Spotify", 1)]
+    assert [a["name"] for a in service.runningApps] == ["Firefox Web Browser", "Spotify"]
+    assert all("copies" not in a for a in service.runningApps)            # no counts (0.6.30)
 
 
 def test_close_politely(app, tmp_path):
@@ -249,7 +251,10 @@ def test_close_politely(app, tmp_path):
     assert service.openFromQuestion("please close firefox")
     assert wait_until(app, lambda: state(service) == "confirm")
     card = service.card
-    assert card["message"] == "Firefox Web Browser is running (3 copies). Everstead will close all of them."
+    # Processes aren't windows (3 windows showed "2 copies"): no number (0.6.30).
+    assert card["message"] == ("Firefox Web Browser is running. "
+                               "Everstead will close all of Firefox Web Browser's windows.")
+    assert not any(ch.isdigit() for ch in card["message"])
     assert "haven't saved" in card["warning"] and card["closeTitle"] == "Close Firefox Web Browser"
     assert calls["ask"] == []                                 # nothing before Approve
     service.approve()
@@ -342,7 +347,10 @@ class _Settings(dict):
 @pytest.fixture(scope="module")
 def home(app):
     from PySide6.QtCore import QThreadPool
+    from horizon.assistant import assistant as assistant_module
     from horizon.assistant.assistant import AssistantService
+    patch = pytest.MonkeyPatch()            # the older matching here; the model is tested in test_own_words
+    patch.setattr(assistant_module, "make_closest", lambda service: None)
     pool = QThreadPool()
     service = AssistantService(settings=_Settings(), pool=pool, distro_name=lambda: "Zorin OS",
                                which=lambda n: None, launch=lambda a, c: False, help_topics=[],
@@ -354,6 +362,7 @@ def home(app):
         return service.property("answer")
     yield ask
     pool.waitForDone()
+    patch.undo()
 
 
 @pytest.mark.parametrize("question", [
@@ -369,6 +378,10 @@ def test_home_shows_the_close_card(home, question):
 @pytest.mark.parametrize("question, not_intent", [
     ("stop updates", "close_app"), ("close my account", "close_app"), ("my computer is frozen", "close_app"),
     ("shut down", "close_app"), ("open firefox", "close_app"),
+    # "stop <a thing>" (0.6.30): "updates" is a word of "Software & Updates", still not an app close.
+    ("stop notifications", "close_app"), ("stop sharing", "close_app"), ("stop the noise", "close_app"),
+    ("stop sharing my screen", "close_app"), ("stop automatic updates", "close_app"),
+    ("stop the music", "close_app"), ("stop downloads", "close_app"), ("please stop the updates", "close_app"),
 ])
 def test_home_leaves_other_questions_alone(home, question, not_intent):
     assert home(question)["intentId"] != not_intent
@@ -401,3 +414,56 @@ def test_real_processes_close_when_asked_or_are_forced():
             if process.poll() is None:
                 process.kill()
                 process.wait()
+
+
+
+def test_stop_updates_gives_the_updates_answer(home):
+    assert home("stop updates")["intentId"] == "updates"
+
+
+@pytest.mark.parametrize("question", ["close software and updates", "kill updates", "quit settings"])
+def test_a_real_app_with_such_a_word_can_still_be_closed(home, question):
+    assert home(question)["intentId"] == "close_app"
+
+
+def test_thing_words_only_match_an_app_exactly():
+    request = cw.parse("stop updates")
+    assert request.thing and cw.match_app(request.name, NAMES, exact=True) == ""
+    assert cw.match_app("updates", NAMES) == "software-properties-gtk"        # loosely, it would
+
+
+class _Notifier:
+    def __init__(self):
+        self.shown = []
+
+    def show(self, message, kind="info"):
+        self.shown.append((message, kind))
+        return 1
+
+
+def test_every_close_and_force_close_goes_to_notification_history(app, tmp_path):
+    notifier = _Notifier()
+    service, _ = make_service(tmp_path, FIREFOX)
+    service._notifier = notifier
+    service.openFromQuestion("close firefox")
+    assert wait_until(app, lambda: state(service) == "confirm")
+    assert notifier.shown == []                               # nothing until something happened
+    service.approve()
+    assert wait_until(app, lambda: state(service) == "done")
+    assert notifier.shown == [("Firefox Web Browser is closed.", "success")]
+
+    service, _ = make_service(tmp_path, SPOTIFY, ask_left={600}, force_left={600})
+    service._notifier = notifier
+    service.open("com.spotify.Client")
+    assert wait_until(app, lambda: state(service) == "confirm")
+    service.approve()
+    assert wait_until(app, lambda: state(service) == "stillRunning")
+    service.forceClose()
+    assert wait_until(app, lambda: state(service) == "done")
+    assert notifier.shown[-1][1] == "error" and "couldn't close Spotify" in notifier.shown[-1][0]
+
+
+def test_main_passes_notification_history_to_the_close_card():
+    from pathlib import Path
+    main = (Path(__file__).resolve().parents[1] / "main.py").read_text()
+    assert "AppCloseService(applications, notifier=notification_manager)" in main

@@ -46,7 +46,7 @@ ColumnLayout {
             }
             Label {
                 Layout.fillWidth: true
-                text: modelData.name + (modelData.copies > 1 ? " (" + modelData.copies + " copies)" : "")
+                text: modelData.name
                 textFormat: Text.PlainText
                 font.pixelSize: 14
                 color: horizonTheme.textStrong

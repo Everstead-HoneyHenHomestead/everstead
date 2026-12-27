@@ -1,5 +1,13 @@
 # Everstead release notes
 
+## 0.6.30 (Dec 27, 2026): close-app fixes, Everstead everywhere
+
+- **Close an app:** no more process counts (Firefox with 3 windows said "2 copies"). The card now says Everstead will close all of the app's windows.
+- **"stop updates"** and other "stop <something>" phrases (notifications, sharing, the noise) give their usual answers again instead of the list of running apps.
+- **Notification History** now records every close and force close, as well as Health → What Everstead changed.
+- **Opening apps** now says "Opening <app>." instead of "Launch request sent: <app>".
+- The tester kit's Finish review now says "Everstead <version>" instead of "Horizon".
+
 ## 0.6.29 (Dec 27, 2026): close a frozen app
 
 - **Close an app from Home**, like Task Manager's "End task" on Windows: type "close Firefox", "force quit Spotify", "kill Zoom", "Firefox is frozen" or "please close Text Editor". An approval card names the app, says how many copies are running, and warns that unsaved work may be lost. Everstead asks the app to close first; if it's still running after about 5 seconds, you can choose Force close (a second click). Then it checks that the app is gone.

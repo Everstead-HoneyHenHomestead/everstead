@@ -80,7 +80,7 @@ HorizonDialog {
 
     function openSteam() {
         var result = applicationLauncher.openSteam(card.steamPart.kind || "")
-        notificationManager.show(result, result.indexOf("Launch request sent:") === 0 ? "success" : "error")
+        notificationManager.show(result, result.indexOf("Opening ") === 0 ? "success" : "error")
     }
 
     function askSteam() {

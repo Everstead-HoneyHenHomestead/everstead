@@ -350,7 +350,7 @@ def test_launcher_starts_steam_games_through_steam(tmp_path):
     launcher = ApplicationLauncher(apps, popen=popen, which=which_with("steam"), home=home)
     portal = next(a for a in apps if a["name"] == "Portal 2")
     message = launcher.launch(portal["installations"][0]["desktop_id"])
-    assert message == "Launch request sent: Portal 2 (through Steam)"
+    assert message == "Opening Portal 2 through Steam."
     argv, kwargs = popen.calls[0]
     assert argv == ["/usr/games/steam", "steam://rungameid/620"]
     assert "LD_LIBRARY_PATH" not in kwargs["env"] and kwargs["start_new_session"]
@@ -362,7 +362,7 @@ def test_open_steam(tmp_path):
     home.mkdir()
     popen = FakePopen()
     launcher = ApplicationLauncher([], popen=popen, which=which_with("steam"), home=home)
-    assert launcher.openSteam("flatpak") == "Launch request sent: Steam"     # falls back to the one installed
+    assert launcher.openSteam("flatpak") == "Opening Steam."     # falls back to the one installed
     assert popen.calls[0][0] == ["/usr/games/steam"]
     none = ApplicationLauncher([], popen=popen, which=which_with(), home=home)
     assert "isn't installed" in none.openSteam("")

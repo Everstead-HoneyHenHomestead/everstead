@@ -852,10 +852,11 @@ class AssistantService(QObject):
             request = close_words.parse(question)
             if request is not None:
                 try:
-                    named_app = bool(request.name) and bool(close_words.match_app(request.name, self._close_apps()))
+                    named_app = bool(request.name) and bool(
+                        close_words.match_app(request.name, self._close_apps(), exact=request.thing))
                 except Exception:
                     named_app = False
-                if request.vague or request.protected or request.strong or named_app:
+                if (request.vague or request.protected or request.strong) and not request.thing or named_app:
                     close_app = next((i for i in self.intents() if i.id == "close_app"), None)
                     if close_app is not None:
                         match = Match(close_app, 1.0, True)

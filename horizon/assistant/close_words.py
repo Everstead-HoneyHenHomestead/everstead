@@ -40,6 +40,15 @@ STUCK = re.compile(
 # Not apps: "my computer is frozen" is about the whole computer.
 NOT_APPS = frozenset("""computer pc laptop screen mouse keyboard system everything machine display cursor
 internet wifi wi-fi phone sound audio printer page website video it this""".split())
+# "stop updates", "stop the noise": things a plain close/stop word is about that
+# aren't apps, even when an app's name contains the word ("Software & Updates";
+# Dec 27, 0.6.30). "kill"/"force close" still count.
+NOT_APP_WORDS = frozenset("""updates update upgrades notifications notification sharing noise noises sound sounds
+music video videos audio download downloads downloading upload uploads sync syncing printing tracking ads adverts
+popups autoplay timer alarm alarms recording beeping beep fan scrolling ringing buzzing flickering spam emails
+messages pinging prompts crashing freezing lagging autocorrect spellcheck""".split())
+NOT_APP_OBJECTS = NOT_APP_WORDS | {"screen sharing", "print job", "pop ups", "caps lock", "it", "this", "that",
+                                   "everything", "asking for my password"}
 # "close an app", "an app is frozen": no app named (the list of running apps).
 GENERIC = frozenset("""app apps application applications program programs window windows something
 software task tasks process frozen stuck one game""".split())
@@ -76,6 +85,9 @@ class CloseRequest:
     name: str = ""          # what the person called the app ("" when none was named)
     strong: bool = False    # "kill", "force close": clearly about closing
     protected: str = ""     # SELF / DESKTOP / SERVICE / HELPER, or ""
+    # "stop updates", "stop the music": sounds like a thing, not an app. Only an
+    # app if it's exactly (the start of) one of your apps' names ("Music Player").
+    thing: bool = False
 
     @property
     def vague(self) -> bool:
@@ -162,7 +174,11 @@ def _request(rest: str, strong: bool, named_already: bool = False) -> CloseReque
         return CloseRequest(name=name, strong=strong, protected=protected)
     if name in NOT_APPS:
         return None
-    return CloseRequest(name=name, strong=strong)
+    # "stop updates", "stop the noise", "stop sharing my screen": not an app.
+    words = name.split()
+    thing = not strong and (name in NOT_APP_OBJECTS or words[0] in NOT_APP_WORDS
+                            or (len(words) <= 2 and words[-1] in NOT_APP_WORDS))
+    return CloseRequest(name=name, strong=strong, thing=thing)
 
 
 # ----------------------------------------------------------------------
@@ -171,15 +187,16 @@ def _request(rest: str, strong: bool, named_already: bool = False) -> CloseReque
 
 
 def _plain(text: str) -> str:
-    return " ".join(re.sub(r"[^a-z0-9]+", " ", text.lower()).split())
+    return " ".join(re.sub(r"[^a-z0-9]+", " ", text.lower().replace("&", " and ")).split())
 
 
-def match_app(name: str, apps: Iterable[tuple[str, str]]) -> str:
+def match_app(name: str, apps: Iterable[tuple[str, str]], exact: bool = False) -> str:
     """The desktop id of the installed app `name` means, or "".
 
     `apps` is (desktop id, app name) pairs. Best first: the same name, then a
     name that starts with it ("firefox" → "Firefox Web Browser"), then a whole
-    word of the name, then the last part of its id ("org.mozilla.firefox")."""
+    word of the name, then the last part of its id ("org.mozilla.firefox").
+    exact: only the same name or the start of it."""
     wanted = _plain(name)
     if len(wanted) < 2:
         return ""
@@ -196,7 +213,7 @@ def match_app(name: str, apps: Iterable[tuple[str, str]]) -> str:
             tiers[2].append((len(plain), desktop_id))
         elif len(wanted) >= 3 and wanted.replace(" ", "") == last.replace(" ", ""):
             tiers[3].append((len(plain), desktop_id))
-    for tier in tiers:
+    for tier in tiers[:2] if exact else tiers:
         if tier:
             return sorted(tier)[0][1]
     return ""

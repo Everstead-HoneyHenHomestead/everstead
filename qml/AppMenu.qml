@@ -28,14 +28,14 @@ Item {
 
     function openSteam(anApp) {
         var result = applicationLauncher.openSteam(anApp && anApp.steamKind ? anApp.steamKind : "")
-        notificationManager.show(result, result.indexOf("Launch request sent:") === 0 ? "success" : "error")
+        notificationManager.show(result, result.indexOf("Opening ") === 0 ? "success" : "error")
     }
 
     function openSteamEntry(anApp) {
         if (!anApp || !anApp.steamEntryId)
             return
         var result = applicationLauncher.launch(anApp.steamEntryId)
-        notificationManager.show(result, result.indexOf("Launch request sent:") === 0 ? "success" : "error")
+        notificationManager.show(result, result.indexOf("Opening ") === 0 ? "success" : "error")
     }
 
     function launch(anApp) {
@@ -43,7 +43,7 @@ Item {
             return
         var result = applicationLauncher.launch(anApp.installations[0].desktop_id)
         notificationManager.show(result,
-            result.indexOf("Launch request sent:") === 0 ? "success" : "error")
+            result.indexOf("Opening ") === 0 ? "success" : "error")
     }
 
     // Uninstall is never hidden or greyed out silently: every installed app

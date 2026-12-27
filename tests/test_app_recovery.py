@@ -246,7 +246,7 @@ ENTRIES = {"/x/oo.desktop": {"exec": "/usr/bin/onlyoffice-desktopeditors %U", "d
 OO = proc(700, "DesktopEditors", cgroup="/a/app-flatpak-org.onlyoffice.desktopeditors-3.scope", start=10)
 
 
-def make_service(tmp_path, processes=(OO,), launch_result="Launch request sent: x", activate=False,
+def make_service(tmp_path, processes=(OO,), launch_result="Opening x.", activate=False,
                  stop_result=(1, 0, 0), token="", launch_token=True):
     calls = {"launch": [], "stop": [], "activate": [], "launch_token": [], "tokens": 0}
 

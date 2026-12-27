@@ -520,7 +520,7 @@ class AppRecoveryService(QObject):
         if token and self._launch_token(info["sourceFile"], token):
             return "launch-token", ""
         message = self._launch(info["desktopId"]) or ""
-        if not message or message.startswith("Launch request"):
+        if not message or message.startswith("Opening "):
             return "launch", ""
         return "", message
 

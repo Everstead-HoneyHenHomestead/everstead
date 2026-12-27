@@ -52,7 +52,7 @@ def test_each_known_task_app_is_approved(desktop, desktop_id):
     _write(usr, desktop_id, "App " + desktop_id)
     launcher, started = _launcher()
     result = launcher.launch(desktop_id)
-    assert result != REFUSED and result.startswith("Launch request sent")
+    assert result != REFUSED and result.startswith("Opening ")
     assert started == [["gtk-launch", desktop_id[: -len(".desktop")]]]
 
 
@@ -63,7 +63,7 @@ def test_every_task_open_button_launches(desktop, task):
     result = resolve(task, lambda mime: "", lambda ids: default_apps.installed_app(ids, [usr]))
     assert result["open"] is not None
     launcher, _ = _launcher()
-    assert launcher.launch(result["open"]["id"]).startswith("Launch request sent")
+    assert launcher.launch(result["open"]["id"]).startswith("Opening ")
 
 
 def test_second_copy_of_an_app_is_approved_too(desktop):
@@ -72,8 +72,8 @@ def test_second_copy_of_an_app_is_approved_too(desktop):
     _write(usr, "firefox.desktop", "Firefox")
     _write(flatpak, "org.mozilla.firefox.desktop", "Firefox")
     launcher, _ = _launcher()
-    assert launcher.launch("firefox.desktop").startswith("Launch request sent")
-    assert launcher.launch("org.mozilla.firefox.desktop").startswith("Launch request sent")
+    assert launcher.launch("firefox.desktop").startswith("Opening ")
+    assert launcher.launch("org.mozilla.firefox.desktop").startswith("Opening ")
 
 
 def test_move_and_download_choices_launch(desktop):
@@ -86,7 +86,7 @@ def test_move_and_download_choices_launch(desktop):
                       lambda ids: default_apps.installed_app(ids, [usr]))
     launcher, started = _launcher()
     for choice in transfer_choices(files, browser)[1:]:
-        assert launcher.launch(choice["app"]).startswith("Launch request sent")
+        assert launcher.launch(choice["app"]).startswith("Opening ")
     assert started == [["gtk-launch", "org.gnome.Nautilus"], ["gtk-launch", "firefox"]]
 
 

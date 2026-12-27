@@ -28,10 +28,10 @@ from horizon.assistant import close_words
 from horizon.system import app_processes as ap
 
 
-def _copies_text(name: str, copies: int) -> str:
-    if copies > 1:
-        return f"{name} is running ({copies} copies). Everstead will close all of them."
-    return f"{name} is running."
+def _running_text(name: str) -> str:
+    # No count (Dec 27, 0.6.30): processes aren't windows (Firefox with 3
+    # windows showed "2 copies"), and Wayland doesn't let Everstead count windows.
+    return f"{name} is running. Everstead will close all of {name}'s windows."
 
 
 class AppCloseService(QObject):
@@ -54,6 +54,7 @@ class AppCloseService(QObject):
         still: Callable[[list], list] = ap.still_running,
         read_entry: Callable[[str], dict] = read_launcher,
         own_pid: int | None = None,
+        notifier=None,
         pool: QThreadPool | None = None,
         parent: QObject | None = None,
     ) -> None:
@@ -62,6 +63,8 @@ class AppCloseService(QObject):
         self._scan, self._ask, self._force, self._still = scan, ask, force, still
         self._read_entry = read_entry
         self._own_pid = own_pid
+        # Notification History gets every close and force close too (0.6.30).
+        self._notifier = notifier
         self._pool = pool or QThreadPool.globalInstance()
         self._apps: dict[str, dict] = {}
         self._running: list[dict] = []
@@ -138,7 +141,7 @@ class AppCloseService(QObject):
                     mine = ap.app_processes(self._identity(info), processes, self._own_pid)
                     if mine:
                         found.append({"desktopId": info["desktopId"], "name": info["name"],
-                                      "iconUrl": info["iconUrl"], "copies": ap.copies(mine)})
+                                      "iconUrl": info["iconUrl"]})
                 found.sort(key=lambda item: item["name"].casefold())
             except Exception:
                 found = []
@@ -162,14 +165,18 @@ class AppCloseService(QObject):
             self._set_card(self._base({"name": request.name, "desktopId": "", "iconUrl": ""},
                                       state="protected", message=close_words.EXPLAIN[request.protected]))
             return True
-        desktop_id = close_words.match_app(request.name, self.app_names())
+        desktop_id = close_words.match_app(request.name, self.app_names(), exact=request.thing)
         if not desktop_id:
             shown = request.name[:40]
             self._set_card(self._base({"name": shown, "desktopId": "", "iconUrl": ""}, state="notRunning",
                                       message=f"Everstead couldn't find an app called “{shown}” running. "
                                               "Check the name, or choose from the apps running now."))
             return True
-        return self.open(desktop_id)
+        if not self.open(desktop_id):
+            self._set_card(self._base({"name": request.name[:40], "desktopId": "", "iconUrl": ""},
+                                      state="notRunning",
+                                      message=f"Everstead couldn't find an app called “{request.name[:40]}” running."))
+        return True
 
     @Slot(str, result=bool)
     def open(self, desktop_id: str) -> bool:
@@ -201,8 +208,8 @@ class AppCloseService(QObject):
                 update({"generation": generation, "state": "notRunning",
                         "message": f"{name} isn't running, so there's nothing to close."})
             else:
-                update({"generation": generation, "state": "confirm", "copies": ap.copies(mine),
-                        "message": _copies_text(name, ap.copies(mine)),
+                update({"generation": generation, "state": "confirm",
+                        "message": _running_text(name),
                         "warning": f"Anything you haven't saved in {name} may be lost."})
 
         self._pool.start(_Task(job))
@@ -296,7 +303,7 @@ class AppCloseService(QObject):
         force = APP_CLOSE_ACTIONS["force_close_app"]
         card = {
             "desktopId": info["desktopId"], "name": info["name"], "iconUrl": info.get("iconUrl", ""),
-            "state": "", "ok": False, "copies": 0, "message": "", "warning": "",
+            "state": "", "ok": False, "message": "", "warning": "",
             "closeTitle": f"Close {info['name']}", "closeText": close.what_it_does,
             "closeRisk": RISK_TEXT[close.risk], "closeOperation": close.operation,
             "forceTitle": f"Force close {info['name']}", "forceText": force.what_it_does,
@@ -341,3 +348,8 @@ class AppCloseService(QObject):
         if "left" in changes:
             self._left = list(changes.pop("left"))
         self._update(**changes)
+        if changes.get("state") == "done" and self._notifier is not None:
+            try:
+                self._notifier.show(changes.get("message", ""), "success" if changes.get("ok") else "error")
+            except Exception:
+                pass

@@ -174,7 +174,7 @@ app_recovery = AppRecoveryService(applications, launch=application_launcher.laun
                                   token_source=_activation_token)
 app_recovery.historyChanged.connect(action_runner.loadHistory)
 # Close a frozen or stuck app from Home ("close Firefox"; 0.6.29).
-app_closer = AppCloseService(applications)
+app_closer = AppCloseService(applications, notifier=notification_manager)
 app_closer.historyChanged.connect(action_runner.loadHistory)
 
 # The Home command bar's Assistant. It only matches questions against a

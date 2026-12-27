@@ -184,3 +184,17 @@ def test_windows_media_player_still_gets_the_windows_app_answer_without_the_mode
         if match.confident and match.intent.id == "windows_like":
             assert windows_app_for(question, match, answers) is not None or question != "Windows Media Player"
     assert windows_app_for("Windows Media Player", Matcher().match("Windows Media Player"), answers) is not None
+
+
+
+@pytest.mark.parametrize("question, not_intent", [
+    ("stop updates", "close_app"), ("stop notifications", "close_app"), ("stop sharing", "close_app"),
+    ("stop the noise", "close_app"), ("stop automatic updates", "close_app"), ("stop sharing my screen", "close_app"),
+])
+def test_stop_a_thing_is_never_the_close_card_with_the_model(ask, question, not_intent):
+    assert ask(question)["intentId"] != not_intent
+
+
+def test_stop_updates_gives_the_updates_answer_with_the_model(ask):
+    answer = ask("stop updates")
+    assert (answer["intentId"], answer["confident"]) == ("updates", True)
