@@ -1,5 +1,11 @@
 # Everstead release notes
 
+## 0.6.36 (Dec 27, 2026): Format and Safely remove never touch a drive in use
+
+- **Format** checks again whether anything is using the drive (a Terminal in its folder, an open file) when you continue to the approval card, and again just before erasing. If something is, it says so plainly and nothing is changed. Busy drives are never formatted.
+- **Safely remove** (Drives page) and **Eject** (Home) always take a fresh look at your drives first, instead of a list remembered from earlier.
+- Tested on a real USB stick with a Terminal open in it: Safely remove, Eject and Format all refused; with the Terminal closed, Eject closed the stick and switched it off before saying it was safe to unplug.
+
 ## 0.6.35 (Dec 27, 2026): Look up a word
 
 - **Dictionary questions in Home search:** "define serendipity", "what does ubiquitous mean", "meaning of ephemeral" show a **Look up "…" in the dictionary** button next to Search the web. It opens Wiktionary, a free dictionary, in your browser, only when you click it (the button says it uses the internet).

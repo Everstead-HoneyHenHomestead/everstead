@@ -254,14 +254,14 @@ class DriveService(QObject):
         """Home's Eject: opens a disc tray, or safely removes a USB drive. Never forced."""
         return self._act(
             lambda snap: drive_help.eject(self._bus, snap, drive_path, self._find_users, self._look),
-            self.homeEjectFinished,
+            self.homeEjectFinished, fresh=True,     # a fresh look, never a remembered one (0.6.36)
         )
 
     @Slot(str, result=bool)
     def safelyRemove(self, drive_path: str) -> bool:
         return self._act(
             lambda snap: drives.safely_remove(self._bus, snap, drive_path, self._find_users, self._look),
-            self.removeFinished,
+            self.removeFinished, fresh=True,        # a fresh look, never a remembered one (0.6.36)
         )
 
     @Slot(str, str, result=bool)
@@ -307,6 +307,17 @@ class DriveService(QObject):
     def formatCard(self, drive_path: str, fs_type: str, new_name: str, typed: str):
         """Check the choices and the typed name. Gives the approval card's data
         (with a one-time "token" for format()), or {"problem": why not}."""
+        # 0.6.36: never offer the approval card while something uses the drive
+        # (a Terminal opened after the Format window appeared, say).
+        try:
+            drive = self._look().drive(drive_path)
+        except Exception:
+            drive = None
+        if drive is None:
+            return {"problem": "That drive isn't connected any more. Nothing was changed."}
+        users = drives.users_of(drive, self._find_users)
+        if users is not None:
+            return {"problem": drives.busy_message(users), "busy": True}
         plan, problem = drive_format.plan_format(
             self._snapshot, drive_path, fs_type, new_name, typed,
             storage.mount_bases(), self._missing)

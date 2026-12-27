@@ -191,6 +191,21 @@ def test_drive_that_becomes_busy_stops_before_erasing():
     assert erasing_calls(bus) == []
 
 
+
+def test_a_busy_drive_is_never_formatted_even_when_the_system_would_allow_it():
+    """0.6.36: a Terminal in the stick. Format stops before sending anything at
+    all, instead of relying on the system refusing to close the drive."""
+    m, stick, part = stick_machine()
+    snap = m.snapshot()
+    plan, _ = f.plan_format(snap, stick, "exfat", "NEW", "SANDISK", BASES, ALL_TOOLS)
+    bus = FakeBus(m)                                    # Unmount would succeed
+    result = f.format_drive(bus, snap, plan, BASES, lambda point: ["a Terminal window"])
+    assert not result.ok and result.busy
+    assert result.message.startswith("Something is still using this drive: a Terminal window.")
+    assert "Nothing was changed." in result.message
+    assert bus.calls == []
+
+
 # ----------------------------------------------------------------------
 # What's on the drive, and the backup warning
 # ----------------------------------------------------------------------
@@ -745,3 +760,23 @@ def test_real_format_on_a_loop_device_image(tmp_path, fs_type):
         for suffix in ("p1",):
             _udisksctl("unmount", "-b", device + suffix)
         _udisksctl("loop-delete", "-b", device)
+
+
+def test_service_no_approval_card_while_the_drive_is_busy(app, monkeypatch):  # noqa: F811
+    """0.6.36: a Terminal opened in the stick after the Format window appeared."""
+    from PySide6.QtCore import QThreadPool
+
+    from horizon.drive_service import DriveService
+
+    monkeypatch.setattr(storage, "mount_bases", lambda user=None: BASES)
+    m, stick, _ = stick_machine()
+    bus = ServiceBus(m)
+    service = DriveService(bus=bus, pool=QThreadPool())
+    service.refresh()
+    assert wait_until(app, lambda: service.cards and not service.busy)
+    service._missing = dict(ALL_TOOLS)
+    monkeypatch.setattr(storage, "processes_using", lambda point, uid=None, proc_root=None: [(7, "bash", "")])
+    info = service.formatCard(stick, "vfat", "NEW", "SANDISK")
+    assert info["busy"] and "token" not in info
+    assert info["problem"].startswith("Something is still using this drive: a Terminal window.")
+    assert not any(call[2] in ("Format", "Unmount") for call in bus.calls)

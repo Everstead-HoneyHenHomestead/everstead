@@ -485,6 +485,12 @@ def format_drive(bus, snapshot: drives.Snapshot, plan: Plan, bases: Sequence[Pat
     if refusal:
         return drives.Result(False, refusal + " Nothing was changed.")
 
+    # In use (a Terminal in its folder, an open file)? Never format it (0.6.36): stop
+    # before touching anything, rather than relying on the system refusing.
+    users = drives.users_of(drive, find_users)
+    if users is not None:
+        return drives.Result(False, drives.busy_message(users) + " Nothing was changed.", busy=True)
+
     progress("Closing the drive…")
     for part in drive.parts:
         stopped = drives._unmount(bus, part, find_users)
