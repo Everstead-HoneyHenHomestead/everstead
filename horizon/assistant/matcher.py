@@ -144,6 +144,10 @@ class Intent:
     apps: tuple[str, ...] = ()  # desktop ids to offer to open (first one installed)
     show_history: bool = False
     help_topic: str = ""
+    # "Get <app>…" buttons: Install apps' details page, then its usual approval (0.6.27).
+    get_apps: tuple[tuple[str, str], ...] = ()      # (catalog id, name)
+    # One fixed https link the answer offers, opened only when clicked (0.6.27).
+    link: tuple[str, str, str] = ()                 # (button text, https address, note)
     phrase_words: tuple[frozenset, ...] = field(default=(), compare=False, repr=False)
     keyword_words: frozenset = field(default=frozenset(), compare=False, repr=False)
 
@@ -172,6 +176,17 @@ def _intent_from(data: dict) -> Intent:
     if not phrases or not answer.strip():
         raise IntentLibraryError(f"Intent {intent_id} needs phrases and an answer.")
     keywords = tuple(str(k) for k in data.get("keywords", ()))
+    try:
+        get_apps = tuple((str(a["id"]), str(a["name"])) for a in data.get("get_apps", ()))
+    except (KeyError, TypeError) as error:
+        raise IntentLibraryError(f"Intent {intent_id}: each of get_apps needs an id and a name.") from error
+    link_data = data.get("link")
+    link: tuple = ()
+    if link_data:
+        if not isinstance(link_data, dict) or not str(link_data.get("url", "")).startswith("https://"):
+            raise IntentLibraryError(f"Intent {intent_id}: link needs an https:// url.")
+        link = (str(link_data.get("text", "Open the website")), str(link_data["url"]),
+                str(link_data.get("note", "")))
     keyword_words = frozenset(w for k in keywords for w in meaningful_words(k))
     return Intent(
         id=intent_id,
@@ -186,6 +201,8 @@ def _intent_from(data: dict) -> Intent:
         apps=tuple(str(a) for a in data.get("apps", ())),
         show_history=bool(data.get("show_history", False)),
         help_topic=str(data.get("help_topic", "")),
+        get_apps=get_apps,
+        link=link,
         phrase_words=tuple(frozenset(meaningful_words(p)) for p in phrases),
         keyword_words=keyword_words,
     )

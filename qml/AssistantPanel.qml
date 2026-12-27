@@ -843,6 +843,36 @@ Rectangle {
                     onClicked: panel.appRequested(app)
                 }
 
+                // "Get Steam…", "Get Discord…" (0.6.27): Install apps' details page,
+                // where installing asks for approval as usual. "Open" once it's installed.
+                Repeater {
+                    model: panel.confident && panel.answer.getApps ? panel.answer.getApps : []
+
+                    delegate: ChipButton {
+                        objectName: "answerGetApp"
+                        readonly property var installed: panel.installedById(modelData.id, modelData.name)
+                        text: installed ? "Open " + modelData.name : "Get " + modelData.name + "…"
+                        strong: true
+                        onClicked: {
+                            if (installed)
+                                panel.appRequested(installed)
+                            else
+                                panel.openAppDetails(modelData.id, modelData.name)
+                        }
+                    }
+                }
+
+                // One fixed website the answer offers (from Everstead's own answers).
+                ChipButton {
+                    objectName: "answerLink"
+                    visible: panel.confident && !!panel.answer.link
+                    text: panel.answer.link ? panel.answer.link.text : ""
+                    onClicked: {
+                        var result = assistant.openAnswerLink()
+                        notificationManager.show(result, result.indexOf("Opening ") === 0 ? "success" : "error")
+                    }
+                }
+
                 ChipButton {
                     visible: panel.confident && panel.answer.page.length > 0
                     text: panel.confident ? panel.answer.pageTitle : ""

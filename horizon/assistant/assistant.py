@@ -44,7 +44,7 @@ from horizon.assistant.matcher import MAX_QUESTION_LENGTH, STOP_WORDS, Intent, M
 from horizon import web_search
 from horizon.task_apps import TASKS, TaskApps
 from horizon.assistant import closest as closest_module, install_words, transfer_words
-from horizon.assistant import not_understood
+from horizon.assistant import linux_words, not_understood
 from horizon.windows_app_answers import WindowsAppAnswers
 from horizon.assistant.provider import AssistantProvider, PhraseLibraryProvider
 from horizon import brand
@@ -277,6 +277,8 @@ def build_answer(question: str, match: Match, distro_name: str,
         "windowsApp": None,
         "taskApp": None,
         "choices": [],
+        "getApps": [],
+        "link": None,
         "openPage": False,
     }
     if not answer["confident"]:
@@ -297,6 +299,9 @@ def build_answer(question: str, match: Match, distro_name: str,
         apps=list(intent.apps),
         showHistory=intent.show_history,
         helpTopic=intent.help_topic,
+        getApps=[{"id": i, "name": n} for i, n in intent.get_apps],
+        link=({"text": intent.link[0], "url": intent.link[1], "note": intent.link[2]}
+              if intent.link else None),
     )
     panel = intent.panel
     if panel == "auto":
@@ -492,6 +497,16 @@ def make_closest(service) -> "closest_module.ClosestAnswers | None":
     """Plain-language matching for this service (tests replace this)."""
     return closest_module.ClosestAnswers(
         lambda: closest_module.answer_phrases(service.intents(), TASKS))
+
+
+def linux_word_match(word: "linux_words.Word", intents: Sequence[Intent]) -> Match | None:
+    """The answer for a Linux word: its own Everstead answer, or its plain meaning."""
+    if word.intent:
+        intent = next((i for i in intents if i.id == word.intent), None)
+        return Match(intent, 1.0, True) if intent is not None else None
+    name = linux_words.title_for(word)
+    meaning = Intent(id="linux_word", phrases=(f"what does {name} mean",), keywords=(), answer=word.explain)
+    return Match(meaning, 1.0, True)
 
 
 def windows_app_answer(windows: dict) -> dict:
@@ -811,9 +826,19 @@ class AssistantService(QObject):
             if kind == transfer_words.ASK:
                 return send(choices=transfer_choices(self._task_apps.by_key("files"),
                                                      self._task_apps.by_key("browser")))
-            # A task word first ("photos" is the picture viewer, never Windows Photos).
+            # "what does sudo mean", "what is a distro": a Linux word (0.6.27).
+            if not (match.intent is not None and match.score >= 1.0):
+                word = linux_words.word_in(question)
+                if word is not None:
+                    match = linux_word_match(word, self.intents()) or match
+                    if match.confident:
+                        return send()
+            # A task word first ("photos" is the picture viewer, never Windows Photos),
+            # unless the question is one of an answer's own phrases word for word
+            # ("do i need the terminal" is the No-Terminal answer, not Open Terminal; 0.6.27).
+            word_for_word = match.intent is not None and match.score >= 1.0
             try:
-                task = self._task_apps.find(question)
+                task = None if word_for_word else self._task_apps.find(question)
             except Exception:
                 task = None
             # "download vlc", "get gimp": that app in Install apps, if it is one (0.6.25).
@@ -897,6 +922,19 @@ class AssistantService(QObject):
         if not self._open_url(href):
             return "Your web browser couldn't be opened."
         return f"Opening {web.get('host') or 'the website'} in your web browser."
+
+    @Slot(result=str)
+    def openAnswerLink(self) -> str:
+        """Open the one https link the current answer offers (from intents.json,
+        never from QML, the question or an AI)."""
+        link = self._answer.get("link") if isinstance(self._answer, dict) else None
+        href = link.get("url", "") if isinstance(link, dict) else ""
+        if not href.startswith("https://"):
+            return "There's no website to open for this answer."
+        if not self._open_url(href):
+            return "Your web browser couldn't be opened."
+        host = QUrl(href).host().removeprefix("www.")
+        return f"Opening {host or 'the website'} in your web browser."
 
     @Slot(result=str)
     def openTerminal(self) -> str:

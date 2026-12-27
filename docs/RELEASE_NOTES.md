@@ -1,5 +1,12 @@
 # Everstead release notes
 
+## 0.6.27 (Dec 27, 2026): answers for people coming from Windows
+
+- **Games and Discord:** "Can I still run my Steam games and use Discord?" explains that both run here, that many Windows games work through Steam's built-in Proton, and that some don't (especially ones with anti-cheat). It offers Get Steam and Get Discord (with the usual approval) and a link to check a game on ProtonDB.
+- **No Terminal needed:** "Do I have to use the terminal for everything?" now says no: everyday things are done by clicking, in Everstead, Settings, Software and Files. It no longer just offers Open Terminal. ("open terminal" still opens it.)
+- **Passwords and sudo:** "What does sudo mean, and why does it keep asking for my password?" explains it's like Windows asking "Do you want to allow this app to make changes?", and that Everstead's approval cards work the same way.
+- **"What does … mean?":** questions about Linux words (sudo, distro, Flatpak, apt, kernel, repository, Terminal and more) get a plain answer instead of "not sure".
+
 ## 0.6.26 (Dec 27, 2026): Home understands plain language
 
 - **Plain-language search:** Home now understands questions in your own words, such as "my computer is soooo slow", "computer acting strange" or "hard drive making clicking noise". A small model on your PC finds the closest Everstead answer and shows it with its usual buttons and approval cards. It only picks from Everstead's own answers: it never writes text and never runs anything. When it isn't sure, you see "Closest matches" with up to three buttons, or Search the web. Nothing leaves your PC.

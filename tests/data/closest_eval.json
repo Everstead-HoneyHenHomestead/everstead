@@ -118,7 +118,8 @@
       "print job stuck",
       "printer error",
       "cant print anything",
-      "the printer isnt responding"
+      "the printer isnt responding",
+      "Why isn't my Wi-Fi / Bluetooth / printer working right out of the box?"
     ],
     "intent:printer": [
       "how do i add my printer",
@@ -136,7 +137,8 @@
       "how do i install things",
       "where is the app store",
       "get new apps",
-      "download programs"
+      "download programs",
+      "How do I install programs on Linux without an .exe file?"
     ],
     "intent:send_file": [
       "how do i send a video thats too big for email",
@@ -158,7 +160,8 @@
       "i lost a file",
       "where do downloads go",
       "where is my stuff saved",
-      "find my pictures"
+      "find my pictures",
+      "Why can't I see my C: drive, and where did all my files go?"
     ],
     "intent:what_is_linux": [
       "what is this operating system",
@@ -167,7 +170,8 @@
       "what os is this",
       "what is zorin os",
       "is linux like windows",
-      "what is linux exactly"
+      "what is linux exactly",
+      "Which Linux distro looks and feels the most like Windows 11?"
     ],
     "intent:open_settings": [
       "change screen resolution",
@@ -330,7 +334,8 @@
       "write a letter",
       "word processor",
       "microsoft word",
-      "type a document"
+      "type a document",
+      "What is the best Linux alternative to Microsoft Office that won't mess up my Word formatting?"
     ],
     "task:spreadsheet": [
       "excel",
@@ -400,7 +405,17 @@
       "antivirus",
       "do i need antivirus",
       "windows defender",
-      "scan for viruses"
+      "scan for viruses",
+      "Do I need to install antivirus software on Linux like I do on Windows?"
+    ],
+    "intent:games_discord": [
+      "Can I still run my Steam games and use Discord on Linux?"
+    ],
+    "intent:no_terminal": [
+      "Do I actually have to use the terminal for everything, or can I just click around?"
+    ],
+    "intent:sudo_password": [
+      "What does sudo mean, and why does it keep asking for my password every time I install something?"
     ]
   },
   "off_topic": [
@@ -504,5 +519,47 @@
     "how do i apply for a job",
     "what's the stock market doing",
     "lottery numbers"
+  ],
+  "own_words": [
+    {
+      "q": "How do I install programs on Linux without an .exe file?",
+      "intent": "install_app"
+    },
+    {
+      "q": "Which Linux distro looks and feels the most like Windows 11?",
+      "intent": "what_is_linux"
+    },
+    {
+      "q": "Can I still run my Steam games and use Discord on Linux?",
+      "intent": "games_discord"
+    },
+    {
+      "q": "What is the best Linux alternative to Microsoft Office that won't mess up my Word formatting?",
+      "task": "documents"
+    },
+    {
+      "q": "Why can't I see my C: drive, and where did all my files go?",
+      "closest_has": "Where are my files"
+    },
+    {
+      "q": "Do I actually have to use the terminal for everything, or can I just click around?",
+      "intent": "no_terminal"
+    },
+    {
+      "q": "Why isn't my Wi-Fi / Bluetooth / printer working right out of the box?",
+      "closest_has": "Wifi is not working"
+    },
+    {
+      "q": "How do I dual-boot Linux and Windows without accidentally deleting my Windows files?",
+      "not_sure": true
+    },
+    {
+      "q": "What does sudo mean, and why does it keep asking for my password every time I install something?",
+      "intent": "sudo_password"
+    },
+    {
+      "q": "Do I need to install antivirus software on Linux like I do on Windows?",
+      "task": "antivirus"
+    }
   ]
 }

@@ -868,6 +868,98 @@
         "check_restore_point_drive"
       ],
       "help_topic": "Restore points"
+    },
+    {
+      "id": "games_discord",
+      "phrases": [
+        "can i still play my steam games",
+        "can i use discord on linux",
+        "do steam games work on linux",
+        "can i play games on this computer",
+        "will my windows games work",
+        "does discord work here"
+      ],
+      "keywords": [
+        "steam",
+        "discord",
+        "game",
+        "games",
+        "gaming",
+        "play",
+        "proton"
+      ],
+      "answer": "Yes. Steam and Discord both run on {distro}. Many Windows games work too, through Proton, which is built into Steam. Some games don't work, though, especially online games with anti-cheat. You can check a game on ProtonDB before you buy it.",
+      "steps": [
+        "Get Steam and Discord below. Everstead shows what each can access and asks before installing.",
+        "In Steam, sign in. Your library is the same as on Windows.",
+        "If a Windows game has no Install button, open Steam's Settings, then Compatibility, and turn on Steam Play for all titles.",
+        "Not sure about a game? Check it on ProtonDB. \"Platinum\" and \"Gold\" mean it plays well."
+      ],
+      "get_apps": [
+        {
+          "id": "com.valvesoftware.Steam",
+          "name": "Steam"
+        },
+        {
+          "id": "com.discordapp.Discord",
+          "name": "Discord"
+        }
+      ],
+      "link": {
+        "text": "Check a game on ProtonDB (opens your browser)",
+        "url": "https://www.protondb.com"
+      }
+    },
+    {
+      "id": "no_terminal",
+      "phrases": [
+        "do i have to use the terminal",
+        "do i need the terminal",
+        "can i use linux without the terminal",
+        "can i just click around",
+        "do i have to type commands",
+        "is linux all command line"
+      ],
+      "keywords": [
+        "terminal",
+        "command",
+        "commands",
+        "click",
+        "clicking",
+        "typing"
+      ],
+      "answer": "No. Everyday things don't need the Terminal. You do them by clicking, just like on Windows: Everstead for help, fixes and installing apps, Settings for Wi-Fi, sound, screens and printers, Software for updates, and Files for your folders. The Terminal is there if you ever want it, but you never have to use it.",
+      "steps": [
+        "Ask Everstead in plain words, for example \"free up space\" or \"my sound isn't working\".",
+        "Changes always show an approval card first, so you stay in control.",
+        "If a website tells you to paste commands, ask Everstead first. There's usually a clicking way."
+      ],
+      "page": "installApps"
+    },
+    {
+      "id": "sudo_password",
+      "phrases": [
+        "what does sudo mean",
+        "what is sudo",
+        "why does it keep asking for my password",
+        "why does linux ask for my password when i install something",
+        "why do i need to type my password",
+        "password prompt every time i install"
+      ],
+      "keywords": [
+        "sudo",
+        "admin",
+        "administrator",
+        "root",
+        "asking",
+        "prompt"
+      ],
+      "answer": "\"sudo\" means \"do this as the administrator\". It's like Windows asking \"Do you want to allow this app to make changes to your device?\". Linux asks for your own password instead of a Yes button, so nothing can change your system without you. It's normal and safe, and it's why installing apps or updates asks for your password. Everstead's approval cards work the same way: nothing changes until you approve it.",
+      "steps": [
+        "Type the password you use to log in. Nothing shows while you type; that's normal.",
+        "Only type it when you've just asked for a change, such as installing an app.",
+        "If something asks out of the blue, say no and ask Everstead."
+      ]
     }
   ]
 }

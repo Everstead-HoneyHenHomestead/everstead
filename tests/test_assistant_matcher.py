@@ -245,6 +245,22 @@ REWORDINGS = {
         "can any app use my webcam",
         "is something listening on my microphone",
     ],
+    # Windows switchers' questions (0.6.27).
+    "games_discord": [
+        "can I play my steam games on linux",
+        "does discord work on linux",
+        "will my steam games still work",
+    ],
+    "no_terminal": [
+        "do I have to use the terminal for everything",
+        "can I just click instead of typing commands",
+        "do I need the command line",
+    ],
+    "sudo_password": [
+        "what does sudo mean",
+        "why does it keep asking for my password when I install",
+        "what is the sudo admin prompt",
+    ],
 }
 
 
