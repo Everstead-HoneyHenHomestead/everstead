@@ -71,6 +71,7 @@ ColumnLayout {
     }
 
     function eject(drive) {
+        notificationManager.dismissContaining("safe to unplug")   // never left over (0.6.37)
         pendingEject = drive.path
         if (!driveService.ejectHome(drive.path)) {
             pendingEject = ""
@@ -137,6 +138,8 @@ ColumnLayout {
             card.pendingEject = ""
             if (result.ok)
                 notificationManager.show(result.message, "success")
+            else
+                notificationManager.dismissContaining("safe to unplug")   // 0.6.37
         }
     }
 

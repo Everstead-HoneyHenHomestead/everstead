@@ -837,3 +837,18 @@ def test_service_finds_drives_and_renames_in_the_background(app, tmp_path):
 
     assert service.checkName("too long for fat", "vfat")["problem"]
     assert service.checkName("ok", "vfat")["name"] == "OK"
+
+
+def test_only_safely_remove_ever_says_safe_to_unplug():
+    """0.6.37: "safe to unplug" must only follow a confirmed close and switch-off,
+    so the words come from one place in the code (the end of safely_remove)."""
+    import re
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    found = []
+    for path in list((root / "horizon").rglob("*.py")) + list((root / "qml").glob("*.qml")):
+        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            code = line.split("#")[0] if path.suffix == ".py" else line.split("//")[0]
+            if re.search(r"is safe to unplug", code):
+                found.append(f"{path.relative_to(root)}:{code.strip()}")
+    assert found == ['horizon/drives.py:return Result(True, f"{name} is safe to unplug.")'], found

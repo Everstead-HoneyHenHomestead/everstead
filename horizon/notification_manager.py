@@ -17,6 +17,8 @@ class NotificationManager(QObject):
 
     MAX_HISTORY = 100
     VALID_TYPES = {"info", "success", "warning", "error"}
+    SHORT_TYPES = {"info", "success"}      # these popups go by themselves
+    POPUP_MS = 5000
     SETTINGS_KEY = "notifications/history"
 
     def __init__(self, parent=None):
@@ -36,6 +38,8 @@ class NotificationManager(QObject):
         # The error popup each action last showed, so a later success can
         # take it down (Dec 23).
         self._action_errors: dict[str, int] = {}
+        # Popups on screen now: id -> message (0.6.37).
+        self._popups: dict[int, str] = {}
 
         self._load_history()
 
@@ -140,6 +144,12 @@ class NotificationManager(QObject):
         self.notificationRequested.emit(
             notification_id, message, notification_type
         )
+        self._popups[notification_id] = message
+        # Info and success popups go after a few seconds of real time (0.6.37).
+        # The window's own timer stalls while the window is hidden, so a popup
+        # could wait there and appear minutes later ("safe to unplug" long after).
+        if notification_type in self.SHORT_TYPES:
+            QTimer.singleShot(self.POPUP_MS, self, lambda: self.dismiss(notification_id))
 
         return notification_id
 
@@ -182,7 +192,20 @@ class NotificationManager(QObject):
     def dismiss(self, notification_id):
         """Dismiss a popup without deleting its history entry."""
 
+        self._popups.pop(notification_id, None)
         self.notificationDismissed.emit(notification_id)
+
+    @Slot(str)
+    def dismissContaining(self, text):
+        """Take down any popup still on screen whose words include `text` (e.g.
+        "safe to unplug" once a drive turns out to be in use). History keeps it."""
+
+        text = str(text)
+        if not text:
+            return
+        for notification_id, message in list(self._popups.items()):
+            if text in message:
+                self.dismiss(notification_id)
 
     def _expireUndo(self):
         self._last_deleted = None

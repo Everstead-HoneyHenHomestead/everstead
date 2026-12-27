@@ -469,18 +469,90 @@ def check_label(name: str, fs_type: str) -> tuple[str, str]:
 SHELLS = {"bash", "sh", "zsh", "fish", "dash", "tmux", "screen"}
 
 
+# File managers (0.6.37): "nautilus" means a Files window open on the drive.
+FILE_MANAGERS = {"nautilus", "nemo", "caja", "thunar", "pcmanfm", "pcmanfm-qt", "dolphin", "konqueror",
+                 "spacefm", "org.gnome.nautilus"}
+FILES_WINDOW = "a Files window showing this drive"
+# Programs that run under a different name from their app (an open LibreOffice
+# document is "soffice.bin").
+PROGRAM_ALIASES = {"soffice.bin": "LibreOffice", "soffice": "LibreOffice", "oosplash": "LibreOffice"}
+TERMINAL_WINDOW = "a Terminal window"
+COMM_LENGTH = 15                    # the system shortens program names to 15 characters
+
+
+def _program_keys(text: str) -> set[str]:
+    key = text.strip().lower()
+    return {key, key[:COMM_LENGTH]} if key else set()
+
+
+def program_names_from(desktop_files: dict[str, str],
+                       read: Callable[[str], str] | None = None) -> dict[str, str]:
+    """Program name -> the app's display name, from installed apps' launcher
+    (.desktop) files: the program each one runs, its window class and its file
+    name. So "gnome-text-editor" is shown as "Text Editor". Reads files: call
+    off the GUI thread."""
+    def default_read(path: str) -> str:
+        return Path(path).read_text(encoding="utf-8", errors="replace")
+    read = read or default_read
+    found: dict[str, str] = {}
+    for path, name in desktop_files.items():
+        if not path or not name:
+            continue
+        keys: set[str] = set()
+        stem = Path(path).stem
+        keys |= _program_keys(stem)
+        keys |= _program_keys(stem.split(".")[-1])
+        try:
+            text = read(path)
+        except (OSError, ValueError):
+            text = ""
+        in_entry = False
+        for line in text.splitlines():
+            line = line.strip()
+            if line.startswith("["):
+                in_entry = line == "[Desktop Entry]"
+                continue
+            if not in_entry or "=" not in line:
+                continue
+            key, _, value = line.partition("=")
+            key = key.strip()
+            if key == "StartupWMClass":
+                keys |= _program_keys(value)
+            elif key == "Exec":
+                words = [w for w in value.split() if "=" not in w and not w.startswith("%")]
+                if words and Path(words[0]).name == "env":
+                    words = words[1:]
+                if words:
+                    keys |= _program_keys(Path(words[0].strip('"')).name)
+        for key in keys:
+            found.setdefault(key, name)
+    return found
+
+
 def app_names(processes: Iterable[tuple[int, str, str]],
-              desktop_names: dict[str, str]) -> list[str]:
-    """Plain names for the apps in storage.processes_using()."""
+              desktop_names: dict[str, str],
+              program_names: dict[str, str] | None = None) -> list[str]:
+    """Plain names for the apps in storage.processes_using(): file managers and
+    shells in plain words, other apps by their display name, else the program."""
+    program_names = program_names or {}
     names: list[str] = []
     for _pid, program, desktop_file in processes:
-        # No launcher file (a shell in a Terminal): never look up "" (0.6.34: it
-        # matched an app with no file of its own and named the wrong app).
-        name = desktop_names.get(desktop_file, "") if desktop_file else ""
-        if not name and desktop_file:
-            name = Path(desktop_file).stem.split(".")[-1].replace("-", " ").title()
-        if not name:
-            name = "a Terminal window" if program in SHELLS else program
+        lowered = (program or "").lower()
+        if lowered in FILE_MANAGERS or lowered[:COMM_LENGTH] in {f[:COMM_LENGTH] for f in FILE_MANAGERS}:
+            name = FILES_WINDOW
+        elif lowered in SHELLS:
+            name = TERMINAL_WINDOW
+        else:
+            # Never look up "" (0.6.34: it matched an app with no file of its own
+            # and named the wrong app).
+            name = desktop_names.get(desktop_file, "") if desktop_file else ""
+            if not name:
+                name = (program_names.get(lowered, "") or program_names.get(lowered[:COMM_LENGTH], "")
+                        or PROGRAM_ALIASES.get(lowered, ""))
+            if not name and desktop_file:
+                name = Path(desktop_file).stem.split(".")[-1].replace("-", " ").title()
+            if not name:
+                name = program
         if name and name not in names:
             names.append(name)
     return names

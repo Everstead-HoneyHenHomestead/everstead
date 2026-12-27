@@ -468,3 +468,52 @@ def test_a_program_running_from_the_drive_counts_as_using_it(tmp_path):
     (proc / "maps").write_text("00400000-00452000 r-xp 00000000 08:21 1234 /media/someone/STICK/game.bin\n")
     found = storage.processes_using("/media/someone/STICK", uid=os.getuid(), proc_root=tmp_path / "proc")
     assert [(pid, name) for pid, name, _ in found] == [(4242, "game")]
+
+
+# ---------------------------------------------------------------- friendly names (0.6.37)
+
+@pytest.mark.parametrize("program, shown", [
+    ("nautilus", "a Files window showing this drive"),
+    ("nemo", "a Files window showing this drive"),
+    ("bash", "a Terminal window"),
+    ("zsh", "a Terminal window"),
+    ("gnome-text-edit", "Text Editor"),     # the system shortens names to 15 characters
+    ("vlc", "VLC media player"),
+    ("totem", "Videos"),
+    ("soffice.bin", "LibreOffice"),         # an open LibreOffice document
+    ("mystery-tool", "mystery-tool"),       # no app found: the program's own name
+])
+def test_apps_using_a_drive_have_friendly_names(program, shown):
+    from horizon import drives as d
+    files = {
+        "/usr/share/applications/org.gnome.TextEditor.desktop":
+            "[Desktop Entry]\nName=Text Editor\nExec=gnome-text-editor %U\n",
+        "/usr/share/applications/vlc.desktop": "[Desktop Entry]\nName=VLC media player\nExec=/usr/bin/vlc --started-from-file %U\n",
+        "/usr/share/applications/org.gnome.Totem.desktop":
+            "[Desktop Entry]\nName=Videos\nExec=totem %U\nStartupWMClass=totem\n[Desktop Action new]\nExec=other\n",
+    }
+    names = {"/usr/share/applications/org.gnome.TextEditor.desktop": "Text Editor",
+             "/usr/share/applications/vlc.desktop": "VLC media player",
+             "/usr/share/applications/org.gnome.Totem.desktop": "Videos"}
+    programs = d.program_names_from(names, read=files.__getitem__)
+    assert d.app_names([(1, program, "")], names, programs) == [shown]
+
+
+def test_an_app_started_from_the_menu_uses_its_own_name():
+    from horizon import drives as d
+    names = {"/usr/share/applications/org.gnome.Loupe.desktop": "Image Viewer"}
+    assert d.app_names([(1, "loupe", "/usr/share/applications/org.gnome.Loupe.desktop")], names, {}) == ["Image Viewer"]
+
+
+def test_files_and_a_terminal_together():
+    from horizon import drives as d
+    shown = d.busy_message(d.app_names([(1, "nautilus", ""), (2, "bash", ""), (3, "bash", "")], {}, {}))
+    assert shown.startswith("Something is still using this drive: a Files window showing this drive and a Terminal window.")
+
+
+def test_unreadable_launcher_files_are_skipped():
+    from horizon import drives as d
+
+    def read(path):
+        raise OSError("gone")
+    assert d.program_names_from({"/x/foo.desktop": "Foo"}, read=read) == {"foo": "Foo"}

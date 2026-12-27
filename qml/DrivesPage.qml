@@ -46,6 +46,9 @@ Page {
 
     function safelyRemove(card) {
         problemDrive = ""
+        // 0.6.37: an earlier "safe to unplug" popup must never be on screen
+        // while this drive is being checked or turns out to be in use.
+        notificationManager.dismissContaining("safe to unplug")
         retry = function() { drivesPage.safelyRemove(card) }
         if (driveService.safelyRemove(card.path))
             pendingDrive = card.path
@@ -114,6 +117,7 @@ Page {
             if (result.ok) {
                 notificationManager.show(result.message, "success")
             } else {
+                notificationManager.dismissContaining("safe to unplug")
                 drivesPage.problemDrive = drivesPage.pendingDrive
                 drivesPage.problemText = result.message
                 if (!result.busy)

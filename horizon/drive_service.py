@@ -87,6 +87,7 @@ class DriveService(QObject):
             for installation in app.get("installations", [])
             if installation.get("source_file")
         }
+        self._program_names: dict[str, str] | None = None   # program -> app name (0.6.37)
         # Format: which file systems this computer can make (from the last
         # prepareFormat), and plans waiting for the approval card.
         self._missing: dict[str, str] = {}
@@ -211,7 +212,13 @@ class DriveService(QObject):
         return drives.read_snapshot(self._bus.managed_objects())
 
     def _find_users(self, mount_point: str) -> list[str]:
-        return drives.app_names(storage.processes_using(mount_point), self._desktop_names)
+        found = storage.processes_using(mount_point)
+        if self._program_names is None and any(desktop == "" for _pid, _name, desktop in found):
+            try:                    # read the apps' launcher files once, when first needed
+                self._program_names = drives.program_names_from(self._desktop_names)
+            except Exception:
+                self._program_names = {}
+        return drives.app_names(found, self._desktop_names, self._program_names)
 
     def _act(self, work, finished: Signal, fresh: bool = False) -> bool:
         """Run one action in the background, then look for drives again."""

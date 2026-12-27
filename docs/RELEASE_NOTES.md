@@ -1,5 +1,10 @@
 # Everstead release notes
 
+## 0.6.37 (Dec 27, 2026): no left-over "safe to unplug", friendly app names
+
+- **No left-over popups:** a "… is safe to unplug" popup could wait while Everstead's window was hidden and appear minutes later, even while the drive was in use. Popups now go after 5 seconds of real time, and any "safe to unplug" popup still on screen is taken down when you check a drive again or it turns out to be busy.
+- **Friendly names** in "Something is still using this drive": a Files window showing this drive, a Terminal window, or the app's own name (Text Editor, LibreOffice, VLC…) instead of program names like "nautilus".
+
 ## 0.6.36 (Dec 27, 2026): Format and Safely remove never touch a drive in use
 
 - **Format** checks again whether anything is using the drive (a Terminal in its folder, an open file) when you continue to the approval card, and again just before erasing. If something is, it says so plainly and nothing is changed. Busy drives are never formatted.
