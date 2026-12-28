@@ -1,5 +1,9 @@
 # Everstead release notes
 
+## 0.6.42 (Dec 27, 2026): a cancelled action is a warning
+
+- **Cancelled actions:** when you cancel the password prompt (or an action stops before it finishes), Notifications shows a warning that says plainly it didn't happen, for example "Tracker Shield wasn't turned on: you cancelled the password prompt, so nothing was changed." It stays in Notification History until you delete it and counts on the badge. Successes and plain info still clear after 10 minutes.
+
 ## 0.6.41 (Dec 27, 2026): successes don't need clearing
 
 - **Notifications:** the Notifications badge counts only things that went wrong or need a look, not successes. Successes leave Notification History by themselves 10 minutes after they appear (Health → What Everstead changed keeps the lasting record); failures and warnings stay until you delete them. History still keeps 100 entries, and when it's full the oldest successes go first, never a failure you haven't deleted.

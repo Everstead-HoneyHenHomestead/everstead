@@ -520,6 +520,17 @@ ApplicationWindow {
             // The Home answer panel shows the result itself too.
             var onAnswer = page && page.objectName === "homePage" && page.assistantOpen
 
+            // A cancelled action didn't happen: a warning that stays in
+            // Notification History until dismissed and counts on the badge
+            // (0.6.42). Where the page shows the result itself, history only.
+            if (result.status === "cancelled" && result.notice) {
+                if (onHealth || onAnswer)
+                    notificationManager.record(result.notice, "warning")
+                else
+                    notificationManager.show(result.notice, "warning")
+                return
+            }
+
             // A success also takes down that action's earlier error popup.
             notificationManager.showActionResult(
                 result.actionId || "",

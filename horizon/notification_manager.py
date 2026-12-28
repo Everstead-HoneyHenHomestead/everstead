@@ -166,6 +166,15 @@ class NotificationManager(QObject):
     @Slot(str, str, result=int)
     def show(self, message, notification_type="info"):
         """Add a notification to history and request its display."""
+        return self._post(message, notification_type, popup=True)
+
+    @Slot(str, str, result=int)
+    def record(self, message, notification_type="info"):
+        """Add a notification to history only, without a popup: for results the
+        page already shows itself, such as a cancelled action on Health (0.6.42)."""
+        return self._post(message, notification_type, popup=False)
+
+    def _post(self, message, notification_type, popup):
 
         message = message.strip()
         notification_type = notification_type.lower().strip()
@@ -190,6 +199,8 @@ class NotificationManager(QObject):
         self._save_history()
         self.notificationsChanged.emit()
         self.unreadCountChanged.emit()
+        if not popup:
+            return notification_id
 
         self.notificationRequested.emit(
             notification_id, message, notification_type

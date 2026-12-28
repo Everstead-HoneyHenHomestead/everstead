@@ -57,6 +57,23 @@ DETAILS_LIMIT = 20_000      # characters of command output kept for "Show detail
 PROGRESS_PREFIX = "progress: "
 
 # pkexec's own exit codes when no command ran at all.
+def not_done_notice(title: str, message: str) -> str:
+    """What Notifications says when an action was cancelled (0.6.42): it names
+    the action and says plainly it didn't happen, e.g. "Tracker Shield wasn't
+    turned on: you cancelled the password prompt, so nothing was changed."."""
+    title = (title or "").strip().rstrip(".")
+    message = (message or "").strip() or "Nothing was changed."
+    first = message.split(" ", 1)[0]
+    # "You cancelled…" reads on after a colon as "you cancelled…"; names stay.
+    reason = message[0].lower() + message[1:] if first in ("You", "The", "Nothing") else message
+    for verb, done in (("Turn on ", "turned on"), ("Turn off ", "turned off")):
+        if title.startswith(verb) and len(title) > len(verb):
+            return f"{title[len(verb):]} wasn't {done}: {reason}"
+    if not title:
+        return f"That didn't happen: {reason}"
+    return f"Not done: {title}. {message}"
+
+
 PKEXEC_DISMISSED = 126      # the password dialog was cancelled
 PKEXEC_NOT_AUTHORIZED = 127 # the password was wrong / not allowed
 
@@ -543,6 +560,8 @@ class ActionRunner(QObject):
             "relatedChecks": list(RELATED_CHECKS.get(action_id, ())),
             "nextActionId": outcome.next_action,
             "nextLabel": outcome.next_label,
+            "notice": not_done_notice(action.title if action else "", outcome.message)
+            if outcome.status == "cancelled" else "",
         }
         if entries is not None:
             self._entries = [entry.to_dict() for entry in entries]

@@ -196,3 +196,69 @@ def test_undo_delete_keeps_the_cap_without_losing_a_failure(manager):
     assert manager.undoDelete()
     messages = [n["message"] for n in manager.history]
     assert len(messages) == 100 and messages[0] == "Failure" and "Success 0" not in messages
+
+
+# ------------------------------------------------- a cancelled action is a warning (0.6.42)
+
+def test_a_cancelled_action_names_what_didnt_happen():
+    from horizon.actions.runner import not_done_notice
+    pkexec = "You cancelled the password prompt, so nothing was changed."
+    assert not_done_notice("Turn on Tracker Shield", pkexec) == \
+        "Tracker Shield wasn't turned on: you cancelled the password prompt, so nothing was changed."
+    assert not_done_notice("Turn off Protected Browser", pkexec) == \
+        "Protected Browser wasn't turned off: you cancelled the password prompt, so nothing was changed."
+    assert not_done_notice("Make a restore point", pkexec) == \
+        "Not done: Make a restore point. You cancelled the password prompt, so nothing was changed."
+    assert not_done_notice("Empty the Trash", "Everstead was closed before the Trash finished emptying.") == \
+        "Not done: Empty the Trash. Everstead was closed before the Trash finished emptying."
+    assert not_done_notice("", "") == "That didn't happen: nothing was changed."
+
+
+def test_every_registered_action_gets_a_clear_notice():
+    import horizon.actions.registry as registry
+    from horizon.actions.runner import not_done_notice
+    for name in dir(registry):
+        table = getattr(registry, name)
+        if name.endswith("ACTIONS") and isinstance(table, dict):
+            for action in table.values():
+                notice = not_done_notice(action.title, "You cancelled the password prompt, so nothing was changed.")
+                assert ("wasn't" in notice or notice.startswith("Not done: ")) and "nothing was changed" in notice
+
+
+def test_a_cancelled_warning_stays_and_counts_while_successes_go(manager, monkeypatch):
+    _at(manager, monkeypatch, "2026-12-27 12:00:00")
+    manager.show("Tracker Shield wasn't turned on: you cancelled the password prompt, so nothing was changed.",
+                 "warning")
+    manager.show("Restore point made", "success")
+    manager.show("Opening Files", "info")
+    assert manager.unreadCount == 1
+    _at(manager, monkeypatch, "2026-12-28 12:00:00")
+    manager._tidy_now()
+    assert [n["type"] for n in manager.history] == ["warning"]
+    assert manager.unreadCount == 1
+
+
+def test_record_adds_to_history_without_a_popup(manager):
+    shown = []
+    manager.notificationRequested.connect(lambda *args: shown.append(args))
+    manager.record("Not done: Make a restore point. You cancelled the password prompt, so nothing was changed.",
+                   "warning")
+    assert shown == [] and len(manager.history) == 1 and manager.unreadCount == 1
+    manager.show("Popup please", "warning")
+    assert len(shown) == 1
+
+
+def test_the_runner_adds_the_notice_only_for_cancelled(monkeypatch):
+    from PySide6.QtCore import QCoreApplication
+    QCoreApplication.instance() or QCoreApplication([])
+    from horizon.actions.runner import ActionRunner
+    from horizon.actions.local import ActionOutcome
+    runner = ActionRunner.__new__(ActionRunner)
+    ActionRunner.__init__(runner)
+    monkeypatch.setattr(runner, "checkSetup", lambda: None)
+    got = []
+    runner.actionFinished.connect(got.append)
+    runner._on_finished("turn_on_tracker_shield", ActionOutcome("cancelled", "You cancelled the password prompt, so nothing was changed."), None)
+    runner._on_finished("empty_trash", ActionOutcome("done", "The Trash is empty."), None)
+    assert got[0]["notice"].endswith("wasn't turned on: you cancelled the password prompt, so nothing was changed.")
+    assert got[1]["notice"] == ""
