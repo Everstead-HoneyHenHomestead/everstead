@@ -68,7 +68,8 @@ PROTECTED: dict[str, tuple[str, ...]] = {
     HELPER: ("root helper", "everstead helper", "helper", "pkexec", "admin helper"),
 }
 EXPLAIN = {
-    SELF: "Everstead can't close itself from here. To quit Everstead, use the × in its top corner.",
+    SELF: "Everstead can't close itself from here. To quit it, choose Quit Everstead in Settings "
+          "or in its tray icon's menu.",
     DESKTOP: "That's part of your desktop: the taskbar, menus and windows. Everstead won't close it, because "
              "everything on screen would stop. If the screen seems frozen, wait a minute, or restart your computer.",
     SERVICE: "That's part of the system, the background work that keeps things like sound, Wi-Fi and your login "

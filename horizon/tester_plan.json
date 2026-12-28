@@ -1,5 +1,5 @@
 {
-  "title": "Everstead tester's guide, round 1 (Zorin OS 18 in a virtual machine)",
+  "title": "Everstead tester's guide, beta (Zorin OS 18; a virtual machine is safest)",
   "groups": [
     {
       "id": "start",
@@ -26,7 +26,7 @@
           "do": "Type the Terminal check below in a Terminal window.",
           "expect": "It prints the Everstead version you installed.",
           "terminal": "dpkg -s everstead | grep Version",
-          "terminal_expect": "Version: 0.6.12 (or newer)"
+          "terminal_expect": "Version: 0.6.47 (or newer)"
         }
       ]
     },
@@ -75,187 +75,364 @@
         {
           "id": "3.3",
           "do": "Type: open Downloads",
-          "expect": "Everstead's My Files opens the Downloads folder."
+          "expect": "A button opens Everstead's My Files at the Downloads folder."
         },
         {
           "id": "3.4",
-          "do": "Type something odd, like: the letters on my screen are teeny",
-          "expect": "Either a sensible suggestion (larger text) or an honest \"I'm not sure\". Never a made-up command."
+          "do": "Type: my computer is soooo slow",
+          "expect": "The same slow-PC answer as in 3.2."
         },
         {
           "id": "3.5",
           "do": "Type: check my computer",
           "expect": "A list of checks with their results. Nothing is changed without a card."
+        },
+        {
+          "id": "3.6",
+          "do": "Open Settings, then Privacy. Turn on \"Keep a list of questions Everstead didn't understand, on this PC only\".",
+          "expect": "It says the list stays on this PC, with personal details removed."
+        },
+        {
+          "id": "3.7",
+          "do": "Back on Home, type 10 questions in your own words, the way you'd ask a friend about your computer. Write in Notes any answer that's wrong or \"not sure\".",
+          "expect": "Most get a sensible answer. None changes anything without a card."
+        },
+        {
+          "id": "3.8",
+          "do": "Open Settings, then Privacy, and click \"Show the list\".",
+          "expect": "The questions Everstead didn't understand are listed, with personal details removed. At Finish you can tick \"Include the questions Everstead didn't understand\" to add them to your results."
+        }
+      ]
+    },
+    {
+      "id": "words",
+      "title": "4. Words and spelling",
+      "intro": "Home can explain words and check spelling. Nothing is sent anywhere unless you click a button that says it uses the internet.",
+      "steps": [
+        {
+          "id": "4.1",
+          "do": "Type: define serendipity",
+          "expect": "A \"Look up … in the dictionary\" button that says it uses the internet. You don't need to click it."
+        },
+        {
+          "id": "4.2",
+          "do": "Type: how do you spell necesary",
+          "expect": "\"Did you mean “necessary”?\", worked out on your PC."
+        },
+        {
+          "id": "4.3",
+          "do": "Type: what does sudo mean",
+          "expect": "It starts with a one-sentence plain explanation, then more detail."
+        }
+      ]
+    },
+    {
+      "id": "windows",
+      "title": "5. Coming from Windows",
+      "intro": "Answers for people who are used to Windows. Don't install anything in this group.",
+      "steps": [
+        {
+          "id": "5.1",
+          "do": "Type: where's my C: drive",
+          "expect": "Linux has no drive letters: your files are in your Home folder, and other drives are on the left in Files."
+        },
+        {
+          "id": "5.2",
+          "do": "Type: dual boot with Windows",
+          "expect": "A short answer (back up first, choose \"alongside\" in the installer) with a button to the official installation guide. Don't follow the guide."
+        },
+        {
+          "id": "5.3",
+          "do": "Type: can I still run my Steam games and use Discord",
+          "expect": "Yes, with Proton explained. The buttons say Get or Open, matching what's installed, and the steps say the same. Don't approve an install."
+        },
+        {
+          "id": "5.4",
+          "do": "Type: can I play Fortnite",
+          "expect": "It says Fortnite doesn't work on Linux right now because of its anti-cheat, with a link to check other games."
+        },
+        {
+          "id": "5.5",
+          "do": "Type: how do I play a non-Steam game",
+          "expect": "Heroic, Lutris and Bottles are explained, with Get buttons. Don't approve an install."
+        },
+        {
+          "id": "5.6",
+          "do": "Type: make it look like Windows 11",
+          "expect": "You're already using one: Zorin Appearance → Layout gives a Windows-style taskbar, with a button to open it."
+        },
+        {
+          "id": "5.7",
+          "do": "Type: download firefox",
+          "expect": "Firefox is made for Linux too, with a \"Get Firefox…\" button (or \"Open Firefox\" if it's installed). Don't install it."
         }
       ]
     },
     {
       "id": "health",
-      "title": "4. Health and fixes",
+      "title": "6. Health and fixes",
       "intro": "Health checks your PC and offers fixes. Every fix shows an approval card first.",
       "steps": [
         {
-          "id": "4.1",
+          "id": "6.1",
           "do": "Open Health from Home.",
           "expect": "Cards for disk space, updates, drives and more, each with a plain-English line."
         },
         {
-          "id": "4.2",
+          "id": "6.2",
           "do": "Find a fix that needs no password, such as emptying the Trash or clearing thumbnails. Click it.",
           "expect": "A card says what it will do, the risk, and Approve / Cancel."
         },
         {
-          "id": "4.3",
+          "id": "6.3",
           "do": "Click Cancel on that card.",
           "expect": "Nothing changes. Health isn't stuck."
         },
         {
-          "id": "4.4",
+          "id": "6.4",
           "do": "Open the same fix again and click Approve.",
           "expect": "It runs, shows progress, and says plainly what it did."
         },
         {
-          "id": "4.5",
-          "do": "Start a fix that needs your password (for example clearing the package cache). Approve, then enter your password.",
+          "id": "6.5",
+          "do": "Start a fix that needs your password, such as removing downloaded update files. Approve, then enter your password.",
           "expect": "The system password window appears once. The fix finishes with a plain message."
         },
         {
-          "id": "4.6",
+          "id": "6.6",
           "do": "Start the same fix again and click Cancel in the password window.",
-          "expect": "A calm message that nothing was changed. Health isn't stuck busy."
+          "expect": "A warning: \"Not done: Remove downloaded update files. You cancelled the password prompt, so nothing was changed.\" Health isn't stuck busy."
+        }
+      ]
+    },
+    {
+      "id": "notifications",
+      "title": "7. Notifications",
+      "intro": "Everstead's Notifications keep problems until you delete them; successes tidy themselves away.",
+      "steps": [
+        {
+          "id": "7.1",
+          "do": "Click \"Notifications\" at the top of Everstead's window.",
+          "expect": "The fixes from group 6 are listed, with the cancelled-password warning first. The number on the button counts only warnings and failures."
+        },
+        {
+          "id": "7.2",
+          "do": "About 10 minutes later, open Notifications again.",
+          "expect": "The successes have gone from Notifications (they stay in Health → \"What Everstead changed\"). The warning is still there."
+        },
+        {
+          "id": "7.3",
+          "do": "Click \"Quit Everstead\" (in Settings, or in the tray icon's menu). Start it again with everstead --tester and open Notifications.",
+          "expect": "The warning is still there. Delete it, and it's gone."
         }
       ]
     },
     {
       "id": "history",
-      "title": "5. History and Undo",
+      "title": "8. History and Undo",
       "intro": "Everstead keeps a readable list of every change it made.",
       "steps": [
         {
-          "id": "5.1",
+          "id": "8.1",
           "do": "On Home, type: what did Everstead change",
           "expect": "The fixes from group 4 are listed, newest first, with Done / Cancelled."
         },
         {
-          "id": "5.2",
+          "id": "8.2",
           "do": "Look for an Undo on any entry that has one.",
           "expect": "Entries that can be undone say so; others say plainly that they can't."
         },
         {
-          "id": "5.3",
+          "id": "8.3",
           "do": "Check the times and wording of the entries.",
           "expect": "Times are right, and the text is plain English."
         }
       ]
     },
     {
+      "id": "closeapp",
+      "title": "9. Close a frozen app",
+      "intro": "Like Windows' Task Manager \"End task\". Only your own apps are ever closed.",
+      "steps": [
+        {
+          "id": "9.1",
+          "do": "Open Text Editor and type a word (don't save). In Everstead, type: close Text Editor",
+          "expect": "A card names Text Editor and warns that anything unsaved may be lost."
+        },
+        {
+          "id": "9.2",
+          "do": "Approve. If Text Editor asks about saving, choose not to save.",
+          "expect": "Text Editor closes, Everstead says so, and the close is in History."
+        },
+        {
+          "id": "9.3",
+          "do": "Type: app frozen",
+          "expect": "A list of the apps running now, each with a Close button. Don't click any."
+        },
+        {
+          "id": "9.4",
+          "do": "Type: close Everstead",
+          "expect": "Everstead explains why it won't close itself."
+        },
+        {
+          "id": "9.5",
+          "do": "Type: ctrl alt delete",
+          "expect": "The close-an-app answer, offering \"Make Ctrl+Alt+Del open the close-an-app list…\"."
+        },
+        {
+          "id": "9.6",
+          "do": "Open Settings, then Keyboard. Click \"Make Ctrl+Alt+Del open the close-an-app list…\" and Approve. Then press Ctrl+Alt+Del (in VMware, Ctrl+Alt+Insert; in VirtualBox, Right Ctrl+Delete).",
+          "expect": "No password. Everstead's close-an-app list opens."
+        },
+        {
+          "id": "9.7",
+          "do": "In Settings → Keyboard, click \"Put Ctrl+Alt+Del back…\" and Approve. Press the same keys again.",
+          "expect": "The Log Out window opens, as before. Click Cancel in it."
+        }
+      ]
+    },
+    {
       "id": "files",
-      "title": "6. My Files",
+      "title": "10. My Files",
       "intro": "Everstead's own simple file browser. It only shows your home folder and USB drives.",
       "steps": [
         {
-          "id": "6.1",
+          "id": "10.1",
           "do": "Open My Files from Home.",
           "expect": "Your home folder with familiar folders (Documents, Downloads, Pictures …)."
         },
         {
-          "id": "6.2",
+          "id": "10.2",
           "do": "Make a new folder called Everstead test, then rename it to Everstead test 2.",
           "expect": "Both work, with no password."
         },
         {
-          "id": "6.3",
+          "id": "10.3",
           "do": "Move Everstead test 2 to the Trash.",
           "expect": "It goes to the Trash, and you can undo or restore it."
         },
         {
-          "id": "6.4",
+          "id": "10.4",
           "do": "Click Up until you can't go further.",
           "expect": "Everstead stops at your home folder. It never shows system folders."
+        }
+      ]
+    },
+    {
+      "id": "usb",
+      "title": "11. USB drives",
+      "optional": true,
+      "needs": "a USB stick passed through to the VM",
+      "intro": "Optional: skip this group if you can't pass a USB stick to the VM. Nothing is written to the stick, so any stick will do. Never approve a format.",
+      "steps": [
+        {
+          "id": "11.1",
+          "do": "Pass a USB stick through to the VM. In Everstead, type: where's my usb",
+          "expect": "The stick is listed with its name, size and free space, with Open and \"Safely remove\" buttons."
         },
         {
-          "id": "6.5",
-          "do": "If your USB stick is connected to the VM, look for it in My Files.",
-          "expect": "It's shown as a drive, and Up stops at its top folder."
+          "id": "11.2",
+          "do": "Click Open.",
+          "expect": "My Files shows the stick as a drive, and Up stops at its top folder."
+        },
+        {
+          "id": "11.3",
+          "do": "Open Terminal. Type cd and a space, drag the stick from the left of Files into the Terminal, and press Enter. Check that the prompt ends with the stick's name. Leave the Terminal open.",
+          "expect": "The prompt ends with the stick's name. (If it doesn't, try the drag again.)"
+        },
+        {
+          "id": "11.4",
+          "do": "In Everstead, type: safely remove. Click \"Safely remove\" next to the stick.",
+          "expect": "It says a Terminal window is using the drive, names it, and doesn't touch the drive. It never says it's safe to unplug."
+        },
+        {
+          "id": "11.5",
+          "do": "Type: format usb. If a window asks you to type the drive's name, click Cancel.",
+          "expect": "It says something is using the drive, and nothing is changed."
+        },
+        {
+          "id": "11.6",
+          "do": "Close the Terminal and the Files window. Click \"Safely remove\" next to the stick again.",
+          "expect": "Only once the stick has closed does it say it's safe to unplug."
         }
       ]
     },
     {
       "id": "explain",
-      "title": "7. Explain an error",
+      "title": "12. Explain an error",
       "intro": "Paste an error message and Everstead explains it in plain English. Nothing is sent anywhere.",
       "steps": [
         {
-          "id": "7.1",
+          "id": "12.1",
           "do": "Open Help, then Explain an error. Paste: E: Unable to locate package foo",
           "expect": "A plain explanation (the app name is wrong or the lists are out of date) and what to do."
         },
         {
-          "id": "7.2",
+          "id": "12.2",
           "do": "Paste: frobnicator[2211]: quux failed for yourname (use your own username)",
           "expect": "An honest \"Everstead doesn't recognise this\". The program name is kept, and your username is replaced by USER in \"Copy for a help forum\"."
         },
         {
-          "id": "7.3",
+          "id": "12.3",
           "do": "Read the line at the top of the page about what is sent.",
-          "expect": "It says nothing is sent anywhere."
+          "expect": "It says nothing is sent anywhere (the online AI is off)."
         }
       ]
     },
     {
       "id": "updates",
-      "title": "8. Updates and restore points",
-      "intro": "Everstead can make a restore point (Timeshift) before installing updates. In a fresh VM, Timeshift may need setting up first: Everstead will say so.",
+      "title": "13. Updates and restore points",
+      "intro": "Everstead can make a restore point (Timeshift) before installing updates. In a fresh VM, Timeshift may need setting up first: Everstead will say so. Step 13.3 is optional: only in a virtual machine, after taking a snapshot. On a real PC, read the card and click Cancel.",
       "steps": [
         {
-          "id": "8.1",
+          "id": "13.1",
           "do": "Open Health and find Updates.",
           "expect": "It says whether updates are waiting, with \"Make a restore point, then install updates\" and a small \"Just open the update tool\" link."
         },
         {
-          "id": "8.2",
+          "id": "13.2",
           "do": "Click \"Just open the update tool\", then close the update tool.",
           "expect": "Software Updater opens straight away, with no card or password."
         },
         {
-          "id": "8.3",
-          "do": "If updates are waiting, click \"Make a restore point, then install updates\" and follow it. If Timeshift isn't set up, follow what Everstead says, or Skip this step.",
+          "id": "13.3",
+          "do": "Optional, VM only: take a VM snapshot first. If updates are waiting, click \"Make a restore point, then install updates\" and follow it. On a real PC, read the card and click Cancel. If Timeshift isn't set up, follow what Everstead says, or Skip this step.",
           "expect": "Clear progress (restore point, then updates), and a plain result. If something can't be done, it says why."
         }
       ]
     },
     {
       "id": "vault",
-      "title": "9. Passwords (the vault)",
+      "title": "14. Passwords (the vault)",
       "intro": "An encrypted password vault that works with KeePassXC and phone KeePass apps. Use made-up test passwords only.",
       "steps": [
         {
-          "id": "9.1",
+          "id": "14.1",
           "do": "Open Passwords and create a vault with a made-up master password. Follow the Recovery Kit steps.",
           "expect": "The Recovery Kit is explained in plain English and can be saved or printed."
         },
         {
-          "id": "9.2",
+          "id": "14.2",
           "do": "Click \"Add a login\". Name it Test login, username test, and click \"Make a strong password\". Save.",
           "expect": "A 20-character password appears. The login is saved."
         },
         {
-          "id": "9.3",
+          "id": "14.3",
           "do": "Click \"Copy password\" and paste it into Text Editor. Wait about 35 seconds, then paste again.",
           "expect": "The first paste works. After about 30 seconds the clipboard is cleared, so the second paste gives nothing."
         },
         {
-          "id": "9.4",
+          "id": "14.4",
           "do": "Lock the vault, then unlock it with a wrong password, then the right one.",
           "expect": "Wrong: a calm \"that password doesn't open it\". Right: your login is back."
         },
         {
-          "id": "9.5",
+          "id": "14.5",
           "do": "Edit Test login and delete it.",
           "expect": "It goes to the vault's Recycle Bin, with an Undo."
         },
         {
-          "id": "9.6",
+          "id": "14.6",
           "do": "Lock the screen (Super+L) and log back in.",
           "expect": "The vault is locked again."
         }
@@ -263,21 +440,21 @@
     },
     {
       "id": "apps",
-      "title": "10. Apps and app recovery",
+      "title": "15. Apps and app recovery",
       "intro": "Help when an app won't open or seems stuck.",
       "steps": [
         {
-          "id": "10.1",
+          "id": "15.1",
           "do": "Open Text Editor and leave it open. In Everstead, type: app won't open",
           "expect": "A list of running apps, including Text Editor."
         },
         {
-          "id": "10.2",
+          "id": "15.2",
           "do": "Click Text Editor, then \"Restore existing window\".",
           "expect": "Text Editor comes to the front, and Everstead asks whether it worked."
         },
         {
-          "id": "10.3",
+          "id": "15.3",
           "do": "Open Applications from Home and look around.",
           "expect": "Your apps are listed in friendly groups."
         }
@@ -285,31 +462,31 @@
     },
     {
       "id": "settings",
-      "title": "11. Settings, look and tray",
+      "title": "16. Settings, look and tray",
       "intro": "Settings for how Everstead looks and behaves.",
       "steps": [
         {
-          "id": "11.1",
+          "id": "16.1",
           "do": "Open Settings. Switch between Light and Dark.",
           "expect": "Everything stays readable in both. Tick boxes and switches are easy to see."
         },
         {
-          "id": "11.2",
+          "id": "16.2",
           "do": "Press Tab a few times.",
           "expect": "A clear ring shows which control is selected."
         },
         {
-          "id": "11.3",
-          "do": "Turn \"Start at login\" on, log out and back in, then turn it off again.",
+          "id": "16.3",
+          "do": "Turn \"Start Everstead when I log in\" on, log out and back in, then turn it off again.",
           "expect": "After logging in, Everstead's sun icon appears in the tray (if the desktop shows tray icons)."
         },
         {
-          "id": "11.4",
+          "id": "16.4",
           "do": "Close Everstead's window with the X.",
           "expect": "Everstead keeps running in the tray (if there is one), or says how to open it again. Open it again with everstead --tester."
         },
         {
-          "id": "11.5",
+          "id": "16.5",
           "do": "In Settings, search uninstall. Click \"Undo Everstead's changes for you\", read the card, then click Cancel.",
           "expect": "The card says plainly what it would put back. Cancel changes nothing."
         }
@@ -317,21 +494,21 @@
     },
     {
       "id": "privacy",
-      "title": "12. Privacy dashboard (looking only)",
+      "title": "17. Privacy dashboard (looking only)",
       "intro": "A calm summary of what apps can reach. These steps only look; they change nothing.",
       "steps": [
         {
-          "id": "12.1",
+          "id": "17.1",
           "do": "Open Privacy from Home.",
           "expect": "A calm summary. Tracker Shield shows as off."
         },
         {
-          "id": "12.2",
+          "id": "17.2",
           "do": "Read the Camera and microphone part.",
           "expect": "In a VM it probably says no camera is connected. (Real camera tests are for real hardware only: Skip if unsure.)"
         },
         {
-          "id": "12.3",
+          "id": "17.3",
           "do": "Click each \"Open …\" button on the page, then come back.",
           "expect": "Each opens the right page."
         }
@@ -339,35 +516,35 @@
     },
     {
       "id": "shield",
-      "title": "13. Tracker Shield (optional, risky)",
-      "intro": "Blocks ads and trackers for the whole PC by changing how it looks up websites. Take a VM snapshot first, so you can go back if the internet stops working.",
+      "title": "18. Tracker Shield (optional, VM only)",
+      "intro": "Optional: only in a virtual machine, after taking a snapshot. On a real PC, read each card and click Cancel. Blocks ads and trackers for the whole PC by changing how it looks up websites. The snapshot lets you go back if the internet stops working.",
       "optional": true,
       "risky": true,
       "steps": [
         {
-          "id": "13.1",
+          "id": "18.1",
           "do": "Take a VM snapshot. Then type tracker shield on Home and open the page.",
           "expect": "It says Tracker Shield is off, with three providers to choose from."
         },
         {
-          "id": "13.2",
+          "id": "18.2",
           "do": "Turn it on. Read the card, Approve, and enter your password.",
           "expect": "The card says it uses the internet and asks for a password. Afterwards it says Tracker Shield is on, and websites still load."
         },
         {
-          "id": "13.3",
+          "id": "18.3",
           "do": "Type the Terminal check below.",
           "expect": "It shows 127.0.2.1 near the top.",
           "terminal": "resolvectl status | head -5",
           "terminal_expect": "127.0.2.1 under Global"
         },
         {
-          "id": "13.4",
+          "id": "18.4",
           "do": "Open a few news sites in Firefox.",
           "expect": "Fewer ads, and the sites still work."
         },
         {
-          "id": "13.5",
+          "id": "18.5",
           "do": "Turn it off, then click \"Remove Tracker Shield completely\" and approve.",
           "expect": "Websites still load, and the page says it's removed."
         }

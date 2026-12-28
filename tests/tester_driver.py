@@ -190,7 +190,7 @@ def drive(app):
         QTest.qWait(300)
         steps["screenshot shown to check"] = bool(visible("testerShotCheck"))
         real_click("testerKeepShot")
-        tester.goTo("13.1")
+        tester.goTo("18.1")
         QTest.qWait(200)
         steps["risky note"] = bool(visible("testerRisky"))
         real_click("testerSkipGroup")

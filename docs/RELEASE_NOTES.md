@@ -1,5 +1,13 @@
 # Everstead release notes
 
+## 0.6.47 (Dec 28, 2026): the tester's guide for the beta
+
+- **Tester's guide, beta** (everstead --tester): new groups for words and spelling, coming from Windows (C: drive, dual boot, games and anti-cheat, a Windows 11 look, "download firefox"), Notifications, closing a frozen app and Ctrl+Alt+Del, and USB drives (optional: safely remove with something open, Format refusing a drive in use). Home now asks you to type 10 questions in your own words, and shows how to see the questions Everstead didn't understand.
+- **Safer steps:** the optional groups that change system settings, and installing updates, are for a virtual machine with a snapshot only; on a real PC, read the card and click Cancel.
+- **"ctrl alt delete"** typed on Home now gives the close-an-app answer, with the offer to make Ctrl+Alt+Del open it. Before, it gave Free up space, because of the word "delete".
+- **"safely remove"** says to click Safely remove (Eject for a CD or DVD), matching the buttons.
+- **"close Everstead"** says to choose Quit Everstead in Settings or the tray icon's menu. It said to use the ×, which only hides the window.
+
 ## 0.6.46 (Dec 27, 2026): browsers are offered Tracker Shield by themselves
 
 - Fixes in features that aren't part of the free version. No changes here.

@@ -279,7 +279,8 @@ Rectangle {
                     Label {
                         Layout.fillWidth: true
                         text: tester.step.risky
-                              ? "⚠ Optional, and it changes system settings. Take a VM snapshot first, so you can go back."
+                              ? "⚠ Optional, and it changes system settings. Only in a virtual machine, after taking a snapshot. "
+                                + "On a real PC, read each card and click Cancel."
                               : "Optional."
                         color: tester.step.risky ? horizonTheme.danger : horizonTheme.text
                         font.pixelSize: 13

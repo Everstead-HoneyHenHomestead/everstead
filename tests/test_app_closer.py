@@ -468,3 +468,24 @@ def test_main_passes_notification_history_to_the_close_card():
     from pathlib import Path
     main = (Path(__file__).resolve().parents[1] / "main.py").read_text()
     assert "AppCloseService(applications, notifier=notification_manager)" in main
+
+
+@pytest.mark.parametrize("question", [
+    "ctrl alt delete", "ctrl+alt+delete", "ctrl alt del", "control alt delete", "press ctrl alt delete",
+    "ctrl-alt-del doesn't work",
+])
+def test_ctrl_alt_delete_is_the_close_an_app_answer(home, question):
+    """0.6.47 (beta guide check): "ctrl alt delete" gave Free up space, from the word "delete"."""
+    answer = home(question)
+    assert (answer["intentId"], answer["confident"]) == ("close_app", True), question
+    assert "ctrl_alt_del_on" in str(answer), question
+
+
+@pytest.mark.parametrize("question", ["delete files", "delete old files"])
+def test_delete_still_means_free_up_space(home, question):
+    assert home(question)["intentId"] == "free_space"
+
+
+def test_close_everstead_names_quit_not_the_x():
+    """0.6.47: the × keeps Everstead in the tray, so it isn't how to quit."""
+    assert "Quit Everstead" in cw.EXPLAIN[cw.SELF] and "×" not in cw.EXPLAIN[cw.SELF]

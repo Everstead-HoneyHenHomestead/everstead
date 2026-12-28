@@ -67,17 +67,32 @@ def write_real_history(path):
 # ----------------------------------------------------------------------
 
 
-def test_the_plan_is_round_one():
+def test_the_plan_is_the_beta():                                  # Dec 28 (0.6.47)
     plan = kit.load_plan()
     groups = {g.id: g for g in plan.groups}
-    assert 50 <= len(plan.steps()) <= 75                           # "Core + optional", about 55
+    assert plan.title == "Everstead tester's guide, beta (Zorin OS 18; a virtual machine is safest)"
+    assert 75 <= len(plan.steps()) <= 95
     assert {g.id for g in plan.groups if g.risky} == RISKY
     for group in plan.groups:
-        if group.risky:
+        if group.risky:                     # VM only; on a real PC, read the card and Cancel
             assert group.optional and "snapshot" in group.intro.lower()
+            assert "only in a virtual machine" in group.intro and "click Cancel" in group.intro
             assert "snapshot" in group.steps[0].do.lower()
     core = [g for g in plan.groups if not g.optional]
-    assert [g.id for g in core][:4] == ["start", "welcome", "home", "health"]
+    assert [g.id for g in core][:6] == ["start", "welcome", "home", "words", "windows", "health"]
+    updates = groups["updates"]
+    assert "Step 13.3 is optional" in updates.intro and "click Cancel" in updates.intro
+    assert updates.steps[2].id == "13.3" and updates.steps[2].do.startswith("Optional, VM only")
+    assert "rescue" not in groups and "browser" not in groups        # not in the free version
+    usb = groups["usb"]
+    assert usb.optional and not usb.risky and "skip this group if you can't pass a USB stick" in usb.intro
+    assert "Never approve a format" in usb.intro
+    assert "drag the stick" in usb.steps[2].do and "click Cancel" in usb.steps[4].do
+    home = groups["home"]
+    assert "type 10 questions in your own words" in home.steps[6].do
+    assert "Show the list" in home.steps[7].do
+    assert "Health → \"What Everstead changed\"" in groups["notifications"].steps[1].expect
+    assert not any("Make it use the shield" in step.do for _g, step in plan.steps())
 
 
 def test_terminal_checks_are_only_shown_never_run():
@@ -401,7 +416,7 @@ def test_optional_groups_can_be_skipped_but_core_ones_cannot(service, qt_app):
     tester = make()
     tester.skipGroup("home")                                       # core: refused
     assert tester.counts["skip"] == 0
-    tester.goTo("13.1")
+    tester.goTo("18.1")
     assert tester.step["risky"] and tester.step["optional"]
     tester.skipGroup("shield")
     assert tester.counts["skip"] == 5 and tester.step["id"] == "1.1"   # the last group: back to the first open step

@@ -1100,7 +1100,10 @@
         "app is not responding",
         "program is stuck",
         "force close an app",
-        "an app won't close"
+        "an app won't close",
+        "ctrl alt delete",
+        "ctrl alt del",
+        "control alt delete"
       ],
       "keywords": [
         "frozen",
@@ -1304,10 +1307,10 @@
         "safely",
         "remove"
       ],
-      "answer": "Click Eject next to the drive, and wait until Everstead says it's safe to unplug. That makes sure everything has finished copying.",
+      "answer": "Click Safely remove next to the drive (Eject for a CD or DVD), and wait until Everstead says it's safe to unplug. That makes sure everything has finished copying.",
       "steps": [
         "Let any copying finish first.",
-        "Click Eject, then unplug the drive when Everstead says it's safe."
+        "Click Safely remove, then unplug the drive when Everstead says it's safe."
       ]
     },
     {

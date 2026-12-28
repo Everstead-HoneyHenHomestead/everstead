@@ -548,8 +548,9 @@ def report_html(data: dict) -> str:
              f"<p><b>{c['pass']} passed, {c['fail']} failed, {c['skip']} skipped, "
              f"{c['left']} not done yet</b> (of {c['total']}).</p>"]
     for group in data["groups"]:
-        tag = " (optional, risky: VM snapshot first)" if group["risky"] else (
-            " (optional)" if group["optional"] else "")
+        tag = "" if "(optional" in group["title"] else (
+            " (optional, risky: VM snapshot first)" if group["risky"] else (
+                " (optional)" if group["optional"] else ""))
         parts.append(f"<h2>{esc(group['title'])}{esc(tag)}</h2>")
         for step in group["steps"]:
             status = step["status"]
