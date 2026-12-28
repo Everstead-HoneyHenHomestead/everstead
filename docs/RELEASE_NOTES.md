@@ -1,5 +1,9 @@
 # Everstead release notes
 
+## 0.6.46 (Dec 27, 2026): browsers are offered Tracker Shield by themselves
+
+- Fixes in features that aren't part of the free version. No changes here.
+
 ## 0.6.45 (Dec 27, 2026): the riskiest changes ask for your password every time
 
 - **Password every time** for installing recommended drivers, removing software nobody uses and removing Tracker Shield completely. Their cards say "You'll be asked for your password." Everything else still remembers your password for a few minutes for the same change.
