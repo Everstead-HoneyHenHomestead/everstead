@@ -35,6 +35,8 @@ from horizon.actions.runner import ActionRunner, interpret_admin_result, run_adm
 from horizon.actions.setup import SetupState
 
 ROOT = Path(__file__).resolve().parents[1]
+# The helper actions that ask for the password every time (auth_admin), 0.6.45.
+ASK_EVERY_TIME = {"install_recommended_drivers", "remove_unused_packages", "remove_tracker_shield"}
 HELPER_FILE = ROOT / "helper" / "everstead-helper"
 POLICY_FILE = ROOT / "helper" / "com.honeyhenhomestead.everstead.policy"
 INSTALL = ROOT / "scripts" / "install-helper.sh"
@@ -160,8 +162,10 @@ def test_policy(helper):
         defaults = action.find("defaults")
         assert defaults.findtext("allow_inactive") == "auth_admin"
         assert defaults.findtext("allow_any") == "auth_admin"
-        # Decision 3a.
-        assert defaults.findtext("allow_active") in ("auth_admin_keep", "yes")
+        # Decision 3a; the riskiest changes ask every time (0.6.45).
+        always = annotations["org.freedesktop.policykit.exec.argv1"] in ASK_EVERY_TIME
+        assert defaults.findtext("allow_active") in (("auth_admin",) if always
+                                                     else ("auth_admin_keep", "yes"))
         assert action.findtext("message") == "Everstead needs your password to make the change you approved."
     assert set(by_argv1) == set(helper.HANDLERS) and len(actions) == len(helper.HANDLERS)
     free = {argv1 for argv1, action in by_argv1.items()
@@ -909,4 +913,18 @@ def test_each_card_says_what_the_policy_does():
             else:
                 assert rule["allow_active"] == "yes" and action.password_free, action.id
                 assert not any("asked for your password" in n for n in notes), action.id
-    assert {"auth_admin_keep", "yes"} <= seen
+    assert seen == {"auth_admin", "auth_admin_keep", "yes"}
+
+
+def test_the_riskiest_changes_ask_every_time():
+    """0.6.45 (decided Dec 27): drivers, removing software, removing Tracker
+    Shield completely, changing browser policies and erasing a USB stick ask for
+    the password every time; the rest keep polkit's few-minute memory."""
+    from horizon.actions.registry import PASSWORD_EVERY_TIME, card_info, get_action
+    text = (ROOT / "helper" / "com.honeyhenhomestead.everstead.policy").read_text()
+    for argv1 in ASK_EVERY_TIME:
+        assert setup.pkexec_rule(text, argv1)["allow_active"] == "auth_admin", argv1
+        action = get_action(argv1)
+        assert action.password_every_time and PASSWORD_EVERY_TIME in card_info(action)["notes"], argv1
+    for argv1 in ("refresh_software_lists", "create_restore_point", "vacuum_journal", "turn_on_tracker_shield"):
+        assert setup.pkexec_rule(text, argv1)["allow_active"] == "auth_admin_keep", argv1

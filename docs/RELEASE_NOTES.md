@@ -1,5 +1,9 @@
 # Everstead release notes
 
+## 0.6.45 (Dec 27, 2026): the riskiest changes ask for your password every time
+
+- **Password every time** for installing recommended drivers, removing software nobody uses and removing Tracker Shield completely. Their cards say "You'll be asked for your password." Everything else still remembers your password for a few minutes for the same change.
+
 ## 0.6.44 (Dec 27, 2026): warnings stay in sight; honest password notes
 
 - **Notification History** lists failures and warnings first, then everything else, newest first, with a scroll bar whenever there's more below and a line saying how many need a look. A kept warning could sit below newer successes, out of view, and look gone; it never was deleted. Failures and warnings still stay until you delete them, across restarts and reinstalls.

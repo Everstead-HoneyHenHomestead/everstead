@@ -274,9 +274,9 @@ def test_password_free_requests_match_the_policy():
             continue   # local steps: they only ask for reload (password-free)
         rule = pkexec_rule(text, action.id)
         assert (rule["allow_active"] == "yes") == action.password_free, action.id
-    for action_id in ("turn_on_tracker_shield", "remove_tracker_shield"):
-        assert "You may be asked for your password (not if you entered it in the last few minutes)." in \
-            card_info(SHIELD_ACTIONS[action_id])["notes"]
+    assert "You may be asked for your password (not if you entered it in the last few minutes)." in \
+        card_info(SHIELD_ACTIONS["turn_on_tracker_shield"])["notes"]
+    assert "You'll be asked for your password." in card_info(SHIELD_ACTIONS["remove_tracker_shield"])["notes"]
     for action_id in ("shield_use_mullvad",):
         assert "No password needed." in card_info(SHIELD_ACTIONS[action_id])["notes"]
     assert card_info(SHIELD_ACTIONS["turn_off_tracker_shield"])["notes"][0].startswith("No password needed: ")

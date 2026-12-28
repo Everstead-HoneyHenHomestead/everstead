@@ -13,7 +13,9 @@
   back to polkit's own org.freedesktop.policykit.exec (password).
 
   auth_admin_keep: the password is remembered for a few minutes for that
-  action. "yes": no password, in the active session only. That covers
+  action. auth_admin: asked every time, for the riskiest changes (0.6.45):
+  erasing a USB stick, installing drivers, removing software, removing
+  Tracker Shield completely and changing browser policies. "yes": no password, in the active session only. That covers
   Tracker Shield reading the user's lists again, switching between its three providers,
   and turning it off, which puts DNS back the way it was (also the
   automatic fallback when websites stop loading).
@@ -42,7 +44,7 @@
     <defaults>
       <allow_any>auth_admin</allow_any>
       <allow_inactive>auth_admin</allow_inactive>
-      <allow_active>auth_admin_keep</allow_active>
+      <allow_active>auth_admin</allow_active>
     </defaults>
     <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/everstead/everstead-helper</annotate>
     <annotate key="org.freedesktop.policykit.exec.argv1">remove_unused_packages</annotate>
@@ -133,7 +135,7 @@
     <defaults>
       <allow_any>auth_admin</allow_any>
       <allow_inactive>auth_admin</allow_inactive>
-      <allow_active>auth_admin_keep</allow_active>
+      <allow_active>auth_admin</allow_active>
     </defaults>
     <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/everstead/everstead-helper</annotate>
     <annotate key="org.freedesktop.policykit.exec.argv1">install_recommended_drivers</annotate>
@@ -172,7 +174,7 @@
     <defaults>
       <allow_any>auth_admin</allow_any>
       <allow_inactive>auth_admin</allow_inactive>
-      <allow_active>auth_admin_keep</allow_active>
+      <allow_active>auth_admin</allow_active>
     </defaults>
     <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/everstead/everstead-helper</annotate>
     <annotate key="org.freedesktop.policykit.exec.argv1">remove_tracker_shield</annotate>

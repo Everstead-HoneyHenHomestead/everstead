@@ -114,6 +114,7 @@ ACTIONS: dict[str, Action] = {
         ),
         Action(
             id="remove_unused_packages",
+            password_every_time=True,
             title="Remove software nobody uses any more",
             what_it_does=(
                 "Removes old software packages that nothing on your computer needs "
@@ -199,6 +200,7 @@ ACTIONS: dict[str, Action] = {
         ),
         Action(
             id="install_recommended_drivers",
+            password_every_time=True,
             title="Make a restore point, then install the recommended drivers",
             what_it_does=(
                 "Makes a restore point first, then downloads and installs the extra drivers your "
@@ -481,6 +483,7 @@ SHIELD_ACTIONS: dict[str, Action] = {
         ),
         Action(
             id="remove_tracker_shield",
+            password_every_time=True,
             title="Remove Tracker Shield completely",
             what_it_does=(
                 "Turns the shield off, then removes the blocker (dnscrypt-proxy) and every file "
