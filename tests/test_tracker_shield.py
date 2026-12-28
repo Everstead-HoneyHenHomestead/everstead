@@ -275,7 +275,8 @@ def test_password_free_requests_match_the_policy():
         rule = pkexec_rule(text, action.id)
         assert (rule["allow_active"] == "yes") == action.password_free, action.id
     for action_id in ("turn_on_tracker_shield", "remove_tracker_shield"):
-        assert "You'll be asked for your password." in card_info(SHIELD_ACTIONS[action_id])["notes"]
+        assert "You may be asked for your password (not if you entered it in the last few minutes)." in \
+            card_info(SHIELD_ACTIONS[action_id])["notes"]
     for action_id in ("shield_use_mullvad",):
         assert "No password needed." in card_info(SHIELD_ACTIONS[action_id])["notes"]
     assert card_info(SHIELD_ACTIONS["turn_off_tracker_shield"])["notes"][0].startswith("No password needed: ")
@@ -953,7 +954,8 @@ def test_only_password_free_actions_say_no_password_and_only_turn_off_explains()
         for action in table.values():
             notes = card_info(action)["notes"]
             if action.needs_admin and not action.password_free:
-                assert "You'll be asked for your password." in notes, action.id
+                assert any(n.startswith(("You'll be asked for your password", "You may be asked for your password"))
+                           for n in notes), action.id
                 assert not any(n.startswith("No password needed") for n in notes), action.id
             if action.no_password_why:
                 assert action.id == "turn_off_tracker_shield"

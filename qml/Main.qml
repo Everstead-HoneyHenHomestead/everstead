@@ -908,8 +908,13 @@ ApplicationWindow {
             }
 
             Label {
-                text: notificationManager.history.length
-                    + " of 100 saved notifications"
+                objectName: "notificationHistoryCount"
+                Layout.fillWidth: true
+                wrapMode: Text.WordWrap
+                text: notificationManager.history.length + " of 100 saved notifications"
+                    + (notificationManager.problemCount === 1 ? " · 1 needs a look (shown first)"
+                       : notificationManager.problemCount > 1
+                         ? " · " + notificationManager.problemCount + " need a look (shown first)" : "")
                 font.pixelSize: 12
                 color: horizonTheme.muted
             }
@@ -934,20 +939,28 @@ ApplicationWindow {
 
             ListView {
                 id: notificationHistoryList
+                objectName: "notificationHistoryList"
 
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 visible: count > 0
                 spacing: 8
                 clip: true
-                model: notificationManager.history.slice().reverse()
+                // Failures and warnings first, then the rest, newest first (0.6.44).
+                model: notificationManager.historyForView
+                // Always visible when there's more below, so nothing looks gone.
+                ScrollBar.vertical: ScrollBar {
+                    objectName: "notificationHistoryScrollBar"
+                    policy: notificationHistoryList.contentHeight > notificationHistoryList.height
+                            ? ScrollBar.AlwaysOn : ScrollBar.AsNeeded
+                }
 
                 delegate: Rectangle {
                     id: historyEntry
 
                     required property var modelData
 
-                    width: notificationHistoryList.width
+                    width: notificationHistoryList.width - (notificationHistoryList.contentHeight > notificationHistoryList.height ? 14 : 0)
                     height: historyEntryContent.implicitHeight + 20
                     radius: 9
                     color: horizonTheme.subtleAlt
@@ -1025,8 +1038,6 @@ ApplicationWindow {
                         }
                     }
                 }
-
-                ScrollBar.vertical: ScrollBar {}
             }
 
             RowLayout {

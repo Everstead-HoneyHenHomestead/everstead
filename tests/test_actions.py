@@ -130,7 +130,9 @@ def test_password_actions_always_get_a_card():       # gap G6
     for action in ACTIONS.values():
         if action.needs_admin:
             assert action.needs_card
-            assert "You'll be asked for your password." in card_info(action)["notes"]
+            notes = card_info(action)["notes"]
+            assert ("You'll be asked for your password." in notes
+                    or "You may be asked for your password (not if you entered it in the last few minutes)." in notes)
         if action.risk is not Risk.NONE:
             assert action.needs_card
 

@@ -882,3 +882,31 @@ def test_drivers_download_failure_says_check_the_internet(helper, monkeypatch):
     summary = last_json(output)
     assert code == helper.FAILED and summary["restore_point"]
     assert "check your internet connection" in summary["message"]
+
+
+def test_each_card_says_what_the_policy_does():
+    """0.6.44 (tester report, Dec 27): the second turn-on in a few minutes asked
+    no password (auth_admin_keep), though the card said "You'll be asked". Each
+    card now matches the policy: "may" for remembered, "You'll" for every time."""
+    import horizon.actions.registry as registry
+    from horizon.actions.registry import PASSWORD_EVERY_TIME, PASSWORD_MAYBE, card_info
+    text = (ROOT / "helper" / "com.honeyhenhomestead.everstead.policy").read_text()
+    seen = set()
+    for name in dir(registry):
+        table = getattr(registry, name)
+        if not (name.endswith("ACTIONS") and isinstance(table, dict)):
+            continue
+        for action in table.values():
+            rule = setup.pkexec_rule(text, action.id) if action.needs_admin else None
+            if rule is None:
+                continue        # local steps that only call password-free helper actions
+            notes = card_info(action)["notes"]
+            seen.add(rule["allow_active"])
+            if rule["allow_active"] == "auth_admin":
+                assert action.password_every_time and PASSWORD_EVERY_TIME in notes, action.id
+            elif rule["allow_active"] == "auth_admin_keep":
+                assert not action.password_every_time and PASSWORD_MAYBE in notes, action.id
+            else:
+                assert rule["allow_active"] == "yes" and action.password_free, action.id
+                assert not any("asked for your password" in n for n in notes), action.id
+    assert {"auth_admin_keep", "yes"} <= seen

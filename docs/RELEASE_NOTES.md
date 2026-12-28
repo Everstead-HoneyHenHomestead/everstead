@@ -1,5 +1,10 @@
 # Everstead release notes
 
+## 0.6.44 (Dec 27, 2026): warnings stay in sight; honest password notes
+
+- **Notification History** lists failures and warnings first, then everything else, newest first, with a scroll bar whenever there's more below and a line saying how many need a look. A kept warning could sit below newer successes, out of view, and look gone; it never was deleted. Failures and warnings still stay until you delete them, across restarts and reinstalls.
+- **Password notes on approval cards:** your computer remembers your password for a few minutes for the same change, so cards now say "You may be asked for your password (not if you entered it in the last few minutes)." Changes that ask every time still say "You'll be asked for your password."
+
 ## 0.6.43 (Dec 27, 2026): turning Tracker Shield off says why it needs no password
 
 - **Turning Tracker Shield off** never asks for a password: it's a deliberate safety escape so you can get websites working again straight away. Its approval card now says so plainly ("No password needed: turning Tracker Shield off is always allowed…"), so it can't be mistaken for an action that was cancelled. Every action that asks for a password still stops completely if you cancel, and the automatic "turned off by itself" fallback never asks for a password and does nothing if it can't run.

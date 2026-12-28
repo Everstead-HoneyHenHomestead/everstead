@@ -49,6 +49,10 @@ class Action:
     # Why no password is asked, for the card (0.6.43: turning Tracker Shield
     # off is a deliberate safety escape, so a cancel can never be mistaken).
     no_password_why: str = ""
+    # The helper's policy asks for the password every time (auth_admin). All
+    # other password actions use auth_admin_keep: polkit remembers the password
+    # for a few minutes for that same action, so the card says "may" (0.6.44).
+    password_every_time: bool = False
     # Name of the function in horizon.actions.local for non-admin actions.
     local_function: Optional[str] = None
 
@@ -771,6 +775,10 @@ def get_action(action_id: str) -> Action | None:
             or PRIVACY_ACTIONS.get(action_id) or UNINSTALL_ACTIONS.get(action_id))
 
 
+PASSWORD_EVERY_TIME = "You'll be asked for your password."
+PASSWORD_MAYBE = "You may be asked for your password (not if you entered it in the last few minutes)."
+
+
 def card_info(action: Action, needs_setup: bool = False) -> dict:
     """Everything the approval card shows, as plain data for QML."""
     notes = []
@@ -778,8 +786,10 @@ def card_info(action: Action, needs_setup: bool = False) -> dict:
         notes.append("A restore point is made first.")
     if action.uses_internet:
         notes.append("This uses the internet.")
-    if action.needs_admin and not action.password_free:
-        notes.append("You'll be asked for your password.")
+    if action.needs_admin and not action.password_free and action.password_every_time:
+        notes.append(PASSWORD_EVERY_TIME)
+    elif action.needs_admin and not action.password_free:
+        notes.append(PASSWORD_MAYBE)
     elif action.no_password_why:
         notes.append(action.no_password_why)
     elif action.needs_card:

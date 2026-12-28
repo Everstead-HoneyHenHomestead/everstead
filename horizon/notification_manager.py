@@ -155,6 +155,22 @@ class NotificationManager(QObject):
     def history(self):
         return [dict(item) for item in self._history]
 
+    @Property("QVariantList", notify=notificationsChanged)
+    def historyForView(self):
+        """Notification History's order (0.6.44): failures and warnings first, so
+        they're never pushed out of sight by newer successes; newest first in
+        each group. Tester report, Dec 27: a kept warning sat below four newer
+        entries, out of view, and looked gone."""
+        newest_first = [dict(item) for item in reversed(self._history)]
+        problems = [item for item in newest_first if self._is_problem(item)]
+        others = [item for item in newest_first if not self._is_problem(item)]
+        return problems + others
+
+    @Property(int, notify=notificationsChanged)
+    def problemCount(self):
+        """Failures and warnings kept in history (read or not): they stay until deleted."""
+        return sum(1 for item in self._history if self._is_problem(item))
+
     @Property(int, notify=unreadCountChanged)
     def unreadCount(self):
         # Only failures and warnings need the user's attention (0.6.40).

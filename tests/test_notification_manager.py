@@ -262,3 +262,59 @@ def test_the_runner_adds_the_notice_only_for_cancelled(monkeypatch):
     runner._on_finished("empty_trash", ActionOutcome("done", "The Trash is empty."), None)
     assert got[0]["notice"].endswith("wasn't turned on: you cancelled the password prompt, so nothing was changed.")
     assert got[1]["notice"] == ""
+
+
+# ------------------------------------------------- warnings survive restarts (0.6.44)
+
+class _Disk:
+    """A stand-in for QSettings that keeps its value between managers (a restart)."""
+    store: dict = {}
+
+    def __init__(self, *args):
+        pass
+
+    def value(self, key, default=None):
+        return self.store.get(key, default)
+
+    def setValue(self, key, value):
+        self.store[key] = value
+
+    def sync(self):
+        pass
+
+
+def test_a_warning_survives_restarts_reinstalls_and_the_cleanup(monkeypatch):
+    from PySide6.QtCore import QDateTime
+    import horizon.notification_manager as nm
+    QCoreApplication.instance() or QCoreApplication([])
+    _Disk.store = {}
+    monkeypatch.setattr(nm, "QSettings", _Disk)
+    clock = {"now": "2026-12-27 19:24:43"}
+    monkeypatch.setattr(NotificationManager, "_now",
+                        lambda self: QDateTime.fromString(clock["now"], NotificationManager.TIME_FORMAT))
+    first = NotificationManager()
+    first.show("Not done: Make a restore point. You cancelled the password prompt, so nothing was changed.",
+               "warning")
+    first.show("Restore point made", "success")
+    first.markAllRead()
+    # Everstead is closed, reinstalled and opened again 40 minutes later.
+    clock["now"] = "2026-12-27 20:03:02"
+    second = NotificationManager()
+    assert [n["type"] for n in second.history] == ["warning"]       # the success is gone, the warning isn't
+    for _ in range(4):
+        second.show("Tracker Shield is on.", "success")
+    clock["now"] = "2026-12-28 09:00:00"                             # and the next morning
+    second._tidy_now()
+    third = NotificationManager()
+    assert [n["type"] for n in third.history] == ["warning"]
+    assert third.problemCount == 1 and third.unreadCount == 0        # read, but kept until deleted
+
+
+def test_history_shows_failures_and_warnings_first(manager):
+    manager.show("Old warning", "warning")
+    manager.show("Success 1", "success")
+    manager.show("Failure", "error")
+    manager.show("Success 2", "success")
+    assert [n["message"] for n in manager.historyForView] == ["Failure", "Old warning", "Success 2", "Success 1"]
+    assert [n["message"] for n in manager.history] == ["Old warning", "Success 1", "Failure", "Success 2"]
+    assert manager.problemCount == 2
