@@ -20,6 +20,13 @@ class NotificationManager(QObject):
     SHORT_TYPES = {"info", "success"}      # these popups go by themselves
     POPUP_MS = 5000
     SETTINGS_KEY = "notifications/history"
+    # Successes don't need clearing (0.6.41): the badge counts only problems,
+    # successes (and plain info) leave history 10 minutes after they appear (the
+    # lasting record is Health -> What Everstead changed), and a full history
+    # drops its oldest success first. Problems stay until the user deletes them.
+    PROBLEM_TYPES = {"warning", "error"}
+    KEEP_SUCCESS_SECONDS = 10 * 60
+    TIME_FORMAT = "yyyy-MM-dd HH:mm:ss"
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -42,6 +49,51 @@ class NotificationManager(QObject):
         self._popups: dict[int, str] = {}
 
         self._load_history()
+        if self._tidy():
+            self._save_history()
+        # Successes also leave while Everstead stays open (checked each minute).
+        self._tidy_timer = QTimer(self)
+        self._tidy_timer.setInterval(60 * 1000)
+        self._tidy_timer.timeout.connect(self._tidy_now)
+        self._tidy_timer.start()
+
+    def _now(self) -> QDateTime:
+        return QDateTime.currentDateTime()
+
+    def _is_problem(self, item) -> bool:
+        return item["type"] in self.PROBLEM_TYPES
+
+    def _tidy(self) -> bool:
+        """Drop successes more than 10 minutes old, then keep history at MAX_HISTORY by
+        dropping the oldest successes. Undeleted failures and warnings are never
+        dropped (so history only goes past the cap if over 100 are waiting).
+        Returns True when anything was removed."""
+
+        before = len(self._history)
+        oldest_kept = self._now().addSecs(-self.KEEP_SUCCESS_SECONDS)
+
+        def too_old(item):
+            when = QDateTime.fromString(item["timestamp"], self.TIME_FORMAT)
+            return when.isValid() and when < oldest_kept
+
+        self._history = [item for item in self._history
+                         if self._is_problem(item) or not too_old(item)]
+        extra = len(self._history) - self.MAX_HISTORY
+        if extra > 0:
+            drop = set()
+            for item in self._history:              # oldest first
+                if len(drop) == extra:
+                    break
+                if not self._is_problem(item):
+                    drop.add(item["id"])
+            self._history = [item for item in self._history if item["id"] not in drop]
+        return len(self._history) != before
+
+    def _tidy_now(self):
+        if self._tidy():
+            self._save_history()
+            self.notificationsChanged.emit()
+            self.unreadCountChanged.emit()
 
     def _load_history(self):
         """Restore and validate saved notification history."""
@@ -56,7 +108,7 @@ class NotificationManager(QObject):
         if not isinstance(entries, list):
             entries = []
 
-        for entry in entries[-self.MAX_HISTORY:]:
+        for entry in entries:
             if not isinstance(entry, dict):
                 continue
 
@@ -105,8 +157,10 @@ class NotificationManager(QObject):
 
     @Property(int, notify=unreadCountChanged)
     def unreadCount(self):
+        # Only failures and warnings need the user's attention (0.6.40).
         return sum(
-            1 for item in self._history if not item["read"]
+            1 for item in self._history
+            if not item["read"] and self._is_problem(item)
         )
 
     @Slot(str, str, result=int)
@@ -126,16 +180,12 @@ class NotificationManager(QObject):
             "id": notification_id,
             "message": message,
             "type": notification_type,
-            "timestamp": QDateTime.currentDateTime().toString(
-                "yyyy-MM-dd HH:mm:ss"
-            ),
+            "timestamp": self._now().toString(self.TIME_FORMAT),
             "read": False,
         }
 
         self._history.append(notification)
-
-        if len(self._history) > self.MAX_HISTORY:
-            self._history.pop(0)
+        self._tidy()
 
         self._save_history()
         self.notificationsChanged.emit()
@@ -241,12 +291,10 @@ class NotificationManager(QObject):
         self._undo_timer.stop()
         original_index, notification = self._last_deleted
 
-        if len(self._history) >= self.MAX_HISTORY:
-            self._history.pop(0)
-
         insert_at = min(original_index, len(self._history))
         self._history.insert(insert_at, notification)
         self._last_deleted = None
+        self._tidy()
 
         self._save_history()
         self.notificationsChanged.emit()

@@ -1,5 +1,9 @@
 # Everstead release notes
 
+## 0.6.41 (Dec 27, 2026): successes don't need clearing
+
+- **Notifications:** the Notifications badge counts only things that went wrong or need a look, not successes. Successes leave Notification History by themselves 10 minutes after they appear (Health → What Everstead changed keeps the lasting record); failures and warnings stay until you delete them. History still keeps 100 entries, and when it's full the oldest successes go first, never a failure you haven't deleted.
+
 ## 0.6.40 (Dec 27, 2026): pages stay readable on wide screens
 
 - **Wide screens:** Home answers, Settings, Devices, Drives, Health and the other pages stay at most about 980 pixels wide, centred like Home's search box, so buttons like "Do this…", Open and More… sit next to their text instead of at the far edge. Smaller screens look the same as before.

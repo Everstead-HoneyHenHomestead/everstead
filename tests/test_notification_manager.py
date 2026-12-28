@@ -80,3 +80,119 @@ def test_a_left_over_safe_to_unplug_popup_is_taken_down(manager):
     manager.dismissContaining("safe to unplug")             # already gone: nothing more
     assert manager.dismissed == [old] and other not in manager.dismissed
     assert [n["message"] for n in manager.history][0] == "ZORIN OS 18 is safe to unplug."
+
+
+# ------------------------------------------------- successes don't need clearing (0.6.41)
+
+def _at(manager, monkeypatch, when):
+    from PySide6.QtCore import QDateTime
+    monkeypatch.setattr(manager, "_now", lambda: QDateTime.fromString(when, NotificationManager.TIME_FORMAT))
+
+
+def test_the_tidy_check_runs_every_minute(manager):
+    assert manager._tidy_timer.interval() == 60 * 1000 and manager._tidy_timer.isActive()
+
+
+def test_a_success_older_than_10_minutes_from_last_session_goes(manager, monkeypatch):
+    _at(manager, monkeypatch, "2026-12-27 12:00:00")
+    manager.show("Done", "success")
+    _at(manager, monkeypatch, "2026-12-27 12:10:00")       # exactly 10 minutes: still there
+    manager._tidy_now()
+    assert len(manager.history) == 1
+    _at(manager, monkeypatch, "2026-12-27 12:10:01")
+    manager._tidy_now()
+    assert manager.history == []
+
+
+def test_the_badge_counts_only_failures_and_warnings(manager):
+    manager.show("Restore point made", "success")
+    manager.show("Opening Files", "info")
+    assert manager.unreadCount == 0
+    manager.show("Couldn't update", "error")
+    manager.show("Your disk is almost full", "warning")
+    assert manager.unreadCount == 2
+    manager.markAllRead()
+    assert manager.unreadCount == 0
+
+
+def test_successes_leave_history_after_ten_minutes_problems_stay(manager, monkeypatch):
+    _at(manager, monkeypatch, "2026-12-01 10:00:00")
+    manager.show("Restore point made", "success")
+    manager.show("Opening Files", "info")
+    manager.show("Couldn't update", "error")
+    manager.show("Your disk is almost full", "warning")
+    _at(manager, monkeypatch, "2026-12-01 10:09:59")       # not quite 10 minutes
+    manager._tidy_now()
+    assert len(manager.history) == 4
+    _at(manager, monkeypatch, "2026-12-01 10:10:01")
+    manager._tidy_now()
+    assert [n["message"] for n in manager.history] == ["Couldn't update", "Your disk is almost full"]
+    _at(manager, monkeypatch, "2027-06-01 10:00:00")       # months later: still there
+    manager._tidy_now()
+    assert len(manager.history) == 2
+
+
+def test_old_successes_go_when_history_loads(monkeypatch):
+    import json
+    from PySide6.QtCore import QDateTime
+    QCoreApplication.instance() or QCoreApplication([])
+    saved = [{"id": 1, "message": "Done", "type": "success", "timestamp": "2026-01-01 08:00:00"},
+             {"id": 2, "message": "Failed", "type": "error", "timestamp": "2026-01-01 08:00:00"},
+             {"id": 3, "message": "Done just now", "type": "success", "timestamp": "2026-12-27 11:55:00"}]
+
+    class Settings:
+        def __init__(self, *args):
+            self.value_ = json.dumps(saved)
+
+        def value(self, key, default=None):
+            return self.value_
+
+        def setValue(self, key, value):
+            self.value_ = value
+
+        def sync(self):
+            pass
+
+    import horizon.notification_manager as nm
+    monkeypatch.setattr(nm, "QSettings", Settings)
+    monkeypatch.setattr(NotificationManager, "_now",
+                        lambda self: QDateTime.fromString("2026-12-27 12:00:00", NotificationManager.TIME_FORMAT))
+    m = NotificationManager()
+    assert [n["id"] for n in m.history] == [2, 3]
+    assert [n["id"] for n in json.loads(m._settings.value_)] == [2, 3]   # saved tidied
+    assert m.unreadCount == 1
+
+
+def test_a_full_history_drops_the_oldest_success_never_a_failure(manager):
+    manager.show("First failure", "error")
+    manager.show("Old success", "success")
+    for i in range(98):
+        manager.show(f"Warning {i}", "warning")
+    assert len(manager.history) == 100
+    manager.show("New success", "success")
+    messages = [n["message"] for n in manager.history]
+    assert len(messages) == 100
+    assert "Old success" not in messages and "First failure" in messages and "New success" in messages
+    manager.show("Another failure", "error")     # only problems would be left to drop
+    messages = [n["message"] for n in manager.history]
+    assert "First failure" in messages and "Another failure" in messages
+    assert "New success" not in messages and len(messages) == 100
+
+
+def test_more_than_a_hundred_waiting_problems_are_all_kept(manager):
+    for i in range(105):
+        manager.show(f"Failure {i}", "error")
+    assert len(manager.history) == 105
+    assert manager.unreadCount == 105
+
+
+def test_undo_delete_keeps_the_cap_without_losing_a_failure(manager):
+    manager.show("Failure", "error")
+    for i in range(99):
+        manager.show(f"Success {i}", "success")
+    failure = manager.history[0]["id"]
+    manager.deleteHistoryEntry(failure)
+    manager.show("Success 99", "success")
+    assert manager.undoDelete()
+    messages = [n["message"] for n in manager.history]
+    assert len(messages) == 100 and messages[0] == "Failure" and "Success 0" not in messages
