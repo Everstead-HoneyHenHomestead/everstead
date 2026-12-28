@@ -1,5 +1,10 @@
 # Everstead release notes
 
+## 0.6.48 (Dec 28, 2026): "close Everstead" always says how to quit
+
+- **"close Everstead"**, "quit everstead", "exit Everstead", "shut down everstead" or "how do I close everstead", in any capitals, now always say to choose Quit Everstead in Settings or the tray icon's menu. Straight after a different answer, Home showed the list of running apps instead: it checked the new answer before it had caught up. The "app won't open" card had the same slip and is fixed too.
+- "shut down" on its own, and "turn off <a setting>", are unchanged.
+
 ## 0.6.47 (Dec 28, 2026): the tester's guide for the beta
 
 - **Tester's guide, beta** (everstead --tester): new groups for words and spelling, coming from Windows (C: drive, dual boot, games and anti-cheat, a Windows 11 look, "download firefox"), Notifications, closing a frozen app and Ctrl+Alt+Del, and USB drives (optional: safely remove with something open, Format refusing a drive in use). Home now asks you to type 10 questions in your own words, and shows how to see the questions Everstead didn't understand.

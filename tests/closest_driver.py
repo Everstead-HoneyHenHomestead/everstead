@@ -158,6 +158,16 @@ def drive(app):
 
     def disc():
         report["steps"]["disc"] = drive_card()
+        # Straight after another topic (0.6.48): the message, not the list.
+        assistant.ask("How do I close Everstead")
+        QTimer.singleShot(1500, close_self_after_other)
+
+    def close_self_after_other():
+        message = named("appCloseMessage")
+        report["steps"]["close_self_after_other"] = {
+            "message": message.property("text") if message else None,
+            "list": named("appCloseListLead") is not None,
+        }
         ev("stack.push(settingsComponent)")
         QTimer.singleShot(1500, about)
 

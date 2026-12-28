@@ -81,3 +81,11 @@ def test_usb_and_disc_cards_in_the_window(run):
     assert usb["rows"] or usb["lead"].startswith("Everstead doesn't see any USB drive"), usb
     assert disc["intent"] == "disc_drive" and disc["card"]
     assert disc["rows"] or disc["lead"].startswith("Everstead doesn't see a CD or DVD drive"), disc
+
+
+def test_close_everstead_after_another_topic_shows_the_message(run):
+    """0.6.48 retest: "close Everstead" right after another answer showed the list of
+    running apps, because the panel read its "close an app?" flag before it updated."""
+    step = run["close_self_after_other"]
+    assert step["message"].startswith("Everstead can't close itself") and "Quit Everstead" in step["message"]
+    assert step["list"] is False

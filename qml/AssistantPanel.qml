@@ -44,15 +44,19 @@ Rectangle {
                                          "disc_drive": "disc" })
     property bool showsDrives: confident && driveModes[answer.intentId] !== undefined
     onAnswerChanged: {
+        // Read the new answer itself (0.6.48): showsCloser / showsRecovery may
+        // not have caught up yet, so "close Everstead" straight after another
+        // topic showed the list instead of its message.
+        var sure = !!answer && answer.question !== undefined && answer.confident === true
         if (appRecovery.card && appRecovery.card.state)
             appRecovery.close()
         if (appCloser.card && appCloser.card.state)
             appCloser.close()
-        if (showsCloser) {
+        if (sure && answer.intentId === "close_app") {
             appCloser.refreshRunning()
             appCloser.openFromQuestion(answer.question || "")
         }
-        if (!showsRecovery)
+        if (!(sure && answer.intentId === "app_not_opening"))
             return
         appRecovery.refreshRunning()
         var named = appRecovery.findInQuestion(answer.question || "")

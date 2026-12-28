@@ -144,3 +144,28 @@ def _visible_text() -> list[tuple[str, str]]:
 def test_no_horizon_wording(where, text):
     assert not re.search(r"horizon", text, re.I) or "horizonTheme" in text or "HorizonStyle" in text, where
 
+
+# Asking how to close Everstead itself, any capitalisation or wording (0.6.48 retest):
+# Home's close-an-app answer, and the card says how to quit instead of listing apps.
+CLOSE_SELF = ["close Everstead", "Close Everstead", "close everstead", "quit everstead", "exit Everstead",
+              "shut down everstead", "how do I close everstead", "How do I close Everstead?", "QUIT EVERSTEAD"]
+
+
+@pytest.mark.parametrize("question", CLOSE_SELF)
+def test_close_everstead_says_how_to_quit(home, question, tmp_path):
+    from horizon.actions.history import ActionHistory
+    from horizon.app_closer import AppCloseService
+    answer = home(question)
+    assert (answer["intentId"], answer["confident"]) == ("close_app", True), question
+    closer = AppCloseService(applications=[], history=ActionHistory(tmp_path / "history.jsonl"), scan=lambda: [],
+                       pool=QThreadPool())
+    assert closer.openFromQuestion(question) is True, question
+    card = closer.property("card")
+    assert card["state"] == "protected", question
+    assert card["message"] == ("Everstead can't close itself from here. To quit it, choose Quit Everstead "
+                               "in Settings or in its tray icon's menu.")
+
+
+@pytest.mark.parametrize("question", ["shut down", "shut down my computer", "turn off wifi", "turn off bluetooth"])
+def test_shut_down_alone_is_not_about_everstead(home, question):
+    assert home(question)["intentId"] != "close_app", question

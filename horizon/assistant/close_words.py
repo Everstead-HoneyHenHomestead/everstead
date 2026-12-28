@@ -95,6 +95,9 @@ class CloseRequest:
         return not self.name and not self.protected
 
 
+SELF_ONLY = ("shut down", "shutdown", "close down", "turn off", "switch off", "get out of", "leave")
+
+
 def _words(text: str) -> str:
     text = text.lower().replace("’", "'").replace("-", " ").replace(".exe", "")
     text = re.sub(r"[^a-z0-9' ]+", " ", text)
@@ -149,6 +152,11 @@ def parse(question: str) -> CloseRequest | None:
     text = _strip_lead(_words(question))
     if not text:
         return None
+    # "shut down everstead" (0.6.48): only Everstead itself; "shut down" alone
+    # is about the computer, and "turn off <thing>" means a setting.
+    for verb in SELF_ONLY:
+        if text.startswith(verb + " ") and _protected(_name(text[len(verb):])) == SELF:
+            return CloseRequest(name=_name(text[len(verb):]), protected=SELF)
     for verbs, strong in ((STRONG, True), (WEAK, False)):
         for verb in sorted(verbs, key=len, reverse=True):
             if text == verb or text.startswith(verb + " "):
