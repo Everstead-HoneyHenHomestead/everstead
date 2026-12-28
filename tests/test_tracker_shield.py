@@ -276,8 +276,9 @@ def test_password_free_requests_match_the_policy():
         assert (rule["allow_active"] == "yes") == action.password_free, action.id
     for action_id in ("turn_on_tracker_shield", "remove_tracker_shield"):
         assert "You'll be asked for your password." in card_info(SHIELD_ACTIONS[action_id])["notes"]
-    for action_id in ("turn_off_tracker_shield", "shield_use_mullvad"):
+    for action_id in ("shield_use_mullvad",):
         assert "No password needed." in card_info(SHIELD_ACTIONS[action_id])["notes"]
+    assert card_info(SHIELD_ACTIONS["turn_off_tracker_shield"])["notes"][0].startswith("No password needed: ")
 
 
 def test_uninstalling_horizon_puts_dns_back():
@@ -600,7 +601,7 @@ def test_page_shows_the_shield(page_run):
 def test_page_switch_asks_first(page_run):
     steps = page_run["steps"]
     assert steps["switch card"]["id"] == "turn_off_tracker_shield"
-    assert "No password needed." in steps["switch card"]["notes"]
+    assert steps["switch card"]["notes"][0].startswith("No password needed: turning Tracker Shield off is always allowed")
     assert steps["switch still on"] is True
     assert steps["modal windows"] == []
 
@@ -926,3 +927,75 @@ def test_free_build_switch_reaches_an_allowed_helper_action(system, page_run):
     assert code == 0 and summary["ok"], summary
     code, summary = call(helper, "turn_off_tracker_shield")
     assert code == 0 and summary["ok"], summary
+
+
+# ------------------------------------------- a cancel never falls through (0.6.43)
+# Tester report, Dec 27: "cancelled the password prompt, yet the shield turned
+# off". The journal showed the turn-off ran without any prompt (it is password-free
+# by design); the prompt cancelled was a restore point's, a few minutes later.
+
+def test_turning_off_says_why_it_needs_no_password():
+    notes = card_info(SHIELD_ACTIONS["turn_off_tracker_shield"])["notes"]
+    assert any(note.startswith("No password needed: turning Tracker Shield off is always allowed")
+               for note in notes)
+    assert "You'll be asked for your password." not in notes
+    text = POLICY_FILE.read_text()
+    from horizon.actions.setup import pkexec_rule
+    assert pkexec_rule(text, "turn_off_tracker_shield")["allow_active"] == "yes"
+
+
+def test_only_password_free_actions_say_no_password_and_only_turn_off_explains():
+    import horizon.actions.registry as registry
+    for name in dir(registry):
+        table = getattr(registry, name)
+        if not (name.endswith("ACTIONS") and isinstance(table, dict)):
+            continue
+        for action in table.values():
+            notes = card_info(action)["notes"]
+            if action.needs_admin and not action.password_free:
+                assert "You'll be asked for your password." in notes, action.id
+                assert not any(n.startswith("No password needed") for n in notes), action.id
+            if action.no_password_why:
+                assert action.id == "turn_off_tracker_shield"
+
+
+@pytest.mark.parametrize("status", ["cancelled", "failed"])
+def test_turn_on_stops_at_a_cancel_or_failure(tmp_path, status):
+    paths = make_paths(tmp_path, on=False)
+    admin = FakeAdmin({"turn_on_tracker_shield": (status, "You cancelled the password prompt, so nothing was changed.")})
+    ctx = ActionContext(admin=admin, fetch=lambda url: BIG_LIST, shield_paths=paths)
+    outcome = local.turn_on_tracker_shield(ctx, lambda t: None, threading.Event())
+    assert outcome.status == status
+    assert admin.calls == ["turn_on_tracker_shield"]        # nothing else runs after it
+
+
+def test_blocklist_update_stops_at_a_cancel(tmp_path):
+    paths = make_paths(tmp_path)
+    cancelled = {"reload_tracker_shield": ("cancelled", "You cancelled the password prompt, so nothing was changed.")}
+    admin = FakeAdmin(cancelled)
+    outcome = local.update_tracker_blocklist(ActionContext(admin=admin, fetch=lambda url: BIG_LIST, shield_paths=paths),
+                                             lambda t: None, threading.Event())
+    assert outcome.status == "cancelled" and admin.calls == ["reload_tracker_shield"]
+
+
+def test_the_automatic_fallback_does_nothing_if_turning_off_is_cancelled(app, tmp_path):
+    paths = make_paths(tmp_path)
+    history = ActionHistory(tmp_path / "history.jsonl")
+    service, calls = make_service(app, paths, Net(lookups=[False]), history=history,
+                                  admin_results={"turn_off_tracker_shield": ("cancelled", "You cancelled.")})
+    assert service._check_once() == ""
+    assert calls == ["turn_off_tracker_shield"]
+    assert not shield.load_state(paths).fell_back
+    assert history.entries(5) == []
+
+
+def test_the_automatic_fallback_never_asks_for_a_password(app, tmp_path):
+    paths = make_paths(tmp_path)
+    calls = []
+    service = TrackerShieldService(paths=paths, run=Net(lookups=[False]).run,
+                                   admin=lambda a: (calls.append(a), (ActionOutcome("done", "7"), False))[1],
+                                   helper_ready=lambda: True, asks_no_password=lambda action_id: False,
+                                   is_busy=lambda: False, history=None, sleep=lambda s: None,
+                                   interval_ms=3_600_000)
+    assert service._check_once() == ""
+    assert "turn_off_tracker_shield" not in calls       # would need a password: it doesn't try

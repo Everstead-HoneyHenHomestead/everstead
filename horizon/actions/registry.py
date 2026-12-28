@@ -46,6 +46,9 @@ class Action:
     # Runs through the helper without a password (Tracker Shield's turn off,
     # reload and count: see helper/com.honeyhenhomestead.everstead.policy).
     password_free: bool = False
+    # Why no password is asked, for the card (0.6.43: turning Tracker Shield
+    # off is a deliberate safety escape, so a cancel can never be mistaken).
+    no_password_why: str = ""
     # Name of the function in horizon.actions.local for non-admin actions.
     local_function: Optional[str] = None
 
@@ -451,6 +454,9 @@ SHIELD_ACTIONS: dict[str, Action] = {
         Action(
             id="turn_off_tracker_shield",
             password_free=True,
+            no_password_why=("No password needed: turning Tracker Shield off is always allowed, so "
+                             "you can get websites working again straight away. It starts as soon "
+                             "as you approve."),
             title="Turn off Tracker Shield",
             what_it_does=(
                 "Puts your PC's DNS back to exactly how it was before Tracker Shield, stops "
@@ -774,6 +780,8 @@ def card_info(action: Action, needs_setup: bool = False) -> dict:
         notes.append("This uses the internet.")
     if action.needs_admin and not action.password_free:
         notes.append("You'll be asked for your password.")
+    elif action.no_password_why:
+        notes.append(action.no_password_why)
     elif action.needs_card:
         notes.append("No password needed.")
     return {

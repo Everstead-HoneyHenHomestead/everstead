@@ -1,5 +1,9 @@
 # Everstead release notes
 
+## 0.6.43 (Dec 27, 2026): turning Tracker Shield off says why it needs no password
+
+- **Turning Tracker Shield off** never asks for a password: it's a deliberate safety escape so you can get websites working again straight away. Its approval card now says so plainly ("No password needed: turning Tracker Shield off is always allowed…"), so it can't be mistaken for an action that was cancelled. Every action that asks for a password still stops completely if you cancel, and the automatic "turned off by itself" fallback never asks for a password and does nothing if it can't run.
+
 ## 0.6.42 (Dec 27, 2026): a cancelled action is a warning
 
 - **Cancelled actions:** when you cancel the password prompt (or an action stops before it finishes), Notifications shows a warning that says plainly it didn't happen, for example "Tracker Shield wasn't turned on: you cancelled the password prompt, so nothing was changed." It stays in Notification History until you delete it and counts on the badge. Successes and plain info still clear after 10 minutes.
