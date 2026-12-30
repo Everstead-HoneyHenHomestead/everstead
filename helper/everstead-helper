@@ -13,6 +13,11 @@ Safety rules (do not loosen them):
   Shield hands its list folder to the user who asked. The helper never
   reads anything in that folder; dnscrypt-proxy reads it as its own
   unprivileged user.)
+  Recommended drivers (0.6.49) are the other: Everstead sends the
+  package=version list its approval card showed on standard input. The
+  helper works out its own list as root and ONLY compares the two: if they
+  differ at all it stops. Only the helper's own list is ever installed, so
+  that input can stop an install but never choose what is installed.
 - Commands run with a clean environment and no input.
 - A package change (apt-get autoremove) is never stopped part-way, because
   stopping it halfway can damage the system. Other steps have time limits.
@@ -43,7 +48,7 @@ import time
 
 # Raised whenever this file changes in a way Everstead must know about.
 # Everstead compares it with its own copy (horizon/actions/setup.py).
-HELPER_VERSION = "13"
+HELPER_VERSION = "14"
 
 HELPER_PATH = "/usr/libexec/everstead/everstead-helper"
 
@@ -56,6 +61,7 @@ CLEAN_ENV = {
 }
 
 APT_GET = "/usr/bin/apt-get"
+APT_CACHE = "/usr/bin/apt-cache"
 JOURNALCTL = "/usr/bin/journalctl"
 TIMESHIFT = "/usr/bin/timeshift"
 TIMESHIFT_CONFIG = "/etc/timeshift/timeshift.json"
@@ -79,8 +85,9 @@ ACTIONS = {
     "vacuum_journal": [JOURNALCTL, "--vacuum-size=200M"],
     # Fix my printer (0.6.17): CUPS has stopped.
     "start_print_service": ["/usr/bin/systemctl", "start", "cups.service"],
-    # Recommended drivers (0.6.18): whatever ubuntu-drivers recommends. No arguments.
-    "install_recommended_drivers": ["/usr/bin/ubuntu-drivers", "install"],
+    # Recommended drivers (0.6.49): exactly the package=version list the helper
+    # worked out itself (and the approval card showed) is added after these.
+    "install_recommended_drivers": [APT_GET, "install", "-y"],
 }
 
 # Time limits in seconds. None = never stopped part-way (package changes).
@@ -1209,15 +1216,91 @@ def driver_builds_on_this_pc(package):
     return package.endswith("-dkms") or package.endswith("-kernel-source") or "-dkms-" in package
 
 
+# One "package=version" line, as apt names them. Checked on the card's list
+# (only compared) and on the helper's own list (installed).
+PLAN_LINE = re.compile(r"^([a-z0-9][a-z0-9+.-]{0,99})=([A-Za-z0-9][A-Za-z0-9.+~:-]{0,99})$")
+MAX_PLAN_BYTES = 4096
+
+
+def read_approved_plan(stream=None):
+    """The package=version list the approval card showed, from standard input.
+    None if it's missing or not exactly such a list. It is only ever compared."""
+    stream = sys.stdin if stream is None else stream
+    try:
+        data = stream.read(MAX_PLAN_BYTES + 1)
+    except (OSError, ValueError):
+        return None
+    if not data or len(data) > MAX_PLAN_BYTES:
+        return None
+    plan = []
+    for line in data.splitlines():
+        if not line.strip():
+            continue
+        match = PLAN_LINE.match(line.strip())
+        if not match:
+            return None
+        plan.append((match.group(1), match.group(2)))
+    return sorted(plan) or None
+
+
+def recommended_driver_packages(output):
+    """`ubuntu-drivers list --recommended`: each driver, and the ready-made
+    kernel modules package it names ("(kernel modules provided by …)")."""
+    packages = []
+    for line in output.splitlines():
+        if not line.strip():
+            continue
+        packages.append(line.split(",")[0].split()[0])
+        modules = re.search(r"kernel modules provided by ([a-z0-9][a-z0-9+.-]*)", line)
+        if modules:
+            packages.append(modules.group(1))
+    return list(dict.fromkeys(packages))
+
+
+def candidate_versions(output):
+    """{package: version apt would install} from `apt-cache policy`. "(none)" is left out."""
+    versions, package = {}, ""
+    for line in output.splitlines():
+        if line and not line[0].isspace() and line.rstrip().endswith(":"):
+            package = line.strip()[:-1]
+        elif line.strip().startswith("Candidate:") and package:
+            version = line.split(":", 1)[1].strip()
+            if version and version != "(none)":
+                versions[package] = version
+    return versions
+
+
+def plain_plan(plan):
+    return ", ".join(f"{package} version {version}" for package, version in plan)
+
+
 def do_install_recommended_drivers():
     check_apt_lock()
     say("Checking which drivers your computer needs…")
     code, output = run(["/usr/bin/ubuntu-drivers", "list", "--recommended"], 300)
     if code != 0:
         raise Result(False, "Couldn't check which drivers your computer needs. Nothing was changed.", FAILED)
-    packages = [line.split(",")[0].split()[0] for line in output.splitlines() if line.strip()]
+    packages = [p for p in recommended_driver_packages(output) if PLAN_LINE.match(p + "=0")]
     if not packages:
         return Result(True, "Your computer doesn't need any extra drivers.", DONE)
+    # Exactly what the card showed, or nothing (0.6.49).
+    approved = read_approved_plan()
+    if approved is None:
+        raise Result(False, "Everstead didn't receive the list of drivers you approved, so nothing was "
+                            "installed. Look again, then approve the card.", REFUSED)
+    code, policy = run([APT_CACHE, "policy"] + packages, 120)
+    versions = candidate_versions(policy) if code == 0 else {}
+    missing = [p for p in packages if not versions.get(p)]
+    if missing:
+        raise Result(False, f"Couldn't find which version of {', '.join(missing)} would be installed, so "
+                            "nothing was installed. Check for new updates, then try again.", REFUSED)
+    plan = sorted((p, versions[p]) for p in packages)
+    if any(not PLAN_LINE.match(f"{p}={v}") for p, v in plan):
+        raise Result(False, "A driver's name or version looked wrong, so nothing was installed.", REFUSED)
+    if plan != approved:
+        raise Result(False, "The driver Everstead would install now isn't the one on the card you approved "
+                            f"(now: {plain_plan(plan)}). Nothing was installed. Look again, then approve "
+                            "the new card.", REFUSED)
     # Secure Boot: a driver built on this PC needs a password set at install time,
     # which only the system's own drivers tool can ask for.
     if os.path.exists(MOKUTIL) and any(driver_builds_on_this_pc(p) for p in packages):
@@ -1231,8 +1314,9 @@ def do_install_recommended_drivers():
     make_restore_point(DRIVERS_SNAPSHOT_COMMAND, 3600)
     if apt_busy():
         raise Result(False, APT_BUSY_MESSAGE, APT_BUSY, restore_point=True)
-    say("Downloading and installing the recommended drivers. This can take several minutes…")
-    code, output = run(ACTIONS["install_recommended_drivers"], TIMEOUTS["install_recommended_drivers"])
+    say("Downloading and installing " + plain_plan(plan) + ". This can take several minutes…")
+    code, output = run(ACTIONS["install_recommended_drivers"] + [f"{p}={v}" for p, v in plan],
+                       TIMEOUTS["install_recommended_drivers"])
     if code != 0:
         if code is not None and apt_lock_error(output):
             raise Result(False, APT_BUSY_MESSAGE, APT_BUSY, restore_point=True)
@@ -1241,9 +1325,9 @@ def do_install_recommended_drivers():
                                 "A restore point was made first.", FAILED, restore_point=True)
         raise Result(False, "Installing the drivers didn't finish. A restore point was made first, so you can "
                             "go back if anything stops working.", FAILED, restore_point=True)
-    return Result(True, "The recommended drivers are installed. Restart your computer to start using them. "
+    return Result(True, f"Installed {plain_plan(plan)}. Restart your computer to start using it. "
                         "A restore point was made first.", DONE, restore_point=True,
-                  extra={"packages": packages})
+                  extra={"packages": [f"{p}={v}" for p, v in plan]})
 
 
 def do_start_print_service():

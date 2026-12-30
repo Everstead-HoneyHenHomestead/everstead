@@ -3,7 +3,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from enum import Enum
 from typing import Iterable
 
@@ -38,6 +38,9 @@ class CheckResult:
     details: str = ""
     action_ids: tuple[str, ...] = ()
     page: str = ""          # an Everstead page the card links to, e.g. "recentProblems"
+    # What's behind the summary, so a dismissed item comes back when that changes
+    # (0.6.49): "items" (names, e.g. failed services), "free_bytes", "security".
+    facts: dict = field(default_factory=dict, compare=False, hash=False)
 
     def to_dict(self) -> dict:
         """A plain dictionary for QML."""
@@ -49,6 +52,7 @@ class CheckResult:
             "details": self.details,
             "actionIds": list(self.action_ids),
             "page": self.page,
+            "facts": dict(self.facts),
         }
 
 

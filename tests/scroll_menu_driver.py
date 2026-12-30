@@ -102,35 +102,16 @@ def drive(app):
     later(300, lambda: scroll("middle"))
     later(200, lambda: report["steps"].__setitem__("scrolled", state()))
     later(10, lambda: SHOTS and window.grabWindow().save(os.path.join(SHOTS, "scroll-button.png")))
+    later(10, lambda: report["steps"].__setitem__("button text", {
+        "name": button().property("Accessible.name") or ev("scrollMenuButton.Accessible.name"),
+        "menu": window.findChild(QObject, "scrollMenu") is not None}))
     later(400, lambda: click(button()))
 
-    def menu_open():
-        items = [menu_item(n) for n in ("scrollMenuTop", "scrollMenuBack", "scrollMenuHome")]
-        report["steps"]["menu"] = {"open": bool(menu_item("scrollMenu").property("visible")),
-                                   "items": [[i.property("text"), bool(i.property("visible")), i.property("height")]
-                                             for i in items]}
-        if SHOTS:
-            window.grabWindow().save(os.path.join(SHOTS, "scroll-menu.png"))
-        click(items[0])
-    later(600, menu_open)
-    later(200, lambda: report["steps"].__setitem__("after back to top", state()))
+    later(400, lambda: report["steps"].__setitem__("after back to top", state()))
     # Home key: top of the page.
     later(300, lambda: scroll("middle"))
     later(300, lambda: QTest.keyClick(window, Qt.Key_Home))
     later(200, lambda: report["steps"].__setitem__("after Home key", state()))
-    # Menu: Back (Settings -> Home).
-    later(300, lambda: scroll("middle"))
-    later(300, lambda: click(button()))
-    later(500, lambda: click(menu_item("scrollMenuBack")))
-    later(200, lambda: report["steps"].__setitem__("after menu Back", state()))
-    # Menu: Home from three pages deep.
-    later(700, lambda: ev("stack.push(devicesComponent)"))
-    later(700, lambda: ev("stack.push(helpComponent)"))
-    later(300, lambda: scroll("middle"))
-    later(200, lambda: report["steps"].__setitem__("three deep, scrolled", state()))
-    later(300, lambda: click(button()))
-    later(500, lambda: click(menu_item("scrollMenuHome")))
-    later(200, lambda: report["steps"].__setitem__("after menu Home", state()))
     # Move the mouse off the pages' buttons: a tooltip closing under it counts as
     # "a popup just closed", when keys are ignored for a moment (as for Alt+Left).
     later(10, lambda: QTest.mouseMove(window, QPoint(5, window.height() - 5)))

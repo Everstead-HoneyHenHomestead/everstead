@@ -1,5 +1,19 @@
 # Everstead release notes
 
+## 0.6.49 (Dec 30, 2026): beta feedback
+
+- **No keyring prompt at start:** Everstead only looks for old Horizon keys when old Horizon files are there, never creates a keyring at start, and remembers when nothing was found.
+- **Settings → Before you uninstall** says whether Everstead has changed your internet settings: not if Tracker Shield is off; if it's on, uninstalling turns it off and puts them back.
+- **Drivers:** the approval card shows the exact package and version, and the driver each device uses now. If the version can't be found it says so and offers no install. The helper installs only what the card showed, or stops and says why.
+- **Privacy → What Everstead itself can see:** what it reads and why, what stays on this PC, and every feature that uses the internet (only when you click it).
+- **Health → Don't remind me about this:** dismissed items leave the count and are listed under Dismissed, where you can bring them back. They come back by themselves if the problem changes or gets worse: a different or extra service or snap, clearly less free space, or security updates (which are never hidden). A failing drive can't be dismissed.
+- **Background services** you turned off (disabled or masked) are no longer counted as stopped working; Details lists them as "Turned off, so not a problem" and shows each service's state.
+- **Scrolling:** Home and Back stay visible and clickable at the top of every page. The round button only goes back to the top.
+- **Quit Everstead** is a button at the top right of the main window.
+- **KeePassXC for Brave autofill:** "Get KeePassXC" recommends your system's software (apt) version and says why; the Snap message no longer sends you to the Flatpak; the autofill card is marked optional and says it doesn't change network settings.
+- **Tour and Welcome:** "Nothing changes without asking" names the one exception (Tracker Shield turning itself off); the Restore points and Privacy cards are marked optional.
+- **Password prompts** for look-only steps say nothing will be changed.
+
 ## 0.6.48 (Dec 28, 2026): "close Everstead" always says how to quit
 
 - **"close Everstead"**, "quit everstead", "exit Everstead", "shut down everstead" or "how do I close everstead", in any capitals, now always say to choose Quit Everstead in Settings or the tray icon's menu. Straight after a different answer, Home showed the list of running apps instead: it checked the new answer before it had caught up. The "app won't open" card had the same slip and is fixed too.

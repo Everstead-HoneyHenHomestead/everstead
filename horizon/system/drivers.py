@@ -6,8 +6,11 @@ work better (or only work) with an extra driver from their maker: NVIDIA
 graphics cards, some Broadcom Wi-Fi cards, VirtualBox in a virtual machine.
 Ubuntu-family systems list those with ``ubuntu-drivers`` (run as the person,
 no internet, no admin). Installing goes through one fixed admin action
-("install_recommended_drivers", which runs exactly ``ubuntu-drivers install``)
-after an approval card and a restore point.
+("install_recommended_drivers") after an approval card and a restore point.
+The card shows the exact packages and versions (``ubuntu-drivers list
+--recommended`` and ``apt-cache policy``, read here as the person) and the
+driver each device uses now; the helper installs exactly that list with
+``apt-get install pkg=version`` or stops and says why (0.6.49).
 
 Where ``ubuntu-drivers`` isn't installed (Pop!_OS, some others), the page names
 the system's own drivers tool instead (horizon/system/error_patterns.py).
@@ -43,6 +46,8 @@ class Device:
     vendor: str = ""                # "NVIDIA Corporation"
     model: str = ""                 # "TU106 [GeForce RTX 2060 Rev. A]"
     choices: list = field(default_factory=list)
+    sys_path: str = ""              # "/sys/devices/pci0000:00/0000:00:01.0/0000:01:00.0"
+    in_use: str = ""                # the driver it uses now ("nouveau"; "" = none)
 
     @property
     def recommended(self) -> DriverChoice | None:
@@ -60,6 +65,8 @@ class DriverReport:
     devices: list = field(default_factory=list)
     installed: dict = field(default_factory=dict)   # package -> installed?
     secure_boot: bool = False
+    # What "Install" would install: [(package, version)], version "" if unknown.
+    plan: list = field(default_factory=list)
 
     @property
     def needed(self) -> list:
@@ -99,7 +106,7 @@ def parse_devices(text: str) -> list[Device]:
     current = None
     for line in text.splitlines():
         if line.startswith("== "):
-            current = Device()
+            current = Device(sys_path=line.strip().strip("=").strip())
             devices.append(current)
             continue
         if current is None or ":" not in line:
@@ -118,6 +125,53 @@ def parse_devices(text: str) -> list[Device]:
     return [d for d in devices if d.choices]
 
 
+# The same package=version shape the helper accepts (helper/everstead-helper).
+PLAN_LINE = re.compile(r"^([a-z0-9][a-z0-9+.-]{0,99})=([A-Za-z0-9][A-Za-z0-9.+~:-]{0,99})$")
+
+
+def recommended_packages(text: str) -> list[str]:
+    """``ubuntu-drivers list --recommended``: each driver, and the ready-made kernel
+    modules package it names. Same rules as the helper's recommended_driver_packages."""
+    packages = []
+    for line in text.splitlines():
+        if not line.strip():
+            continue
+        packages.append(line.split(",")[0].split()[0])
+        modules = re.search(r"kernel modules provided by ([a-z0-9][a-z0-9+.-]*)", line)
+        if modules:
+            packages.append(modules.group(1))
+    return [p for p in dict.fromkeys(packages) if PLAN_LINE.match(p + "=0")]
+
+
+def candidate_versions(text: str) -> dict[str, str]:
+    """{package: version apt would install} from ``apt-cache policy``. Same as the helper's."""
+    versions, package = {}, ""
+    for line in text.splitlines():
+        if line and not line[0].isspace() and line.rstrip().endswith(":"):
+            package = line.strip()[:-1]
+        elif line.strip().startswith("Candidate:") and package:
+            version = line.split(":", 1)[1].strip()
+            if version and version != "(none)":
+                versions[package] = version
+    return versions
+
+
+def plan_text(plan: list) -> str:
+    """What Everstead sends the helper: one "package=version" line each, sorted."""
+    return "".join(f"{p}={v}\n" for p, v in sorted(plan))
+
+
+def driver_in_use(sys_path: str, root: str = "/") -> str:
+    """The kernel driver a device uses now, from /sys (read only). "" = none."""
+    if not sys_path.startswith("/sys/devices/") or ".." in sys_path:
+        return ""
+    link = os.path.join(root, sys_path.lstrip("/"), "driver")
+    try:
+        return os.path.basename(os.readlink(link))
+    except OSError:
+        return ""
+
+
 def _env() -> dict:
     env = dict(os.environ)
     env["LANG"] = env["LC_ALL"] = "C"
@@ -132,7 +186,8 @@ def default_run(argv: list, timeout: int = TIMEOUT) -> tuple[int, str]:
     return done.returncode, done.stdout
 
 
-def scan(run: Callable = default_run, which: Callable = shutil.which) -> DriverReport:
+def scan(run: Callable = default_run, which: Callable = shutil.which,
+         sys_root: str = "/") -> DriverReport:
     """Slow (a few seconds): background threads only."""
     report = DriverReport()
     tool = which("ubuntu-drivers")
@@ -152,4 +207,16 @@ def scan(run: Callable = default_run, which: Callable = shutil.which) -> DriverR
     mokutil = which("mokutil")
     if mokutil:
         report.secure_boot = "SecureBoot enabled" in run([mokutil, "--sb-state"], 15)[1]
+    for device in report.devices:
+        device.in_use = driver_in_use(device.sys_path, sys_root)
+    # The exact packages and versions "Install" would install (0.6.49).
+    if report.needed:
+        code, listed = run([tool, "list", "--recommended"])
+        packages = recommended_packages(listed) if code == 0 else []
+        apt_cache = which("apt-cache")
+        versions = {}
+        if packages and apt_cache:
+            code, policy = run([apt_cache, "policy"] + packages)
+            versions = candidate_versions(policy) if code == 0 else {}
+        report.plan = [(p, versions.get(p, "")) for p in packages]
     return report

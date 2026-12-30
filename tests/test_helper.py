@@ -166,12 +166,31 @@ def test_policy(helper):
         always = annotations["org.freedesktop.policykit.exec.argv1"] in ASK_EVERY_TIME
         assert defaults.findtext("allow_active") in (("auth_admin",) if always
                                                      else ("auth_admin_keep", "yes"))
-        assert action.findtext("message") == "Everstead needs your password to make the change you approved."
+        # Actions that only read say so (0.6.49): nothing will be changed.
+        argv1 = annotations["org.freedesktop.policykit.exec.argv1"]
+        if argv1 in READ_ONLY_MESSAGES:
+            assert action.findtext("message") == READ_ONLY_MESSAGES[argv1]
+        else:
+            assert action.findtext("message") == "Everstead needs your password to make the change you approved."
     assert set(by_argv1) == set(helper.HANDLERS) and len(actions) == len(helper.HANDLERS)
     free = {argv1 for argv1, action in by_argv1.items()
             if action.find("defaults").findtext("allow_active") == "yes"}
     assert free == {"reload_tracker_shield", "turn_off_tracker_shield",
                     "shield_use_quad9", "shield_use_mullvad", "shield_use_adguard"}
+
+
+READ_ONLY_MESSAGES = {
+    "list_restore_points": "Everstead needs your password to look at your restore points. Nothing will be changed.",
+}
+
+
+def test_every_action_that_only_reads_has_a_nothing_changes_message():
+    from horizon.actions import registry
+    read_only = {a.id for name in dir(registry) if name.endswith("_ACTIONS") or name == "ACTIONS"
+                 for a in getattr(registry, name).values()
+                 if isinstance(getattr(registry, name), dict) and a.needs_admin and a.risk is registry.Risk.NONE}
+    # Reloading the shield's lists changes what it blocks, so it keeps the usual message.
+    assert read_only - {"reload_tracker_shield"} == set(READ_ONLY_MESSAGES)
 
 
 def test_pkexec_rule_picks_like_pkexec_124():
@@ -825,24 +844,97 @@ def test_horizon_passes_every_helper_action_to_pkexec(tmp_path, monkeypatch):
 # Recommended drivers (0.6.18)
 # ----------------------------------------------------------------------
 
-def test_drivers_make_a_restore_point_then_install(helper, monkeypatch):
-    monkeypatch.setattr(helper, "MOKUTIL", "/nonexistent/mokutil")
-    fake = use(helper, monkeypatch, {
-        "/usr/bin/ubuntu-drivers list": (0, "nvidia-driver-550, (kernel modules provided by linux-modules-nvidia-550-generic)\n"),
+import io
+
+DRIVER_LIST = "nvidia-driver-550, (kernel modules provided by linux-modules-nvidia-550-generic)\n"
+POLICY = """nvidia-driver-550:
+  Installed: (none)
+  Candidate: 550.163.01-0ubuntu0.24.04.2
+  Version table:
+linux-modules-nvidia-550-generic:
+  Installed: (none)
+  Candidate: 6.8.0-163.163+1
+"""
+CARD = "linux-modules-nvidia-550-generic=6.8.0-163.163+1\nnvidia-driver-550=550.163.01-0ubuntu0.24.04.2\n"
+DRIVER_INSTALL = ("/usr/bin/apt-get install -y linux-modules-nvidia-550-generic=6.8.0-163.163+1 "
+           "nvidia-driver-550=550.163.01-0ubuntu0.24.04.2")
+
+
+def card_says(monkeypatch, text):
+    monkeypatch.setattr("sys.stdin", io.StringIO(text))
+
+
+def driver_answers(**extra):
+    answers = {
+        "/usr/bin/ubuntu-drivers list": (0, DRIVER_LIST),
+        "/usr/bin/apt-cache policy": (0, POLICY),
         "/usr/bin/timeshift --create": (0, "Snapshot saved"),
-        "/usr/bin/ubuntu-drivers install": (0, "Setting up nvidia-driver-550"),
-    })
+        "/usr/bin/apt-get install": (0, "Setting up nvidia-driver-550"),
+    }
+    answers.update(extra)
+    return answers
+
+
+def test_drivers_install_exactly_what_the_card_showed(helper, monkeypatch):
+    monkeypatch.setattr(helper, "MOKUTIL", "/nonexistent/mokutil")
+    card_says(monkeypatch, CARD)
+    fake = use(helper, monkeypatch, driver_answers())
     code, output = run_main(helper, ["h", "install_recommended_drivers"])
     assert code == 0
     assert fake.commands() == [
         "/usr/bin/ubuntu-drivers list --recommended",
+        "/usr/bin/apt-cache policy nvidia-driver-550 linux-modules-nvidia-550-generic",
         "/usr/bin/timeshift --create --comments Made by Everstead before installing drivers --scripted",
-        "/usr/bin/ubuntu-drivers install",
+        DRIVER_INSTALL,
     ]
-    assert fake.calls[2][1] is None                      # never stopped part-way
+    assert fake.calls[3][1] is None                      # never stopped part-way
     summary = last_json(output)
     assert summary["ok"] and summary["restore_point"]
-    assert summary["message"].startswith("The recommended drivers are installed. Restart your computer")
+    assert summary["message"].startswith("Installed linux-modules-nvidia-550-generic version 6.8.0-163.163+1, "
+                                         "nvidia-driver-550 version 550.163.01-0ubuntu0.24.04.2. Restart")
+
+
+def test_a_driver_that_changed_since_the_card_installs_nothing(helper, monkeypatch):
+    monkeypatch.setattr(helper, "MOKUTIL", "/nonexistent/mokutil")
+    card_says(monkeypatch, CARD.replace("550.163.01", "550.144.03"))
+    fake = use(helper, monkeypatch, driver_answers())
+    code, output = run_main(helper, ["h", "install_recommended_drivers"])
+    assert code == helper.REFUSED
+    message = last_json(output)["message"]
+    assert "isn't the one on the card you approved" in message and "Nothing was installed" in message
+    assert not any("timeshift" in c or "apt-get install" in c for c in fake.commands())
+
+
+def test_a_card_missing_a_package_or_adding_one_installs_nothing(helper, monkeypatch):
+    monkeypatch.setattr(helper, "MOKUTIL", "/nonexistent/mokutil")
+    for text in ("nvidia-driver-550=550.163.01-0ubuntu0.24.04.2\n",
+                 CARD + "evil-package=1.0\n"):
+        card_says(monkeypatch, text)
+        fake = use(helper, monkeypatch, driver_answers())
+        code, _ = run_main(helper, ["h", "install_recommended_drivers"])
+        assert code == helper.REFUSED
+        assert not any("apt-get install" in c for c in fake.commands())
+
+
+def test_no_list_or_a_strange_list_installs_nothing(helper, monkeypatch):
+    for text in ("", "nvidia-driver-550\n", "nvidia-driver-550=1; rm -rf /\n", "x" * 5000):
+        card_says(monkeypatch, text)
+        fake = use(helper, monkeypatch, driver_answers())
+        code, output = run_main(helper, ["h", "install_recommended_drivers"])
+        assert code == helper.REFUSED, text
+        assert "didn't receive the list of drivers you approved" in last_json(output)["message"]
+        assert fake.commands() == ["/usr/bin/ubuntu-drivers list --recommended"]
+
+
+def test_an_unknown_version_installs_nothing_and_says_so(helper, monkeypatch):
+    card_says(monkeypatch, CARD)
+    fake = use(helper, monkeypatch, driver_answers(**{
+        "/usr/bin/apt-cache policy": (0, POLICY.replace("Candidate: 6.8.0-163.163+1", "Candidate: (none)"))}))
+    code, output = run_main(helper, ["h", "install_recommended_drivers"])
+    assert code == helper.REFUSED
+    assert last_json(output)["message"].startswith(
+        "Couldn't find which version of linux-modules-nvidia-550-generic would be installed")
+    assert not any("apt-get install" in c for c in fake.commands())
 
 
 def test_drivers_with_nothing_recommended_change_nothing(helper, monkeypatch):
@@ -856,36 +948,46 @@ def test_drivers_needing_a_secure_boot_password_are_refused(helper, monkeypatch,
     mokutil = tmp_path / "mokutil"
     mokutil.write_text("")
     monkeypatch.setattr(helper, "MOKUTIL", str(mokutil))
+    card_says(monkeypatch, "bcmwl-kernel-source=6.30.223.271-23ubuntu1\n")
     fake = use(helper, monkeypatch, {
         "/usr/bin/ubuntu-drivers list": (0, "bcmwl-kernel-source\n"),
+        "/usr/bin/apt-cache policy": (0, "bcmwl-kernel-source:\n  Candidate: 6.30.223.271-23ubuntu1\n"),
         str(mokutil): (0, "SecureBoot enabled\n"),
     })
     code, output = run_main(helper, ["h", "install_recommended_drivers"])
     assert code == helper.REFUSED
     assert "Secure Boot password" in last_json(output)["message"]
-    assert not any("timeshift" in c or c.endswith("ubuntu-drivers install") for c in fake.commands())
+    assert not any("timeshift" in c or "apt-get install" in c for c in fake.commands())
 
 
 def test_drivers_without_restore_points_change_nothing(helper, monkeypatch):
     monkeypatch.setattr(helper, "MOKUTIL", "/nonexistent/mokutil")
-    fake = use(helper, monkeypatch, {"/usr/bin/ubuntu-drivers list": (0, "nvidia-driver-550\n")},
-               timeshift_ready=False)
+    card_says(monkeypatch, CARD)
+    fake = use(helper, monkeypatch, driver_answers(), timeshift_ready=False)
     code, output = run_main(helper, ["h", "install_recommended_drivers"])
     assert code == helper.NO_RESTORE_POINT
-    assert fake.commands() == ["/usr/bin/ubuntu-drivers list --recommended"]
+    assert not any("timeshift" in c or "apt-get install" in c for c in fake.commands())
 
 
 def test_drivers_download_failure_says_check_the_internet(helper, monkeypatch):
     monkeypatch.setattr(helper, "MOKUTIL", "/nonexistent/mokutil")
-    use(helper, monkeypatch, {
-        "/usr/bin/ubuntu-drivers list": (0, "nvidia-driver-550\n"),
-        "/usr/bin/timeshift --create": (0, "Snapshot saved"),
-        "/usr/bin/ubuntu-drivers install": (100, "Temporary failure resolving 'archive.ubuntu.com'"),
-    })
+    card_says(monkeypatch, CARD)
+    use(helper, monkeypatch, driver_answers(**{
+        "/usr/bin/apt-get install": (100, "Temporary failure resolving 'archive.ubuntu.com'")}))
     code, output = run_main(helper, ["h", "install_recommended_drivers"])
     summary = last_json(output)
     assert code == helper.FAILED and summary["restore_point"]
     assert "check your internet connection" in summary["message"]
+
+
+def test_the_app_and_the_helper_read_driver_lists_the_same_way(helper):
+    from horizon.system import drivers as dr
+    assert dr.recommended_packages(DRIVER_LIST) == helper.recommended_driver_packages(DRIVER_LIST)
+    assert dr.candidate_versions(POLICY) == helper.candidate_versions(POLICY)
+    plan = sorted(dr.candidate_versions(POLICY).items())
+    assert dr.plan_text(plan) == CARD
+    assert helper.read_approved_plan(io.StringIO(dr.plan_text(plan))) == plan
+    assert dr.PLAN_LINE.pattern == helper.PLAN_LINE.pattern
 
 
 def test_each_card_says_what_the_policy_does():
@@ -928,3 +1030,20 @@ def test_the_riskiest_changes_ask_every_time():
         assert action.password_every_time and PASSWORD_EVERY_TIME in card_info(action)["notes"], argv1
     for argv1 in ("refresh_software_lists", "create_restore_point", "vacuum_journal", "turn_on_tracker_shield"):
         assert setup.pkexec_rule(text, argv1)["allow_active"] == "auth_admin_keep", argv1
+
+
+def test_the_driver_list_reaches_the_helper_on_standard_input(tmp_path, monkeypatch):
+    """0.6.49: a pretend pkexec copies what it was given on standard input."""
+    from horizon.actions import runner as runner_module
+
+    fake = tmp_path / "pkexec"
+    fake.write_text('#!/bin/sh\ncat > "' + str(tmp_path / "stdin") + '"\n'
+                    'echo \'{"ok": true, "message": "Done.", "code": 0}\'\n')
+    fake.chmod(0o755)
+    monkeypatch.setattr(runner_module.shutil, "which", lambda name: str(fake))
+    outcome, _ = runner_module.run_admin_via_helper("install_recommended_drivers", lambda text: None,
+                                                    input_text=CARD)
+    assert outcome.status == "done"
+    assert (tmp_path / "stdin").read_text() == CARD
+    outcome, _ = runner_module.run_admin_via_helper("clean_package_cache", lambda text: None, input_text=CARD)
+    assert outcome.status == "failed"                    # no other action takes input

@@ -214,8 +214,10 @@ def _result(
     summary: str,
     details: str = "",
     action_ids: tuple[str, ...] = (),
+    facts: dict | None = None,
 ) -> CheckResult:
-    return CheckResult(check_id, TITLES[check_id], status, summary, details, tuple(action_ids))
+    return CheckResult(check_id, TITLES[check_id], status, summary, details, tuple(action_ids),
+                       facts=dict(facts or {}))
 
 
 def _unknown(check_id: str, summary: str, details: str = "") -> CheckResult:
@@ -420,7 +422,8 @@ def assess_disk(drives: list[DriveSpace]) -> CheckResult:
         f"{format_size(d.total)} ({round(100 - d.free_percent)}% used)"
         for d in drives
     )
-    return _result("disk_space", worst_status, summary, details)
+    return _result("disk_space", worst_status, summary, details,
+                   facts={"free_bytes": worst.free, "drive": worst.mount})
 
 
 def check_disk_space(ctx: HealthContext) -> CheckResult:
@@ -775,7 +778,7 @@ def assess_temperatures(chips: list[list[Sensor]] | None, cpu=None, hot_alert=No
     result = _result("temperatures", worst.status, summary, "\n".join(lines))
     if page:
         result = CheckResult(result.id, result.title, result.status, result.summary, result.details,
-                             result.action_ids, page)
+                             result.action_ids, page, facts=result.facts)
     return result
 
 
@@ -811,7 +814,8 @@ def assess_busy_apps(watch) -> CheckResult | None:
     if alerts:
         summary = " ".join(a.message for a in alerts)
         page = "help:" + HELP_TOPIC if any(a.browser for a in alerts) else ""
-        return CheckResult("busy_apps", TITLES["busy_apps"], Status.ATTENTION, summary, details, (), page)
+        return CheckResult("busy_apps", TITLES["busy_apps"], Status.ATTENTION, summary, details, (), page,
+                           facts={"items": sorted({a.app or a.kind for a in alerts})})
     return _result("busy_apps", Status.OK,
                    "Nothing is keeping your processor busy in the background.", details)
 
@@ -971,7 +975,8 @@ def assess_updates(
     actions = ["open_software_updater", "refresh_software_lists"]
     if updates:
         actions.insert(0, "install_updates")
-    return _result("updates", status, summary, "\n".join(details), tuple(actions))
+    return _result("updates", status, summary, "\n".join(details), tuple(actions),
+                   facts={"security": security})
 
 
 def check_updates(ctx: HealthContext) -> CheckResult:
@@ -1045,6 +1050,11 @@ def parse_snap_list(text: str) -> dict[str, dict[str, set[str]]] | None:
     return snaps
 
 
+def _unit_line(unit: FailedUnit, states: dict[str, str] | None) -> str:
+    state = (states or {}).get(unit.unit, "")
+    return f"• {unit.description} ({state})" if state else f"• {unit.description}"
+
+
 def _installer_part(name: str) -> bool:
     return name == "snapd" or name == "core" or re.fullmatch(r"core\d+", name) is not None
 
@@ -1053,8 +1063,18 @@ def assess_services(
     system_failed: list[FailedUnit] | None,
     user_failed: list[FailedUnit] | None,
     snaps: dict[str, dict[str, set[str]]] | None = None,
+    turned_off: list[FailedUnit] | None = None,
+    states: dict[str, str] | None = None,
 ) -> CheckResult:
     """Judge background services.
+
+    `turned_off`: failed units the person (or the system) has disabled or masked.
+    They aren't counted (0.6.49 beta feedback: a NetworkManager-wait-online that
+    was turned off on purpose was flagged, because systemd keeps listing a unit
+    as failed until the next restart even after it's disabled). Static units and
+    units whose state couldn't be read still count.
+    `states`: each unit's plain state ("active", "inactive" or "failed"), shown
+    in Details where known.
 
     `snaps` comes from `snap list --all`. Without it (snap missing or the
     command failed) no failure is treated as a harmless leftover.
@@ -1112,7 +1132,7 @@ def assess_services(
         if details:
             details.append("")
         details.append("Stopped working:")
-        details += [f"• {unit.description}" for unit in real]
+        details += [_unit_line(unit, states) for unit in real]
     if leftovers:
         if details:
             details.append("")
@@ -1122,13 +1142,23 @@ def assess_services(
             "These belong to old versions of Snap apps that have already been "
             "replaced by newer ones. They don't affect anything."
         )
+    if turned_off:
+        if details:
+            details.append("")
+        details.append("Turned off, so not a problem:")
+        details += [_unit_line(unit, states) for unit in turned_off]
+        details.append("These are switched off (disabled), so they don't need fixing. They stop being "
+                       "listed after the next restart.")
     if notes:
         if details:
             details.append("")
         details += notes
 
+    # Exactly which services and snaps are behind "N have stopped working" (0.6.49).
+    items = sorted({u.unit for u in real} | {f"snap:{name}" for name, _rev in damaged})
     if sentences:
-        return _result("failed_services", Status.ATTENTION, " ".join(sentences), "\n".join(details))
+        return _result("failed_services", Status.ATTENTION, " ".join(sentences), "\n".join(details),
+                       facts={"items": items})
     if leftovers:
         count = len(leftovers)
         what = (
@@ -1154,6 +1184,43 @@ def _failed_units(ctx: HealthContext, user: bool) -> list[FailedUnit] | None:
     return parse_failed_units(output.stdout)
 
 
+TURNED_OFF_STATES = {"disabled", "masked", "masked-runtime"}
+
+
+# systemd's ActiveState in plain words: active, inactive or failed.
+PLAIN_ACTIVE = {"active": "active", "reloading": "active", "activating": "active",
+                "inactive": "inactive", "deactivating": "inactive", "failed": "failed"}
+
+
+def parse_unit_states(text: str) -> dict[str, dict[str, str]]:
+    """{unit: {"UnitFileState": ..., "ActiveState": ...}} from
+    `systemctl show -p Id -p UnitFileState -p ActiveState <units>`."""
+    states: dict[str, dict[str, str]] = {}
+    unit = ""
+    for line in text.splitlines() + [""]:
+        key, _, value = line.strip().partition("=")
+        if key == "Id":
+            unit = value
+            states.setdefault(unit, {})
+        elif key in ("UnitFileState", "ActiveState") and unit:
+            states[unit][key] = value
+        elif not line.strip():
+            unit = ""
+    return states
+
+
+def _unit_states(ctx: HealthContext, units: list[FailedUnit], user: bool) -> dict[str, dict[str, str]]:
+    """Each failed unit's states. Unreadable: {} (the failure then still counts)."""
+    if not units:
+        return {}
+    argv = (["systemctl", "show"] + (["--user"] if user else [])
+            + ["-p", "Id", "-p", "UnitFileState", "-p", "ActiveState", "--"])
+    output = ctx.run(argv + [u.unit for u in units], 15.0)
+    if output is None or output.returncode != 0:
+        return {}
+    return parse_unit_states(output.stdout)
+
+
 def _snap_revisions(ctx: HealthContext) -> dict[str, dict[str, set[str]]] | None:
     output = ctx.run(["snap", "list", "--all"], 15.0)
     if output is None or output.returncode != 0:
@@ -1164,11 +1231,27 @@ def _snap_revisions(ctx: HealthContext) -> dict[str, dict[str, set[str]]] | None
 def check_failed_services(ctx: HealthContext) -> CheckResult:
     system = _failed_units(ctx, user=False)
     user = _failed_units(ctx, user=True)
+    # Turned off on purpose (disabled or masked): listed, never counted (0.6.49).
+    # Static units and unreadable states still count as real failures.
+    turned_off: list[FailedUnit] = []
+    plain: dict[str, str] = {}
+    lists = {"system": system, "user": user}
+    for side, units in lists.items():
+        if not units:
+            continue
+        states = _unit_states(ctx, units, user=side == "user")
+        for unit, state in states.items():
+            if state.get("ActiveState") in PLAIN_ACTIVE:
+                plain[unit] = PLAIN_ACTIVE[state["ActiveState"]]
+        off = {unit for unit, state in states.items() if state.get("UnitFileState") in TURNED_OFF_STATES}
+        turned_off += [u for u in units if u.unit in off]
+        lists[side] = [u for u in units if u.unit not in off]
+    system, user = lists["system"], lists["user"]
     # Only ask snap when a snap mount has failed, so healthy PCs skip it.
     snaps = None
     if any(snap_mount_revision(u.unit) for u in (system or []) + (user or [])):
         snaps = _snap_revisions(ctx)
-    return assess_services(system, user, snaps)
+    return assess_services(system, user, snaps, turned_off, plain)
 
 
 # ----------------------------------------------------------------------

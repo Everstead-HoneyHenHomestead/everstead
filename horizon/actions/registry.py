@@ -203,8 +203,9 @@ ACTIONS: dict[str, Action] = {
             password_every_time=True,
             title="Make a restore point, then install the recommended drivers",
             what_it_does=(
-                "Makes a restore point first, then downloads and installs the extra drivers your "
-                "system recommends for this computer. You'll need to restart afterwards."
+                "Makes a restore point first, then downloads and installs the extra driver your "
+                "system recommends for this computer, exactly the version shown here. You'll need "
+                "to restart afterwards."
             ),
             risk=Risk.MEDIUM,
             needs_admin=True,
@@ -216,7 +217,8 @@ ACTIONS: dict[str, Action] = {
             ),
             estimated_time="Usually 5 to 15 minutes, plus a restart",
             progress_text="Installing the recommended drivers…",
-            operation="ubuntu-drivers install",
+            # The card adds the exact package=version list (0.6.49).
+            operation="apt-get install -y",
             uses_internet=True,
         ),
         Action(

@@ -118,6 +118,17 @@ Page {
                             }
 
                             Label {
+                                objectName: "welcomeCardOptional"
+                                visible: !!modelData.optional
+                                Layout.fillWidth: true
+                                text: modelData.optional || ""
+                                font.pixelSize: 13
+                                font.italic: true
+                                color: horizonTheme.muted
+                                wrapMode: Text.WordWrap
+                            }
+
+                            Label {
                                 objectName: "welcomeCardText"
                                 Layout.fillWidth: true
                                 text: modelData.text

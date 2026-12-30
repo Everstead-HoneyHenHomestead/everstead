@@ -58,7 +58,8 @@ def describe(report: drivers.DriverReport, tool_name: str) -> dict:
             continue
         state = ("Built into Linux" if choice.builtin else
                  "Installed" if report.installed.get(choice.package) else "Not installed yet")
-        devices.append({"label": device.label, "state": state, "package": choice.package})
+        devices.append({"label": device.label, "state": state, "package": choice.package,
+                        "inUse": in_use_text(device.in_use)})
     if not needed:
         return {"state": "ok", "title": "Your computer has the drivers it needs",
                 "text": "Most drivers are part of Linux and update with your normal updates. Nothing extra is "
@@ -74,8 +75,34 @@ def describe(report: drivers.DriverReport, tool_name: str) -> dict:
                   f"for. Use {tool_name}: it asks for the password, and after restarting you'll see a blue screen: "
                   "choose “Enroll MOK” and type that password.",
                 "needed": needed, "devices": devices, "canInstall": False}
+    plan = list(report.plan)
+    unknown = [p for p, v in plan if not v]
+    if not plan or unknown:
+        what = ", ".join(unknown) or "the recommended driver"
+        return {"state": "no_version", "title": "An extra driver is recommended",
+                "text": text.replace("It's free to install. Everstead makes a restore point first, and you'll "
+                                     "need to restart afterwards.", "")
+                + f"Everstead couldn't find which version of {what} would be installed, so it won't install "
+                  "it. Check for updates on the Updates page, then press “Check again”.",
+                "needed": needed, "devices": devices, "canInstall": False, "plan": [], "planText": ""}
     return {"state": "needed", "title": "An extra driver is recommended", "text": text,
-            "needed": needed, "devices": devices, "canInstall": True}
+            "needed": needed, "devices": devices, "canInstall": True,
+            "plan": [{"package": p, "version": v} for p, v in plan],
+            "planText": drivers.plan_text(plan),
+            "cardText": card_text(devices, plan)}
+
+
+def in_use_text(driver: str) -> str:
+    return f"Uses “{driver}” now" if driver else "No driver in use now"
+
+
+def card_text(devices: list, plan: list) -> str:
+    """The approval card's exact list: what each device uses now, then what gets installed."""
+    lines = [f"{d['label']}: {d['inUse'][0].lower() + d['inUse'][1:]}."
+             for d in devices if d.get("state") == "Not installed yet"]
+    lines.append("Will install exactly:")
+    lines += [f"• {p} version {v}" for p, v in sorted(plan)]
+    return "\n".join(lines)
 
 
 class DriversService(QObject):

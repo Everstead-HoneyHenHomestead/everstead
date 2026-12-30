@@ -362,13 +362,15 @@ def migrate(home: Optional[Path] = None, environ: Optional[Mapping[str, str]] = 
 
     marker = marker_path(home, environ)
     data = _read_marker(marker)
-    if keys is not None and data.get("keys") != "copied":
+    # Horizon's keys: looked for only while Horizon's files are still there, and
+    # never again once found or not found (0.6.49: a fresh PC got the system's
+    # "create a new keyring" window at every start). "later" (locked) tries again.
+    if keys is not None and old_present and data.get("keys") not in ("copied", "none"):
         try:
             result.keys = keys.copy_old_keys()
         except Exception:  # noqa: BLE001 - a keyring problem never stops Everstead
             result.keys = "later"
-        if result.keys:
-            data["keys"] = result.keys
+        data["keys"] = result.keys or "none"
     if not data.get("shield_offered") and (old_present or result.anything):
         try:
             result.shield_offer = shield_offer()

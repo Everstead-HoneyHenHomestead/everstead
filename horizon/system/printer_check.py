@@ -283,7 +283,7 @@ def parse_default(text: str) -> str:
 
 
 def parse_jobs(text: str) -> dict[str, int]:
-    """``lpstat -o``: how many jobs wait on each printer ("Canon_D570-12 mike ...")."""
+    """``lpstat -o``: how many jobs wait on each printer ("Canon_D570-12 user ...")."""
     counts: dict[str, int] = {}
     for line in text.splitlines():
         first = line.split(" ", 1)[0]

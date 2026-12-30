@@ -24,7 +24,7 @@ from pathlib import Path
 from typing import Callable, Optional
 
 # Must equal HELPER_VERSION in helper/everstead-helper (a test checks this).
-HELPER_VERSION = "13"
+HELPER_VERSION = "14"
 
 HELPER_PATH = Path("/usr/libexec/everstead/everstead-helper")
 POLICY_PATH = Path("/usr/share/polkit-1/actions/com.honeyhenhomestead.everstead.policy")

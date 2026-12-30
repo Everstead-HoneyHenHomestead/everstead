@@ -376,6 +376,31 @@ Page {
                         }
                     }
                 }
+
+                // ---------------- What Everstead itself can see (0.6.49) ----------------
+                Card {
+                    objectName: "privacySelfCard"
+                    Heading { text: "What Everstead itself can see" }
+                    Line { objectName: "privacySelfIntro"; text: (privacy.selfView || {}).intro || "" }
+                    Heading { text: "What it reads, and why"; font.pixelSize: 16 }
+                    Repeater {
+                        model: (privacy.selfView || {}).reads || []
+                        delegate: Line {
+                            required property var modelData
+                            text: "\u2022 " + modelData.title + ": " + modelData.text
+                        }
+                    }
+                    Note { text: (privacy.selfView || {}).stays || "" }
+                    Heading { text: "What uses the internet (only when you click it)"; font.pixelSize: 16 }
+                    Repeater {
+                        model: (privacy.selfView || {}).internet || []
+                        delegate: Line {
+                            required property var modelData
+                            objectName: "privacySelfInternet"
+                            text: "\u2022 " + modelData
+                        }
+                    }
+                }
             }
         }
     }

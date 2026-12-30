@@ -19,6 +19,9 @@ Page {
     property var appMenu: null
     property var app: softwareService.details(appId)
     property string chosen: ""
+    // Opened for a reason (0.6.49): pick this source if the app has it, and say why.
+    property string preferSource: ""
+    property string sourceNote: ""
     property bool preparing: false
     property bool checkingAccess: false
     property bool installing: false
@@ -27,9 +30,20 @@ Page {
 
     function reload() {
         app = softwareService.details(appId)
+        pickSource()
+        checkUninstall()
+    }
+
+    // Which source starts chosen: the one asked for (if the app has it), else the safest.
+    function pickSource() {
+        if (!chosen && app && preferSource.length > 0) {
+            var sources = app.sources || []
+            for (var i = 0; i < sources.length; i++)
+                if (sources[i].key === preferSource)
+                    chosen = preferSource
+        }
         if (!chosen && app && app.recommended)
             chosen = app.recommended
-        checkUninstall()
     }
 
     function chosenSource() {
@@ -142,10 +156,38 @@ Page {
         color: horizonTheme.pageBackground
     }
 
+    // Back and Home stay at the top while the page scrolls (0.6.49).
+    RowLayout {
+        id: detailsTopBar
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.topMargin: 36
+        anchors.leftMargin: 36
+        spacing: 8
+
+        Button {
+            objectName: "backButton"
+            text: "←  Back"
+            font.pixelSize: 15
+            onClicked: Navigation.goBack(detailsPage.pageStack)
+        }
+
+        Button {
+            objectName: "homeButton"
+            text: "←  Home"
+            font.pixelSize: 15
+            onClicked: Navigation.goHome(detailsPage.pageStack)
+        }
+    }
+
     ScrollView {
         id: scroll
 
-        anchors.fill: parent
+        anchors.top: detailsTopBar.bottom
+        anchors.topMargin: 8
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
         contentWidth: availableWidth
         clip: true
 
@@ -154,25 +196,7 @@ Page {
             x: 36
             spacing: 14
 
-            Item { Layout.preferredHeight: 22 }
-
-            RowLayout {
-                spacing: 8
-
-                Button {
-                    objectName: "backButton"
-                    text: "←  Back"
-                    font.pixelSize: 15
-                    onClicked: Navigation.goBack(detailsPage.pageStack)
-                }
-
-                Button {
-                    objectName: "homeButton"
-                    text: "←  Home"
-                    font.pixelSize: 15
-                    onClicked: Navigation.goHome(detailsPage.pageStack)
-                }
-            }
+            Item { Layout.preferredHeight: 6 }
 
             Label {
                 visible: !detailsPage.app || !detailsPage.app.id
@@ -250,6 +274,26 @@ Page {
                 font.pixelSize: 18
                 font.weight: Font.DemiBold
                 color: horizonTheme.textStrong
+            }
+
+            Label {
+                objectName: "sourceNote"
+                property bool has: {
+                    var sources = detailsPage.app && detailsPage.app.sources ? detailsPage.app.sources : []
+                    for (var i = 0; i < sources.length; i++)
+                        if (sources[i].key === detailsPage.preferSource)
+                            return true
+                    return false
+                }
+                visible: detailsPage.sourceNote.length > 0 && !!(detailsPage.app && detailsPage.app.id
+                                                                && !detailsPage.app.installed)
+                Layout.fillWidth: true
+                text: has ? detailsPage.sourceNote
+                          : "Your system's software doesn't have this app, so Everstead can't set it up "
+                            + "for autofill. You can still install it from another source to open your vault."
+                font.pixelSize: 14
+                color: horizonTheme.text
+                wrapMode: Text.WordWrap
             }
 
             Repeater {

@@ -551,5 +551,8 @@ def test_keepassxc_is_found_in_software_search_results(qt_app):
 def test_get_keepassxc_searches_software_first():
     main = (Path(__file__).resolve().parent.parent / "qml" / "Main.qml").read_text()
     page = (Path(__file__).resolve().parent.parent / "qml" / "VaultPage.qml").read_text()
-    assert 'softwareRequested("KeePassXC", "org.keepassxc.KeePassXC")' in page
-    assert "stack.push(installAppsComponent, { initialSearch: search, openAppId: appId })" in main
+    assert 'softwareRequested("KeePassXC", "org.keepassxc.KeePassXC",' in page
+    # Brave autofill (0.6.49): its button asks for the system's (apt) version, and says why.
+    assert '"apt", vaultPage.keepassxcAptNote)' in page
+    assert ("stack.push(installAppsComponent, { initialSearch: search, openAppId: appId,\n"
+            '                                                   openSource: source || "", openNote: note || "" })') in main

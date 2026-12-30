@@ -606,6 +606,7 @@ Page {
                                 Layout.fillWidth: true
                                 spacing: 8
                                 visible: checkCard.modelData.details.length > 0
+                                         || checkCard.modelData.canDismiss === true
 
                                 Button {
                                     id: detailsButton
@@ -638,6 +639,35 @@ Page {
                                 Item {
                                     Layout.fillWidth: true
                                 }
+
+                                // 0.6.49: for something the person has decided on.
+                                // Never offered for a failing drive.
+                                Button {
+                                    id: dismissButton
+                                    objectName: "dismiss_" + checkCard.modelData.id
+                                    visible: checkCard.modelData.canDismiss === true
+                                    text: "Don't remind me about this"
+                                    font.pixelSize: 13
+                                    flat: true
+                                    ToolTip.text: "It leaves the count and goes under Dismissed. It comes back "
+                                        + "by itself if the problem changes or gets worse."
+                                    ToolTip.visible: hovered
+                                    ToolTip.delay: 500
+                                    onClicked: healthService.dismiss(checkCard.modelData.id)
+
+                                    contentItem: Label {
+                                        text: dismissButton.text
+                                        font.pixelSize: 13
+                                        font.underline: dismissButton.hovered
+                                        color: horizonTheme.muted
+                                        verticalAlignment: Text.AlignVCenter
+                                    }
+
+                                    background: Rectangle {
+                                        radius: 6
+                                        color: dismissButton.hovered ? horizonTheme.subtle : "transparent"
+                                    }
+                                }
                             }
 
                             Rectangle {
@@ -662,6 +692,77 @@ Page {
                                     wrapMode: Text.WordWrap
                                     textFormat: Text.PlainText
                                 }
+                            }
+                        }
+                    }
+                }
+
+                // Dismissed (0.6.49): out of the count, each can be brought back.
+                Label {
+                    objectName: "dismissedHeading"
+                    visible: (healthService.dismissedResults || []).length > 0
+                    Layout.topMargin: 14
+                    text: "Dismissed"
+                    font.pixelSize: 21
+                    font.weight: Font.DemiBold
+                    color: horizonTheme.textStrong
+                }
+
+                Label {
+                    visible: (healthService.dismissedResults || []).length > 0
+                    Layout.fillWidth: true
+                    text: "You chose not to be reminded about these. They don't count, and they come back by "
+                        + "themselves if the problem changes or gets worse."
+                    font.pixelSize: 13
+                    color: horizonTheme.muted
+                    wrapMode: Text.WordWrap
+                }
+
+                Repeater {
+                    model: healthService.dismissedResults
+
+                    delegate: Rectangle {
+                        id: dismissedCard
+                        required property var modelData
+                        objectName: "dismissedCard_" + modelData.id
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: dismissedRow.implicitHeight + 24
+                        radius: 14
+                        color: horizonTheme.surface
+                        border.color: horizonTheme.border
+
+                        RowLayout {
+                            id: dismissedRow
+                            anchors.left: parent.left
+                            anchors.right: parent.right
+                            anchors.verticalCenter: parent.verticalCenter
+                            anchors.leftMargin: 18
+                            anchors.rightMargin: 14
+                            spacing: 10
+
+                            ColumnLayout {
+                                Layout.fillWidth: true
+                                spacing: 2
+                                Label {
+                                    text: dismissedCard.modelData.title
+                                    font.pixelSize: 15
+                                    font.weight: Font.DemiBold
+                                    color: horizonTheme.text
+                                }
+                                Label {
+                                    Layout.fillWidth: true
+                                    text: dismissedCard.modelData.summary
+                                    textFormat: Text.PlainText
+                                    font.pixelSize: 13
+                                    color: horizonTheme.muted
+                                    wrapMode: Text.WordWrap
+                                }
+                            }
+
+                            ChipButton {
+                                objectName: "restore_" + dismissedCard.modelData.id
+                                text: "Show it again"
+                                onClicked: healthService.restore(dismissedCard.modelData.id)
                             }
                         }
                     }

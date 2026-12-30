@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -149,10 +150,24 @@ def interpret_admin_result(code: int, output: str) -> tuple[ActionOutcome, bool]
     ), restore_point
 
 
+# The one action that gets input (0.6.49): the driver card's
+# package=version list, sent on standard input. The helper only compares it with
+# its own list and stops if they differ; it never installs from it.
+INPUT_ACTIONS = {"install_recommended_drivers"}
+_PLAN_LINE = re.compile(r"^[a-z0-9][a-z0-9+.-]{0,99}=[A-Za-z0-9][A-Za-z0-9.+~:-]{0,99}$")
+
+
+def valid_admin_input(action_id: str, text: str) -> bool:
+    lines = [line for line in str(text or "").splitlines() if line.strip()]
+    return (action_id in INPUT_ACTIONS and 0 < len(lines) <= 20 and len(text) <= 4096
+            and all(_PLAN_LINE.match(line) for line in lines))
+
+
 def run_admin_via_helper(
     action_id: str,
     report: Callable[[str], None],
     helper_path: Path = HELPER_PATH,
+    input_text: str | None = None,
 ) -> tuple[ActionOutcome, bool]:
     """Run one admin action through pkexec and the root helper.
 
@@ -163,6 +178,9 @@ def run_admin_via_helper(
     action = get_action(action_id)
     if action is None or not action.needs_admin:
         return ActionOutcome("failed", "Everstead refused to run an unknown change."), False
+    if input_text is not None and not valid_admin_input(action.id, input_text):
+        return ActionOutcome("failed", "Everstead refused to run a change with an unexpected list. "
+                                       "Nothing was changed."), False
     pkexec = shutil.which("pkexec")
     if not pkexec:
         return ActionOutcome(
@@ -172,12 +190,18 @@ def run_admin_via_helper(
     try:
         process = subprocess.Popen(
             [pkexec, str(helper_path), action.id],
-            stdin=subprocess.DEVNULL,
+            stdin=subprocess.PIPE if input_text is not None else subprocess.DEVNULL,
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
         )
     except OSError as error:
         return ActionOutcome("failed", "The change couldn't be started.", str(error)), False
+    if input_text is not None:
+        try:
+            process.stdin.write(input_text.encode("utf-8"))
+            process.stdin.close()
+        except (OSError, ValueError):
+            pass                 # the helper then says it got no list and installs nothing
 
     lines = []
     assert process.stdout is not None
@@ -280,6 +304,7 @@ class ActionRunner(QObject):
         self._pool = pool
 
         self._pending: str | None = None      # waiting for approval
+        self._admin_input: dict[str, str] = {}  # INPUT_ACTIONS only: what the card showed
         self._current: Action | None = None   # running now
         self._progress = ""
         self._last_result: dict = {}
@@ -372,6 +397,15 @@ class ActionRunner(QObject):
         self._start(action)
         return "started"
 
+    @Slot(str, str, result=bool)
+    def setCardList(self, action_id: str, text: str) -> bool:
+        """The exact list the card shows, for the helper to check (drivers only)."""
+        if not valid_admin_input(action_id, text):
+            self._admin_input.pop(action_id, None)
+            return False
+        self._admin_input[action_id] = text
+        return True
+
     @Slot(str, result=bool)
     def approve(self, action_id: str) -> bool:
         """Run the action the user just approved on its card.
@@ -425,6 +459,7 @@ class ActionRunner(QObject):
         """The user closed the card: nothing runs."""
         if self._pending == action_id:
             self._pending = None
+        self._admin_input.pop(action_id, None)
 
     @Slot()
     def clearResult(self) -> None:
@@ -495,6 +530,7 @@ class ActionRunner(QObject):
         admin_runner = self._admin_runner
         setup_reader = self._setup_reader
         report = self._progressReady.emit
+        admin_input = self._admin_input.pop(action.id, None)
 
         def job() -> None:
             restore_point = False
@@ -510,6 +546,12 @@ class ActionRunner(QObject):
                         "Everstead's setup changed, so nothing was changed. "
                         "Press the button again to see what's needed.",
                     )
+                elif action.id in INPUT_ACTIONS and admin_input is None:
+                    outcome = ActionOutcome("failed", "Everstead couldn't tell which driver the card "
+                                                      "showed, so nothing was installed. Look again, "
+                                                      "then approve the card.")
+                elif action.id in INPUT_ACTIONS:
+                    outcome, restore_point = admin_runner(action.id, report, input_text=admin_input)
                 elif action.needs_admin and not action.local_function:
                     outcome, restore_point = admin_runner(action.id, report)
                 else:

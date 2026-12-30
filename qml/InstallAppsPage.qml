@@ -20,6 +20,9 @@ Page {
     // Open this app's page when the first search finds it (e.g. the vault's
     // "Get KeePassXC…"); if it isn't found, the search results stay showing.
     property string openAppId: ""
+    // Which source to pick on that app's page, and why (0.6.49: KeePassXC for Brave autofill).
+    property string openSource: ""
+    property string openNote: ""
     property string lastSearch: ""
 
     function runSearch(text) {
@@ -29,7 +32,8 @@ Page {
 
     function openDetails(result) {
         if (detailsPage)
-            pageStack.push(detailsPage, { appId: result.id, appMenu: installPage.appMenu })
+            pageStack.push(detailsPage, { appId: result.id, appMenu: installPage.appMenu,
+                                          preferSource: result.source || "", sourceNote: result.note || "" })
     }
 
     Component.onCompleted: {
@@ -49,8 +53,11 @@ Page {
                 return
             var found = softwareService.resultIdFor(installPage.openAppId)
             installPage.openAppId = ""
+            var source = installPage.openSource, note = installPage.openNote
+            installPage.openSource = ""
+            installPage.openNote = ""
             if (found.length > 0)
-                installPage.openDetails({ id: found })
+                installPage.openDetails({ id: found, source: source, note: note })
         }
 
         function onAppsChanged() {

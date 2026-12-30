@@ -467,3 +467,61 @@ class ChangePaths:
     @property
     def trash_request(self) -> Path:
         return self.folder / "trash-request.json"
+
+
+# ----------------------------------------------------------------------
+# "What Everstead itself can see" (0.6.49 beta feedback). Each line was checked
+# against the code; tests/test_privacy_self.py keeps the internet list complete
+# (every action marked uses_internet is named in "actions" here).
+# ----------------------------------------------------------------------
+
+SELF_INTRO = ("Everstead runs on this PC and only reads what it needs to help you. Everything it reads "
+              "stays on this PC: it has no account, sends no usage data and uploads nothing.")
+
+SELF_READS = (
+    ("Health", "How full your drives are, memory, processor load and temperatures, battery, drive health, "
+               "waiting updates, background services, restore point settings and your connection's state, "
+               "to tell you how your PC is doing."),
+    ("Recent problems", "Error messages from the last 24 hours in your system's own logs, to explain what "
+                        "went wrong."),
+    ("Apps", "Which apps are installed and which are running, for Applications, closing a frozen app and "
+             "fixing an app that won't open."),
+    ("My Files", "Your home folder and USB drives, only while you have them open in My Files."),
+    ("Privacy", "Which apps can reach your files, camera and microphone, and the names (never the contents) "
+                "of files in Documents, Desktop and Downloads that look like password lists."),
+    ("Passwords", "Your vault, a file encrypted on this PC. Only your password or your Recovery Key opens it."),
+    ("Home", "What you type is answered on this PC. Questions Everstead didn't understand are kept only if "
+             "you turn that on in Settings, with personal details replaced."),
+)
+
+SELF_STAYS = ("Its list of changes (Health → What Everstead changed) and its settings are kept in your home "
+              "folder. Nothing is sent anywhere unless you click something below.")
+
+# What uses the internet: only after you click something that says so.
+SELF_INTERNET = (
+    {"text": "Checking for updates and installing them or the recommended drivers, from your system's own "
+             "software sources.",
+     "actions": ("refresh_software_lists", "install_recommended_drivers")},
+    {"text": "Installing apps from your system's software or Flathub, adding Flathub, and refreshing the "
+             "list of apps you can install.",
+     "actions": ()},
+    {"text": "Firmware: \u201cCheck online for firmware updates\u201d asks fwupd.org for the latest list.",
+     "actions": ()},
+    {"text": "Tracker Shield: turning it on installs a small blocker and downloads a blocklist from GitHub "
+             "(so does updating the list). While it's on, website lookups go encrypted to the provider you "
+             "chose, and if websites seem to stop loading it looks up example.com once to check.",
+     "actions": ("turn_on_tracker_shield", "update_tracker_blocklist")},
+    {"text": "\u201cSearch the web\u201d and \u201cLook up\u201d for a word open your web browser at the "
+             "search site or at Wiktionary.",
+     "actions": ()},
+    {"text": "Links to websites, such as KeePassXC-Browser or Everstead's website, open in your web browser.",
+     "actions": ("open_autofill_extension_page",)},
+)
+
+
+def self_view() -> dict:
+    """For the Privacy page: what Everstead itself reads and what uses the internet."""
+    return {"intro": SELF_INTRO,
+            "reads": [{"title": t, "text": x} for t, x in SELF_READS],
+            "stays": SELF_STAYS,
+            "internet": [entry["text"] for entry in SELF_INTERNET]}

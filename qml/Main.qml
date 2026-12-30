@@ -542,6 +542,38 @@ ApplicationWindow {
     }
     property bool confirmClearHistory: false
 
+    // "Quit Everstead" in the main window (0.6.49: it was only in Settings and the
+    // tray menu; the window's × only hides Everstead when there's a tray).
+    ToolButton {
+        id: quitButton
+
+        objectName: "quitButton"
+        anchors.top: parent.top
+        anchors.right: temperatureButton.visible ? temperatureButton.left : notificationCenterButton.left
+        anchors.topMargin: 12
+        anchors.rightMargin: 8
+        height: 42
+        z: 1002
+
+        text: "Quit Everstead"
+        font.pixelSize: 14
+        leftPadding: 14
+        rightPadding: 14
+        Accessible.name: "Quit Everstead"
+        ToolTip.text: horizonTray.available
+            ? "Close Everstead completely. The window's \u00d7 only hides it in the tray."
+            : "Close Everstead."
+        ToolTip.visible: hovered
+        ToolTip.delay: 500
+        onClicked: root.quitHorizon()
+
+        background: Rectangle {
+            radius: 9
+            color: horizonTheme.surface
+            border.color: horizonTheme.borderStrong
+        }
+    }
+
     // The processor's temperature (Dec 20): a small thermometer, green,
     // yellow or red relative to this processor's own limit, beside Notifications.
     // Hidden when the PC has no temperature sensor. Click: Health.
@@ -660,7 +692,7 @@ ApplicationWindow {
     }
 
     // Pages that scroll (Dec 26, 0.6.20): once scrolled down, a small
-    // round button at the bottom right opens "Back to top", "Back" and "Home".
+    // round button at the bottom right goes back to the top (0.6.49: only that).
     // It sits in a strip kept free at the bottom of the page (the page's own
     // bottom padding), so it never covers the page's text or buttons, at any
     // window size. The strip is kept once a page scrolls (no jumping about).
@@ -727,53 +759,18 @@ ApplicationWindow {
 
         text: "↑"
         font.pixelSize: 20
-        Accessible.name: "Page menu: back to top, back or home"
-        ToolTip.text: "Back to top, Back or Home"
-        ToolTip.visible: hovered && !scrollMenu.visible
+        // Only "Back to top" (0.6.49): Home and Back stay visible at the top of
+        // every page, so the little menu that also offered them is gone.
+        Accessible.name: "Back to top"
+        ToolTip.text: "Back to top"
+        ToolTip.visible: hovered
         ToolTip.delay: 600
-        onClicked: scrollMenu.visible ? scrollMenu.close() : scrollMenu.open()
+        onClicked: root.scrollToTop()
 
         background: Rectangle {
             radius: width / 2
             color: horizonTheme.surface
             border.color: horizonTheme.borderStrong
-        }
-
-        Menu {
-            id: scrollMenu
-            objectName: "scrollMenu"
-
-            x: scrollMenuButton.width - width
-            y: -height - 8
-            width: 200
-
-            component BigItem: MenuItem {
-                implicitHeight: visible ? 48 : 0
-                height: implicitHeight
-                leftPadding: 18
-                rightPadding: 18
-                font.pixelSize: 16
-            }
-
-            BigItem {
-                objectName: "scrollMenuTop"
-                text: "Back to top"
-                onTriggered: root.scrollToTop()
-            }
-
-            BigItem {
-                objectName: "scrollMenuBack"
-                text: "Back"
-                visible: stack.depth > 1
-                onTriggered: Navigation.goBack(stack)
-            }
-
-            BigItem {
-                objectName: "scrollMenuHome"
-                text: "Home"
-                visible: stack.depth > 1
-                onTriggered: Navigation.goHome(stack)
-            }
         }
     }
 
@@ -783,10 +780,12 @@ ApplicationWindow {
 
         readonly property bool scrolled: !!root.pageFlickable && root.pageFlickable.contentY > 4
 
+        // Only behind the buttons at the top right (0.6.49): across the whole
+        // width it covered each page's Home and Back once the page scrolled.
         anchors.top: parent.top
-        anchors.left: parent.left
         anchors.right: parent.right
         anchors.rightMargin: root.testerWidth
+        width: parent.width - root.testerWidth - quitButton.x + 24
         height: notificationCenterButton.y + notificationCenterButton.height + 16
         z: 900
         opacity: scrolled ? 1 : 0
@@ -1349,8 +1348,9 @@ ApplicationWindow {
             pageStack: stack
 
             // "Get LocalSend…" / "Get Warp…": Install apps, on that app's page.
-            onSoftwareRequested: function(search, appId) {
-                stack.push(installAppsComponent, { initialSearch: search, openAppId: appId })
+            onSoftwareRequested: function(search, appId, source, note) {
+                stack.push(installAppsComponent, { initialSearch: search, openAppId: appId,
+                                                   openSource: source || "", openNote: note || "" })
             }
         }
     }
@@ -1391,8 +1391,9 @@ ApplicationWindow {
             pageStack: stack
 
             // "Get KeePassXC…": search Software, then open the app's page if found.
-            onSoftwareRequested: function(search, appId) {
-                stack.push(installAppsComponent, { initialSearch: search, openAppId: appId })
+            onSoftwareRequested: function(search, appId, source, note) {
+                stack.push(installAppsComponent, { initialSearch: search, openAppId: appId,
+                                                   openSource: source || "", openNote: note || "" })
             }
         }
     }

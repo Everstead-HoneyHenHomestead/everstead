@@ -29,7 +29,9 @@ TOUR = (
              "always one click away on Home, even while an answer is open."},
     {"title": "Nothing changes without asking", "symbol": "✓",
      "text": "Before Everstead changes anything, a card says what it will do, how risky it is and "
-             "how to undo it. Nothing happens until you press Approve."},
+             "how to undo it. Nothing happens until you press Approve. The one exception: if you "
+             "turned Tracker Shield on and websites stop loading, it turns itself off so your "
+             "internet keeps working, and tells you."},
     {"title": "See and undo changes", "symbol": "↺",
      "text": "Every change Everstead makes is listed under “What Everstead changed” on Health, with "
              "how to undo it where that's possible."},
@@ -65,6 +67,10 @@ def start_state(settings: QSettings) -> str:
     return NONE if settings.value(f"{GROUP}/noteShown", False, type=bool) else NOTE
 
 
+# Restore points and Privacy are choices, not a to-do list (0.6.49).
+OPTIONAL_TEXT = "Optional: nothing here needs doing now."
+
+
 def _short(state: str) -> str:
     return {"ok": "good", "attention": "suggest", "problem": "problem"}.get(state, "info")
 
@@ -93,12 +99,12 @@ def summary_cards(results: Sequence[dict], overall: str, headline: str,
         text = (text + " " if text else "") + drive[1]
         state = "suggest"
     cards.append({"id": "restore", "title": "Restore points", "state": state, "text": text,
-                  "page": "health", "button": "Open Health"})
+                  "optional": OPTIONAL_TEXT, "page": "health", "button": "Open Health"})
     privacy = privacy_summary or {}
     cards.append({"id": "privacy", "title": "Privacy",
                   "state": {"good": "good", "suggest": "suggest", "problem": "problem"}.get(
                       privacy.get("state", ""), "info"),
-                  "text": privacy.get("text") or "Checking…",
+                  "text": privacy.get("text") or "Checking…", "optional": OPTIONAL_TEXT,
                   "page": "privacy", "button": "Open Privacy"})
     return cards
 

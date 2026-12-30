@@ -9,6 +9,7 @@ five minutes; opening the Health page shows the cache straight away.
 from __future__ import annotations
 
 import time
+from pathlib import Path
 from typing import Callable, Iterable
 
 from PySide6.QtCore import (
@@ -21,6 +22,7 @@ from PySide6.QtCore import (
     Slot,
 )
 
+from horizon.health.dismissals import Dismissals, can_dismiss
 from horizon.health.checks import (
     CHECKS,
     CheckSpec,
@@ -72,9 +74,13 @@ class HealthService(QObject):
         cache_seconds: float = CACHE_SECONDS,
         pool: QThreadPool | None = None,
         parent: QObject | None = None,
+        dismissals: Dismissals | None = None,
     ) -> None:
         super().__init__(parent)
         self._context = context or HealthContext()
+        # "Don't remind me about this" (0.6.49), saved next to Health's state.
+        self._dismissals = dismissals or Dismissals(
+            Path(self._context.state_path).with_name("health_dismissed.json"))
         self._checks = tuple(checks)
         self._clock = clock
         self._cache_seconds = cache_seconds
@@ -100,7 +106,20 @@ class HealthService(QObject):
     checking = Property(bool, _get_checking, notify=checkingChanged)
 
     def _get_results(self) -> list:
-        """One entry per check: problems first, then attention, unknown, OK."""
+        """One entry per check: problems first, then attention, unknown, OK.
+        Dismissed items are left out (they're in ``dismissedResults``)."""
+        return [e for e in self._entries() if not self._dismissals.still_dismissed(e)]
+
+    results = Property("QVariant", _get_results, notify=resultsChanged)
+
+    def _get_dismissed_results(self) -> list:
+        return [e for e in self._entries() if self._dismissals.still_dismissed(e)]
+
+    # Health → Dismissed: each can be brought back.
+    dismissedResults = Property("QVariant", _get_dismissed_results, notify=resultsChanged)
+
+    def _entries(self) -> list:
+        """Every card, sorted, each with "canDismiss"."""
         order = {spec.id: index for index, spec in enumerate(self._checks)}
         entries = []
         for spec in self._checks:
@@ -133,16 +152,17 @@ class HealthService(QObject):
             entry["checking"] = spec.id in self._pending
             entries.append((rank, order[spec.id], entry))
         entries.sort(key=lambda item: (item[0], item[1]))
+        for _rank, _index, entry in entries:
+            entry["canDismiss"] = can_dismiss(entry)
         return [entry for _rank, _index, entry in entries]
 
-    results = Property("QVariant", _get_results, notify=resultsChanged)
-
     def _all_results(self) -> list:
-        """Every result, with multi-card checks flattened."""
+        """Every result, with multi-card checks flattened, without dismissed ones
+        (they leave the count: 0.6.49)."""
         found = []
         for result in self._results.values():
             found.extend(result if isinstance(result, tuple) else (result,))
-        return found
+        return [r for r in found if not self._dismissals.still_dismissed(r.to_dict())]
 
     def _get_overall(self) -> str:
         if not self._results:
@@ -259,6 +279,23 @@ class HealthService(QObject):
 
         return job
 
+    @Slot(str, result=bool)
+    def dismiss(self, item_id: str) -> bool:
+        """"Don't remind me about this". Never a failing drive."""
+        entry = next((e for e in self._entries() if e.get("id") == item_id), None)
+        if entry is None or not self._dismissals.dismiss(entry):
+            return False
+        self.resultsChanged.emit()
+        return True
+
+    @Slot(str, result=bool)
+    def restore(self, item_id: str) -> bool:
+        """"Show it again"."""
+        if not self._dismissals.restore(item_id):
+            return False
+        self.resultsChanged.emit()
+        return True
+
     @Slot(int, str, object)
     def _on_result(self, generation: int, check_id: str, result: object) -> None:
         if generation != self._generation or check_id not in self._pending:
@@ -267,10 +304,12 @@ class HealthService(QObject):
         if isinstance(result, CheckResult):
             self._results[check_id] = result
             self.checkFinished.emit(result.to_dict())
+            self._dismissals.forget_changed([result.to_dict()])
         elif isinstance(result, tuple) and result:
             self._results[check_id] = result
             for item in result:
                 self.checkFinished.emit(item.to_dict())
+            self._dismissals.forget_changed([item.to_dict() for item in result])
         else:
             self._results.pop(check_id, None)  # Hidden (e.g. no battery).
 

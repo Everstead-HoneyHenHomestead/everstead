@@ -45,7 +45,11 @@ Page {
     }
 
     // "Get KeePassXC…": Main searches Software and opens the app's page if found.
-    signal softwareRequested(string search, string appId)
+    signal softwareRequested(string search, string appId, string source, string note)
+    // Brave autofill works only with KeePassXC from the system's software (0.6.49).
+    readonly property string keepassxcAptNote: "Choose \u201cYour system's software (apt)\u201d: it's the "
+        + "version that can fill in passwords in Brave. The Flathub and Snap versions are sealed off "
+        + "from your browser, so Everstead can't set them up for autofill."
 
     // Any use of the page restarts the auto-lock countdown.
     function used() { vault.touch() }
@@ -1221,8 +1225,9 @@ Page {
                         objectName: "keepassxcNote"
                         text: vault.keepassxc === "snap"
                             ? "The Snap version of KeePassXC can't open your vault, because it can't "
-                              + "read hidden folders. Remove it in Software and get KeePassXC there "
-                              + "as a Flatpak instead."
+                              + "read hidden folders. Remove it in Software, then get KeePassXC from "
+                              + "your system's software (apt): that version opens your vault and also "
+                              + "works with Brave autofill."
                             : vault.keepassxc.length > 0
                             ? "Opens your vault in KeePassXC, a free password app with more features, "
                               + "without typing your Recovery Key. Everstead locks its own copy while you "
@@ -1243,7 +1248,9 @@ Page {
                         objectName: "getKeePassXCButton"
                         visible: vault.keepassxc === "" || vault.keepassxc === "snap"
                         text: "Get KeePassXC…"
-                        onClicked: vaultPage.softwareRequested("KeePassXC", "org.keepassxc.KeePassXC")
+                        onClicked: vaultPage.softwareRequested("KeePassXC", "org.keepassxc.KeePassXC",
+                            vault.keepassxc === "snap" ? "apt" : "",
+                            vault.keepassxc === "snap" ? vaultPage.keepassxcAptNote : "")
                     }
                 }
 
@@ -1391,11 +1398,14 @@ Page {
                     property var result: actionRunner.lastResult
                     property bool ours: result && vaultPage.autofillActions.indexOf(result.actionId) >= 0
 
-                    Heading { text: "Fill in passwords in Brave" }
+                    Heading { text: "Fill in passwords in Brave (optional)" }
 
                     Note {
-                        text: "Autofill works through KeePassXC: the KeePassXC-Browser extension in Brave "
-                            + "fills in your logins while your vault is open in KeePassXC."
+                        objectName: "autofillIntro"
+                        text: "Optional. Autofill works through KeePassXC: the KeePassXC-Browser extension in "
+                            + "Brave fills in your logins while your vault is open in KeePassXC. Setting it up "
+                            + "only changes KeePassXC's and Brave's settings for you: it doesn't change any "
+                            + "network or internet settings."
                     }
 
                     Body {
@@ -1429,9 +1439,11 @@ Page {
                                 : "KeePassXC is a free password app that opens this same vault."
                         }
                         ChipButton {
+                            objectName: "autofillGetKeePassXC"
                             visible: autofillCard.st.keepassxc === "" || autofillCard.st.keepassxc === "snap"
                             text: "Get KeePassXC…"
-                            onClicked: vaultPage.softwareRequested("KeePassXC", "org.keepassxc.KeePassXC")
+                            onClicked: vaultPage.softwareRequested("KeePassXC", "org.keepassxc.KeePassXC",
+                                                                   "apt", vaultPage.keepassxcAptNote)
                         }
 
                         StepLabel {

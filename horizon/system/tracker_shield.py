@@ -88,6 +88,21 @@ VPN_NOTE = (
     "Your VPN is also answering lookups, so some ads may get through. "
     "If your VPN has its own ad blocker, turning it on can help."
 )
+def uninstall_note(status: dict) -> str:
+    """Settings → Before you uninstall Everstead: what uninstalling does to the
+    internet settings, from what Tracker Shield really did (0.6.49: it read as if
+    Everstead had already changed them on every PC)."""
+    if not status:
+        return "Checking Tracker Shield…"
+    if status.get("foreign"):
+        return ("Everstead hasn't changed your internet settings: another blocker set them up, and "
+                "uninstalling Everstead leaves it alone.")
+    if status.get("on"):
+        return ("Tracker Shield is on, so Everstead changed how your PC looks up websites. Uninstalling "
+                "Everstead turns Tracker Shield off and puts your internet settings back by itself.")
+    return "Tracker Shield is off, so Everstead hasn't changed your internet settings."
+
+
 FALLBACK_TEXT = (
     "Websites stopped loading with Tracker Shield on, so Everstead turned it off and put your "
     "normal DNS back. Your internet works as before. Turn the shield back on when you like."

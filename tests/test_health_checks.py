@@ -124,7 +124,7 @@ def test_result_to_dict():
     data = CheckResult("memory", "Memory", Status.ATTENTION, "s", "d", ("a",)).to_dict()
     assert data == {
         "id": "memory", "title": "Memory", "status": "attention",
-        "summary": "s", "details": "d", "actionIds": ["a"], "page": "",
+        "summary": "s", "details": "d", "actionIds": ["a"], "page": "", "facts": {},
     }
 
 
@@ -605,6 +605,87 @@ def test_services_one_side_unavailable(ctx):
     outcome = checks.check_failed_services(services_ctx(ctx, out(FAILED), None))
     assert outcome.status is Status.ATTENTION
     assert "couldn't check the services for your account" in outcome.details
+
+
+
+# Turned off on purpose (0.6.49 beta feedback) ---------------------------
+
+WAIT_ONLINE = "NetworkManager-wait-online.service loaded failed failed Network Manager Wait Online\n"
+
+
+def show(*units):
+    """`systemctl show` output: (unit, UnitFileState, ActiveState) for each."""
+    return out("\n\n".join(f"Id={u}\nUnitFileState={f}\nActiveState={a}" for u, f, a in units) + "\n")
+
+
+def wait_online_ctx(ctx, state, failed=WAIT_ONLINE):
+    ctx.run = FakeRunner({"systemctl --failed": out(failed), "systemctl --user": out(""),
+                          "systemctl show": state})
+    return ctx
+
+
+def test_enabled_and_failed_is_reported_with_its_state(ctx):
+    outcome = checks.check_failed_services(wait_online_ctx(
+        ctx, show(("NetworkManager-wait-online.service", "enabled", "failed"))))
+    assert outcome.status is Status.ATTENTION
+    assert outcome.summary == "1 background service has stopped working."
+    assert "Stopped working:\n• Network Manager Wait Online (failed)" in outcome.details
+
+
+def test_disabled_and_failed_is_not_a_problem(ctx):
+    outcome = checks.check_failed_services(wait_online_ctx(
+        ctx, show(("NetworkManager-wait-online.service", "disabled", "failed"))))
+    assert outcome.status is Status.OK
+    assert outcome.summary == "All background services are running normally."
+    assert "Turned off, so not a problem:\n• Network Manager Wait Online (failed)" in outcome.details
+    call = next(c for c in ctx.run.calls if c[:2] == ["systemctl", "show"])
+    assert call[-2:] == ["--", "NetworkManager-wait-online.service"] and "ActiveState" in call
+
+
+def test_masked_is_not_a_problem(ctx):
+    outcome = checks.check_failed_services(wait_online_ctx(
+        ctx, show(("NetworkManager-wait-online.service", "masked", "inactive"))))
+    assert outcome.status is Status.OK
+    assert "Turned off, so not a problem:\n• Network Manager Wait Online (inactive)" in outcome.details
+
+
+def test_static_and_failed_is_still_reported(ctx):
+    failed = "fwupd-refresh.service loaded failed failed Refresh fwupd metadata\n"
+    outcome = checks.check_failed_services(wait_online_ctx(
+        ctx, show(("fwupd-refresh.service", "static", "failed")), failed))
+    assert outcome.status is Status.ATTENTION
+    assert "Stopped working:\n• Refresh fwupd metadata (failed)" in outcome.details
+
+
+def test_no_unit_file_state_is_still_reported(ctx):
+    failed = "run-x.mount loaded failed failed Some mount\n"
+    outcome = checks.check_failed_services(wait_online_ctx(ctx, show(("run-x.mount", "", "failed")), failed))
+    assert outcome.status is Status.ATTENTION
+
+
+def test_unreadable_state_keeps_reporting_the_failure(ctx):
+    for state in (None, out("", "Failed to connect to bus", 1)):
+        outcome = checks.check_failed_services(wait_online_ctx(ctx, state))
+        assert outcome.status is Status.ATTENTION
+        assert "Stopped working:\n• Network Manager Wait Online\n" in outcome.details + "\n"
+
+
+def test_user_services_are_checked_too(ctx):
+    ctx.run = FakeRunner({
+        "systemctl --failed": out(""),
+        "systemctl --user": out("● pipewire.service loaded failed failed PipeWire Multimedia Service\n"),
+        "systemctl show": show(("pipewire.service", "disabled", "failed")),
+    })
+    outcome = checks.check_failed_services(ctx)
+    assert outcome.status is Status.OK
+    call = next(c for c in ctx.run.calls if c[:2] == ["systemctl", "show"])
+    assert call[2] == "--user"
+
+
+def test_parse_unit_states():
+    text = "Id=a.service\nUnitFileState=disabled\nActiveState=failed\n\nId=b.service\nUnitFileState=\n"
+    assert checks.parse_unit_states(text) == {"a.service": {"UnitFileState": "disabled", "ActiveState": "failed"},
+                                              "b.service": {"UnitFileState": ""}}
 
 
 # Snap leftovers ------------------------------------------------------

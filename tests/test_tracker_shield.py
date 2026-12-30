@@ -1001,3 +1001,19 @@ def test_the_automatic_fallback_never_asks_for_a_password(app, tmp_path):
                                    interval_ms=3_600_000)
     assert service._check_once() == ""
     assert "turn_off_tracker_shield" not in calls       # would need a password: it doesn't try
+
+
+# Settings → Before you uninstall Everstead (0.6.49): says what Everstead really changed.
+def test_uninstall_note_off_says_nothing_was_changed():
+    note = shield.uninstall_note({"on": False, "installed": True, "ours": True, "foreign": False})
+    assert note == "Tracker Shield is off, so Everstead hasn't changed your internet settings."
+
+
+def test_uninstall_note_on_says_uninstalling_puts_them_back():
+    note = shield.uninstall_note({"on": True, "installed": True, "ours": True, "foreign": False})
+    assert "Tracker Shield is on" in note and "puts your internet settings back by itself" in note
+
+
+def test_uninstall_note_another_blocker_and_checking():
+    assert "hasn't changed your internet settings" in shield.uninstall_note({"foreign": True, "on": False})
+    assert shield.uninstall_note({}) == "Checking Tracker Shield…"

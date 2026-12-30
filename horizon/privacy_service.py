@@ -79,6 +79,12 @@ class PrivacyService(QObject):
 
     status = Property("QVariant", _get_status, notify=changed)
 
+    def _get_self_view(self) -> dict:
+        return privacy.self_view()
+
+    # "What Everstead itself can see" (0.6.49).
+    selfView = Property("QVariant", _get_self_view, constant=True)
+
     # ------------------------------------------------------------------
 
     @Slot()

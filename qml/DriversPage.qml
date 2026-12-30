@@ -37,13 +37,22 @@ Page {
         if (actionRunner.request("install_recommended_drivers") !== "card")
             return
         var info = actionRunner.actionInfo("install_recommended_drivers")
+        // The exact packages and versions (0.6.49): the helper installs this list
+        // or stops and says why. No list, no card.
+        if (!st.planText || !actionRunner.setCardList("install_recommended_drivers", st.planText)) {
+            actionRunner.cancel("install_recommended_drivers")
+            notificationManager.show("Everstead couldn't tell which driver version would be installed, so "
+                                     + "nothing was changed. Press “Check again”.", "error")
+            return
+        }
         var names = []
         for (var i = 0; i < (st.needed || []).length; i++)
             names.push(st.needed[i].label)
         if (names.length > 0)
             info.whatItDoes = "Makes a restore point first, then downloads and installs the driver your system "
                 + "recommends for " + names.join(" and ").replace(/^Your /, "your ")
-                + ". You'll need to restart afterwards."
+                + ". You'll need to restart afterwards.\n\n" + st.cardText
+        info.operation = info.operation + " " + st.planText.trim().split("\n").join(" ")
         driversApproval.show(info)
     }
 
@@ -252,7 +261,8 @@ Page {
                         delegate: Label {
                             required property var modelData
                             Layout.fillWidth: true
-                            text: modelData.label + ": " + modelData.state + "."
+                            objectName: "driverDevice"
+                            text: modelData.label + ": " + modelData.state + ". " + (modelData.inUse || "") + "."
                             textFormat: Text.PlainText
                             font.pixelSize: 14
                             color: horizonTheme.secondary

@@ -93,6 +93,12 @@ class TrackerShieldService(QObject):
 
     status = Property("QVariant", _get_status, notify=changed)
 
+    def _get_uninstall_note(self) -> str:
+        return shield.uninstall_note(self._status)
+
+    # Settings → Before you uninstall Everstead (0.6.49).
+    uninstallNote = Property(str, _get_uninstall_note, notify=changed)
+
     def _get_providers(self) -> list:
         return [{"id": p.id, "name": p.name, "detail": p.detail} for p in shield.PROVIDERS]
 

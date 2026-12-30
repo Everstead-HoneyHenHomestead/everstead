@@ -223,6 +223,69 @@ def test_keyring_keys_are_copied_and_a_locked_keyring_waits(home):
     assert third.keys == ""                                             # done: not tried again
 
 
+
+class CountingKeys(MemoryStore):
+    """Counts every look in the keyring."""
+    def __init__(self):
+        super().__init__()
+        self.looks = 0
+
+    def copy_old_keys(self):
+        self.looks += 1
+        return super().copy_old_keys()
+
+
+def test_a_new_pc_never_looks_in_the_keyring(tmp_path):
+    # 0.6.49: no Horizon files, so the keyring is never touched at start (no prompt).
+    fresh = tmp_path / "fresh"
+    fresh.mkdir()
+    keys = CountingKeys()
+    for _ in range(3):
+        run(fresh, keys=keys)
+    assert keys.looks == 0
+
+
+def test_no_old_keys_is_remembered(home):
+    keys = CountingKeys()
+    assert run(home, keys=keys).keys == ""
+    run(home, keys=keys)
+    run(home, keys=keys)
+    assert keys.looks == 1                                              # looked once, then never again
+
+
+class FakeSecretStorage:
+    """secretstorage on an account with no keyring at all."""
+    def __init__(self):
+        from secretstorage.exceptions import ItemNotFoundException
+        self.created = []
+        self.ItemNotFoundException = ItemNotFoundException
+
+    def dbus_init(self):
+        return object()
+
+    def Collection(self, connection):
+        raise self.ItemNotFoundException("no default collection")
+
+    def get_default_collection(self, connection):
+        self.created.append("default")
+        raise AssertionError("must not create a keyring")
+
+    def create_collection(self, *args, **kwargs):
+        self.created.append("created")
+        raise AssertionError("must not create a keyring")
+
+
+def test_an_account_with_no_keyring_gets_no_new_keyring(monkeypatch):
+    import sys
+    from horizon.system.key_store import SecretServiceStore
+    fake = FakeSecretStorage()
+    monkeypatch.setitem(sys.modules, "secretstorage", fake)
+    store = SecretServiceStore()
+    assert store.copy_old_keys() == ""
+    store.remove_old_keys()
+    assert fake.created == []
+
+
 def shield_paths(tmp_path, on=False, old_on=False):
     root = tmp_path / "pc"
     root.mkdir(exist_ok=True)

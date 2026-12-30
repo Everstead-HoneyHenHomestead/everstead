@@ -765,3 +765,32 @@ def test_no_card_names_horizon_s_old_files():                     # Dec 23 (0.6.
             seen += 1
             assert not old.search(action.operation or ""), (action.id, action.operation)
     assert seen > 20
+
+
+def test_drivers_send_the_card_list_and_nothing_else(app, tmp_path):
+    """0.6.49: the driver card's package=version list goes to the helper on standard
+    input; without it nothing is installed."""
+    seen = []
+
+    def admin(action_id, report, input_text=None):
+        seen.append((action_id, input_text))
+        return ActionOutcome("done", "Installed."), True
+
+    runner, history, pool = make_runner(tmp_path, setup=READY, admin=admin)
+    finished = []
+    runner.actionFinished.connect(finished.append)
+    plan = "nvidia-driver-550=550.163.01-0ubuntu0.24.04.2\n"
+    assert runner.request("install_recommended_drivers") == "card"
+    assert runner.setCardList("install_recommended_drivers", "nvidia-driver-550; rm -rf /") is False
+    assert runner.approve("install_recommended_drivers") is True
+    assert wait_until(app, lambda: len(finished) == 1)
+    pool.waitForDone()
+    assert seen == [] and "nothing was installed" in runner.lastResult["message"]
+
+    assert runner.request("install_recommended_drivers") == "card"
+    assert runner.setCardList("install_recommended_drivers", plan) is True
+    assert runner.approve("install_recommended_drivers") is True
+    assert wait_until(app, lambda: len(finished) == 2)
+    pool.waitForDone()
+    assert seen == [("install_recommended_drivers", plan)]
+    assert runner.setCardList("remove_unused_packages", plan) is False

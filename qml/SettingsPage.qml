@@ -126,10 +126,33 @@ Page {
         color: horizonTheme.pageBackground
     }
 
+    // Home stays at the top while the page scrolls (0.6.49).
+    Item {
+        id: settingsTopBar
+
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+        height: settingsHome.height + 36 + 10
+
+        Button {
+            id: settingsHome
+            objectName: "homeButton"
+            x: (parent.width - Math.min(parent.width - 72, horizonTheme.contentMaxWidth)) / 2
+            y: 30
+            text: "←  Home"
+            font.pixelSize: 15
+            onClicked: Navigation.goHome(settingsPage.pageStack)
+        }
+    }
+
     ScrollView {
         id: settingsScroll
 
-        anchors.fill: parent
+        anchors.top: settingsTopBar.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
         clip: true
         contentWidth: availableWidth
 
@@ -143,17 +166,10 @@ Page {
                 // At most horizonTheme.contentMaxWidth wide, centred (0.6.40).
                 anchors.top: parent.top
                 anchors.horizontalCenter: parent.horizontalCenter
-                anchors.topMargin: 36
+                anchors.topMargin: 6
                 width: Math.min(parent.width - 72, horizonTheme.contentMaxWidth)
 
                 spacing: 20
-
-                Button {
-                    text: "←  Home"
-                    font.pixelSize: 15
-                    objectName: "homeButton"
-                    onClicked: Navigation.goHome(settingsPage.pageStack)
-                }
 
                 Label {
                     text: "Settings"
@@ -888,9 +904,11 @@ Page {
 
                         Label {
                             Layout.fillWidth: true
-                            text: "Uninstalling Everstead (in Software, or \u201csudo apt remove everstead\u201d) "
-                                + "turns Tracker Shield off and puts your internet settings back by itself. "
-                                + "Your vault, files and settings are never deleted."
+                            objectName: "uninstallShieldText"
+                            // What uninstalling does depends on Tracker Shield (0.6.49).
+                            text: trackerShield.uninstallNote
+                                + " Uninstalling (in Software, or \u201csudo apt remove everstead\u201d) never "
+                                + "deletes your vault, files or settings."
                             font.pixelSize: 14
                             color: horizonTheme.muted
                             wrapMode: Text.WordWrap

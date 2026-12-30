@@ -33,15 +33,23 @@ driver   : xserver-xorg-video-intel - distro free builtin recommended
 
 
 class Tools:
-    def __init__(self, devices="", installed=(), secure_boot=False):
+    def __init__(self, devices="", installed=(), secure_boot=False, versions=None):
         self.devices, self.installed, self.secure_boot = devices, set(installed), secure_boot
+        self.versions = {"nvidia-driver-550": "550.163.01-0ubuntu0.24.04.2",
+                         "bcmwl-kernel-source": "6.30.223.271-23ubuntu1"} if versions is None else versions
         self.calls = []
 
     def run(self, argv, timeout=60):
         self.calls.append(argv)
         tool = Path(argv[0]).name
+        if tool == "ubuntu-drivers" and argv[1:] == ["list", "--recommended"]:
+            return 0, "".join(d.recommended.package + "\n" for d in dr.parse_devices(self.devices)
+                              if d.recommended and not d.recommended.builtin)
         if tool == "ubuntu-drivers":
             return 0, self.devices
+        if tool == "apt-cache":
+            return 0, "".join(f"{p}:\n  Installed: (none)\n  Candidate: {self.versions.get(p, '(none)')}\n"
+                              for p in argv[2:])
         if tool == "dpkg-query":
             return 0, "".join(f"{p} {'install ok installed' if p in self.installed else 'unknown ok not-installed'}\n"
                               for p in argv[3:])
@@ -70,7 +78,12 @@ def test_nvidia_card_needs_its_driver_in_plain_words():
     assert status["text"].startswith("Your NVIDIA graphics card (GeForce RTX 2060) works better with an extra driver")
     assert "restore point first" in status["text"] and "restart" in status["text"]
     assert status["devices"] == [{"label": "Your NVIDIA graphics card (GeForce RTX 2060)",
-                                  "state": "Not installed yet", "package": "nvidia-driver-550"}]
+                                  "state": "Not installed yet", "package": "nvidia-driver-550",
+                                  "inUse": "No driver in use now"}]
+    assert status["plan"] == [{"package": "nvidia-driver-550", "version": "550.163.01-0ubuntu0.24.04.2"}]
+    assert status["planText"] == "nvidia-driver-550=550.163.01-0ubuntu0.24.04.2\n"
+    assert status["cardText"] == ("Your NVIDIA graphics card (GeForce RTX 2060): no driver in use now.\n"
+                                  "Will install exactly:\n• nvidia-driver-550 version 550.163.01-0ubuntu0.24.04.2")
 
 
 def test_installed_driver_means_nothing_to_do():
@@ -153,5 +166,33 @@ def test_the_install_action_is_registered_and_safe():
     from horizon.actions.registry import get_action, card_info
     action = get_action("install_recommended_drivers")
     assert action.needs_admin and action.snapshot_first and action.uses_internet
-    assert action.operation == "ubuntu-drivers install"
+    assert action.operation == "apt-get install -y"
     assert "This uses the internet." in card_info(action)["notes"]
+
+
+def test_the_card_names_the_driver_in_use_now(tmp_path):
+    device = tmp_path / "sys/devices/pci0000:00/0000:00:01.0/0000:01:00.0"
+    (tmp_path / "sys/bus/pci/drivers/nouveau").mkdir(parents=True)
+    device.mkdir(parents=True)
+    (device / "driver").symlink_to(tmp_path / "sys/bus/pci/drivers/nouveau")
+    report = dr.scan(run=Tools(NVIDIA).run, which=which_all, sys_root=str(tmp_path))
+    status = describe(report, TOOL)
+    assert status["devices"][0]["inUse"] == "Uses “nouveau” now"
+    assert status["cardText"].startswith("Your NVIDIA graphics card (GeForce RTX 2060): uses “nouveau” now.")
+    assert dr.driver_in_use("/etc/../root", str(tmp_path)) == ""
+
+
+def test_an_unknown_version_says_so_and_offers_no_install():
+    status = describe(scan(Tools(NVIDIA, versions={})), TOOL)
+    assert status["state"] == "no_version" and status["canInstall"] is False
+    assert "couldn't find which version of nvidia-driver-550 would be installed, so it won't install it" \
+        in status["text"]
+    assert status["planText"] == ""
+
+
+def test_the_runner_sends_only_a_plain_list_for_drivers_only():
+    from horizon.actions.runner import valid_admin_input
+    assert valid_admin_input("install_recommended_drivers", "nvidia-driver-550=550.163.01-0ubuntu0.24.04.2\n")
+    assert not valid_admin_input("remove_unused_packages", "nvidia-driver-550=1\n")
+    for bad in ("", "nvidia-driver-550\n", "a=1; rm -rf /\n", "--force=1\n"):
+        assert not valid_admin_input("install_recommended_drivers", bad), bad

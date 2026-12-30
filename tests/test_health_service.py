@@ -13,6 +13,7 @@ pytest.importorskip("PySide6")
 from PySide6.QtCore import QCoreApplication, QThreadPool
 
 from horizon.health.checks import CheckSpec, HealthContext
+from horizon.health.dismissals import Dismissals
 from horizon.health.models import CheckResult, Status
 from horizon.health.service import HealthService
 
@@ -53,11 +54,15 @@ def wait_until(app, condition, timeout=5.0):
     return False
 
 
-def make_service(checks, clock=None):
+def make_service(checks, clock=None, dismissals=None):
+    import tempfile
+    from pathlib import Path
     pool = QThreadPool()
     pool.setMaxThreadCount(4)
+    # Never this PC's real dismissals file.
+    dismissals = dismissals or Dismissals(Path(tempfile.mkdtemp()) / "health_dismissed.json")
     service = HealthService(
-        context=HealthContext(), checks=checks, clock=clock or Clock(), pool=pool
+        context=HealthContext(), checks=checks, clock=clock or Clock(), pool=pool, dismissals=dismissals
     )
     return service, pool
 
@@ -245,3 +250,79 @@ def test_full_drive_offers_the_cleanup_fixes(app):
     assert wait_until(app, lambda: not service2.checking)
     pool2.waitForDone()
     assert {r["id"]: r for r in service2.results}["disk_space"]["actionIds"] == []
+
+
+# "Don't remind me about this" (0.6.49) ------------------------------------
+
+def changing_spec(check_id, answers):
+    """Each run gives the next (status, summary) from answers."""
+    def run(ctx):
+        status, summary = answers[0] if len(answers) == 1 else answers.pop(0)
+        return CheckResult(check_id, check_id.title(), status, summary)
+    return CheckSpec(check_id, check_id.title(), run)
+
+
+def run_all(app, service):
+    service.refresh()
+    assert wait_until(app, lambda: not service.checking)
+
+
+def test_dismissed_items_leave_the_count_and_can_come_back(app, tmp_path):
+    checks = [spec("updates", Status.ATTENTION), spec("memory", Status.ATTENTION), spec("battery", Status.OK)]
+    service, _pool = make_service(checks, dismissals=Dismissals(tmp_path / "d.json"))
+    run_all(app, service)
+    assert service.shortSummary == "2 things to look at"
+    assert [e["canDismiss"] for e in service.results] == [True, True, False]
+    assert service.dismiss("updates")
+    assert [e["id"] for e in service.results] == ["memory", "battery"]
+    assert [e["id"] for e in service.dismissedResults] == ["updates"]
+    assert service.shortSummary == "1 thing to look at"
+    assert service.headline == "Your computer is fine, but 1 thing could use a look."
+    # Kept after a restart of Everstead, and after checking again.
+    again, _pool2 = make_service(checks, dismissals=Dismissals(tmp_path / "d.json"))
+    run_all(app, again)
+    assert [e["id"] for e in again.dismissedResults] == ["updates"]
+    assert again.restore("updates")
+    assert again.shortSummary == "2 things to look at" and again.dismissedResults == []
+
+
+def test_a_failing_drive_can_never_be_dismissed(app, tmp_path):
+    def run(ctx):
+        return (CheckResult("drive_health:sda", "Drive health", Status.PROBLEM, "Failing"),)
+    service, _pool = make_service([CheckSpec("drive_health", "Drive health", run)],
+                                  dismissals=Dismissals(tmp_path / "d.json"))
+    run_all(app, service)
+    assert service.results[0]["canDismiss"] is False
+    assert not service.dismiss("drive_health:sda")
+    assert service.dismissedResults == [] and service.overall == "problem"
+
+
+def test_it_comes_back_when_it_gets_worse_or_changes(app, tmp_path):
+    answers = [(Status.ATTENTION, "12 GB free"), (Status.ATTENTION, "11 GB free"),
+               (Status.PROBLEM, "2 GB free")]
+    service, _pool = make_service([changing_spec("disk_space", answers)],
+                                  dismissals=Dismissals(tmp_path / "d.json"))
+    run_all(app, service)
+    service.dismiss("disk_space")
+    run_all(app, service)                       # only a number changed: still dismissed
+    assert service.results == [] and len(service.dismissedResults) == 1
+    run_all(app, service)                       # worse: back in the list and the count
+    assert [e["id"] for e in service.results] == ["disk_space"] and service.dismissedResults == []
+    assert service.overall == "problem"
+
+
+def test_a_different_problem_or_one_that_went_away_comes_back(app, tmp_path):
+    answers = [(Status.ATTENTION, "Bluetooth is off"), (Status.ATTENTION, "Bluetooth keeps disconnecting")]
+    service, _pool = make_service([changing_spec("bluetooth", answers)],
+                                  dismissals=Dismissals(tmp_path / "d.json"))
+    run_all(app, service)
+    service.dismiss("bluetooth")
+    run_all(app, service)
+    assert [e["id"] for e in service.results] == ["bluetooth"]
+    answers2 = [(Status.ATTENTION, "Low"), (Status.OK, "Fine"), (Status.ATTENTION, "Low")]
+    other, _pool2 = make_service([changing_spec("memory", answers2)], dismissals=Dismissals(tmp_path / "e.json"))
+    run_all(app, other)
+    other.dismiss("memory")
+    run_all(app, other)                         # fine in between: the dismissal is forgotten
+    run_all(app, other)
+    assert [e["id"] for e in other.results] == ["memory"]

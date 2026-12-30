@@ -172,3 +172,15 @@ def test_welcome_on_horizon_used_before(tmp_path_factory):
     assert steps["welcome shown"] is False
     assert any("a short welcome and a quick tour" in n for n in steps["notifications"])
     assert "noteShown=true" in report["conf"] and "done=true" not in report["conf"]
+
+
+def test_restore_points_and_privacy_are_marked_optional():
+    # 0.6.49: they read like a to-do list.
+    cards = {c["id"]: c for c in w.summary_cards([], "checking", "", None, None)}
+    assert cards["restore"]["optional"] == cards["privacy"]["optional"] == "Optional: nothing here needs doing now."
+    assert "optional" not in cards["health"] and "optional" not in cards["updates"]
+
+
+def test_the_tour_names_the_one_exception():
+    step = next(s for s in w.TOUR if s["title"] == "Nothing changes without asking")
+    assert "Tracker Shield" in step["text"] and "turns itself off" in step["text"]

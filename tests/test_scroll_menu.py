@@ -34,20 +34,14 @@ def test_hidden_at_the_top_shown_once_scrolled(run):
     assert steps["scrolled"]["button"]
 
 
-def test_the_menu_has_three_big_plain_items(run):
-    assert run["steps"]["menu"] == {"open": True, "items": [["Back to top", True, 48.0], ["Back", True, 48.0],
-                                                            ["Home", True, 48.0]]}
+def test_the_button_is_only_back_to_top(run):
+    # 0.6.49: Home and Back stay at the top of every page, so no menu.
+    assert run["steps"]["button text"] == {"name": "Back to top", "menu": False}
 
 
 def test_back_to_top_and_the_home_key_go_to_the_top(run):
     for step in ("after back to top", "after Home key"):
         assert run["steps"][step]["page"] == "settingsPage" and not run["steps"][step]["button"]
-
-
-def test_menu_back_and_home(run):
-    assert run["steps"]["after menu Back"]["depth"] == 1
-    assert run["steps"]["three deep, scrolled"]["depth"] == 3
-    assert run["steps"]["after menu Home"]["depth"] == 1
 
 
 def test_alt_home_goes_home(run):

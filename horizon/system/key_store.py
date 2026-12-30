@@ -20,11 +20,17 @@ class KeyringError(RuntimeError):
 class SecretServiceStore:
     """The real keyring, through the secretstorage library."""
 
-    def _collection(self):
+    def _collection(self, create: bool = False):
+        """The default keyring, unlocked. Only saving a key may create one (create=True)."""
         try:
             import secretstorage
             connection = secretstorage.dbus_init()
-            collection = secretstorage.get_default_collection(connection)
+            if create:
+                collection = secretstorage.get_default_collection(connection)
+            else:
+                collection = self._existing_collection()
+                if collection is None:
+                    raise KeyringError(NO_KEYRING)
             if collection.is_locked():
                 collection.unlock()
             if collection.is_locked():
@@ -44,9 +50,9 @@ class SecretServiceStore:
         Everstead files"). Never asks to unlock the keyring at start-up: if it's locked,
         returns "later" and tries again next time. Returns "copied", "later" or ""."""
         try:
-            import secretstorage
-            connection = secretstorage.dbus_init()
-            collection = secretstorage.get_default_collection(connection)
+            collection = self._existing_collection()
+            if collection is None:
+                return ""
             old = list(collection.search_items({"application": OLD_APPLICATION, "service": SERVICE}))
             if not old:
                 return ""
@@ -62,7 +68,25 @@ class SecretServiceStore:
         except Exception:
             return "later"
 
+    @staticmethod
+    def _existing_collection():
+        """The default keyring if there is one, else None. Never creates a keyring
+        and never asks to unlock one (0.6.49: a fresh PC with no keyring got the
+        system's "create a new keyring" window at every start)."""
+        import secretstorage
+        from secretstorage.exceptions import ItemNotFoundException
+        connection = secretstorage.dbus_init()
+        try:
+            return secretstorage.Collection(connection)
+        except ItemNotFoundException:
+            return None
+
     def remove_old_keys(self) -> None:
+        try:
+            if self._existing_collection() is None:
+                return          # no keyring, so no old keys in it
+        except Exception:
+            raise KeyringError(NO_KEYRING) from None
         collection = self._collection()
         for item in list(collection.search_items({"application": OLD_APPLICATION, "service": SERVICE})):
             item.delete()
