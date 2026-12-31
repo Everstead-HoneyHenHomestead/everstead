@@ -319,6 +319,9 @@ def test_shield_and_encrypted_dns():
     assert privacy.shield_section(dict(SHIELD_GOOD, foreign=True))["state"] == "info"
     vpn = privacy.shield_section(dict(SHIELD_GOOD, vpnLinks=["wg0"]))
     assert "VPN" in vpn["dns"]
+    # Dec 31: while a VPN answers lookups too, it doesn't claim ads "are blocked".
+    assert "blocked" not in vpn["text"] and "may get through" in vpn["text"]
+    assert "every" not in off["text"]
 
 
 def test_vault_section():

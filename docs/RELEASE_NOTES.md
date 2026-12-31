@@ -1,5 +1,14 @@
 # Everstead release notes
 
+## 0.6.53 (Dec 31, 2026): one alert per busy episode
+
+- **No more stacks of "working hard" notifications.** When an app keeps the processor busy, Everstead now sends one alert per episode instead of a new one every 15 minutes. While it lasts, the alert's text is refreshed every 30 minutes, silently: on desktops that would pop a refreshed notification up again (such as GNOME, on Zorin OS and Ubuntu), the desktop notification isn't refreshed, only Everstead's own notification panel. Once the app has been calm for 5 minutes, the desktop notification goes away and the panel entry says it has calmed down. The next alert about the same app waits at least 60 minutes after that.
+- If you dismiss the alert, it isn't brought back during that episode.
+- **Processor temperature** alerts work the same way. One exception: if the processor reaches its safe limit during an episode, you get one more alert straight away.
+- **Sleep:** time the PC spends asleep never counts as busy time, and waking up doesn't send a burst of alerts.
+- **Tracker Shield with a VPN:** while your VPN also answers website lookups, the Tracker Shield page and Privacy no longer say ads "are blocked"; they say some may get through. The guide's and Help's browser check steps mention VPNs.
+- The Terminal install command in the guide names 0.6.53.
+
 ## 0.6.52 (Dec 30, 2026): setup guide corrections
 
 - **Installing in the Terminal:** the guide gives the full command with the version, ready to copy (the Tab-key way failed on a real PC with "E: Unsupported file"). It says the number must match your file, and what that error means. A test checks that the command names the version being built.

@@ -22,7 +22,7 @@ Everstead is an app that helps you use your Linux PC in plain English. This guid
 ## Downloading
 
 1. Open the Everstead releases page: https://codeberg.org/Everstead/everstead/releases
-2. Under the newest version, download the file whose name starts with `everstead` and ends in `_amd64.deb`, for example `everstead_0.6.52_amd64.deb`. The numbers change with each version. It goes to your Downloads folder.
+2. Under the newest version, download the file whose name starts with `everstead` and ends in `_amd64.deb`, for example `everstead_0.6.53_amd64.deb`. The numbers change with each version. It goes to your Downloads folder.
 3. Optional: also download the file with the same name ending in `.sha256`. It lets you check that the download wasn't damaged (see the release notes for how).
 
 ## Installing
@@ -42,17 +42,17 @@ This has only been checked on Zorin OS so far. If double-clicking doesn't open a
 2. Type this command, or copy it from here and paste it into the Terminal with **Ctrl+Shift+V** (in the Terminal, Ctrl+V alone doesn't paste):
 
    ```
-   sudo apt install ./everstead_0.6.52_amd64.deb
+   sudo apt install ./everstead_0.6.53_amd64.deb
    ```
 
-   The number in the command (0.6.52) must match the file you downloaded. If your file has a different number, change it in the command to match. Then press Enter.
+   The number in the command (0.6.53) must match the file you downloaded. If your file has a different number, change it in the command to match. Then press Enter.
 3. Type your password and press Enter. Nothing shows while you type it; that's normal.
 4. If it asks `Do you want to continue? [Y/n]`, type `y` and press Enter. It asks when Everstead needs a few other packages from your system too.
 5. You may see a note that starts with `N: Download is performed unsandboxed as root` and ends with `Permission denied`. Despite those words, it's harmless: it only means apt read the file straight from your Downloads folder.
 
 **If you see `E: Unsupported file`:** the file name in the command is incomplete or doesn't match the file in your Downloads folder. Check the exact name in Downloads and type it in full, ending in `_amd64.deb`.
 
-**How to tell it worked:** near the end you'll see a line like `Setting up everstead (0.6.52) ...`, and no lines starting with `E:` (an error). Then open **Everstead** from your app menu.
+**How to tell it worked:** near the end you'll see a line like `Setting up everstead (0.6.53) ...`, and no lines starting with `E:` (an error). Then open **Everstead** from your app menu.
 
 ## The first start
 
@@ -128,7 +128,7 @@ The vault is a standard KeePass file (KDBX 4), so it also opens in KeePassXC on 
 - The first time, Everstead installs a small blocker app called dnscrypt-proxy from your system's own software, and downloads the blocklist from GitHub.
 - Ad and tracker sites on the list aren't found, so they don't load.
 - Other lookups go encrypted to the provider you choose on the page: Quad9 (the default), Mullvad or AdGuard.
-- It doesn't change your Wi-Fi, your VPN or your browsers' settings.
+- It doesn't change your Wi-Fi, your VPN or your browsers' settings. While a VPN answers website lookups itself, some ads may get through; the Tracker Shield page says so.
 
 **Browsers with their own secure DNS:** some browsers can look up websites by themselves, in an encrypted way, instead of asking your PC. This is called "secure DNS" (or "DNS over HTTPS"). A browser doing that goes around Tracker Shield, so it still shows ads. To check a browser:
 
@@ -137,7 +137,9 @@ The vault is a standard KeePass file (KDBX 4), so it also opens in KeePassXC on 
 3. Type `doubleclick.net` (a well-known ad site on the shield's list) in the address bar and press Enter.
 4. If you use an ad blocker such as uBlock Origin, it may show its own block page first. That page says nothing about Tracker Shield. Click **Proceed**, or try again in a private window with extensions turned off.
 5. If the browser says it can't find the site, the shield works in that browser.
-6. If the page opens, first check that the Tracker Shield page still says **Tracker Shield is on**. If it does, the browser is using its own secure DNS. Turn that off by typing one of these addresses in the browser's address bar, then try again from step 2:
+6. If the page opens, first check that the Tracker Shield page still says **Tracker Shield is on**.
+7. If you use a VPN, also check whether the page says "Your VPN is also answering lookups". If it does, the VPN may be letting the site through, not the browser. Try again with the VPN off, or turn on your VPN's own ad blocker if it has one.
+8. If the shield is on and no VPN is answering lookups, the browser is using its own secure DNS. Turn that off by typing one of these addresses in the browser's address bar, then try again from step 2:
    - Firefox: `about:preferences#privacy`, then scroll to **DNS over HTTPS** and choose **Off**.
    - LibreWolf: `about:preferences#dnsOverHttps`, then choose **Off**.
    - Chrome: `chrome://settings/security`, then switch off **Use secure DNS**.

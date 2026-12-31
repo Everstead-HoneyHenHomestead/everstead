@@ -15,6 +15,7 @@ Page {
     property var pageStack
     property var st: trackerShield.status
     property bool on: st.on === true
+    property bool vpnAnswers: on && (st.vpnLinks || []).length > 0
     property bool ready: st.ours === true
     property var result: actionRunner.lastResult
     readonly property var shieldActions: [
@@ -141,8 +142,13 @@ Page {
         }
 
         Label {
+            objectName: "shieldSubtitle"
             Layout.fillWidth: true
-            text: "Blocks ads and trackers in your apps and browsers, before they load."
+            // While a VPN answers lookups too, some ads get through: don't claim they're
+            // all blocked (Dec 31; the VPN note below explains).
+            text: shieldPage.vpnAnswers
+                ? "Blocks ads and trackers in the lookups it answers, before they load."
+                : "Blocks ads and trackers in your apps and browsers, before they load."
             font.pixelSize: 15
             color: horizonTheme.muted
             wrapMode: Text.WordWrap
@@ -294,7 +300,7 @@ Page {
 
                     Note {
                         objectName: "shieldVpnNote"
-                        visible: shieldPage.on && (shieldPage.st.vpnLinks || []).length > 0
+                        visible: shieldPage.vpnAnswers
                         color: horizonTheme.warning
                         text: trackerShield.vpnNote
                     }

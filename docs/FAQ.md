@@ -27,7 +27,7 @@ Everstead never changes your Wi-Fi passwords, your VPN or your firewall. Setting
 
 ## What is Tracker Shield, and why does my browser say it's managed?
 
-Tracker Shield blocks ads and trackers in your apps and browsers. It uses a public list of ad and tracker sites, and sends your other website lookups encrypted to a provider you choose (Quad9, Mullvad or AdGuard). It's off until you turn it on, on the Tracker Shield page.
+Tracker Shield blocks ads and trackers in your apps and browsers. It uses a public list of ad and tracker sites, and sends your other website lookups encrypted to a provider you choose (Quad9, Mullvad or AdGuard). It's off until you turn it on, on the Tracker Shield page. If you use a VPN that answers website lookups itself, some ads may get through while it's on; the Tracker Shield page tells you when that's happening.
 
 A browser that uses its own "secure DNS" (also called "DNS over HTTPS") looks up websites by itself and goes around the shield. To check a browser, and to turn its secure DNS off, follow the numbered steps in the Tracker Shield part of the setup guide (also in Help). They include Firefox, LibreWolf, Chrome and Brave.
 

@@ -166,3 +166,11 @@ def test_the_install_command_names_the_version_being_built():
     named |= set(re.findall(r"number in the command \(([^)]+)\)", guide))
     assert named == {version}, named
     assert "E: Unsupported file" in guide and "Permission denied" in guide
+
+
+def test_the_vpn_words_the_guides_quote_are_everstead_s():
+    """Dec 31: the check steps mention VPNs, quoting the page's own VPN note."""
+    docs = GUIDE.read_text(encoding="utf-8") + FAQ.read_text(encoding="utf-8")
+    assert "VPN answers website lookups itself" in docs or "VPN that answers website lookups" in docs
+    for quoted in re.findall(r'"(Your VPN [^"]+)"', docs):
+        assert quoted in code_text(), quoted

@@ -201,10 +201,11 @@ class TrayService(QObject):
             self.changed.emit()
 
     @Slot(str, str)
-    def desktopMessage(self, title: str, message: str) -> bool:
+    def desktopMessage(self, title: str, message: str, key: str = "") -> bool:
         """A desktop notification from the tray icon, only while no Everstead
         window has focus (otherwise Everstead's own notification is enough).
-        Clicking it opens Health. Returns True if it was shown."""
+        Clicking it opens Health. With a key (one alert episode), it replaces
+        that key's earlier notification. Returns True if it was shown."""
         notifier = self._notifier
         has_own = notifier is not None and notifier.available
         if not has_own and (self._icon is None or not hasattr(self._icon, "showMessage")):
@@ -216,7 +217,7 @@ class TrayService(QObject):
                 return False
         except (ImportError, RuntimeError):
             pass
-        if has_own and notifier.notify(title, message, NOTIFICATION_ACTION):
+        if has_own and notifier.notify(title, message, NOTIFICATION_ACTION, key=key):
             return True
         if self._icon is None or not hasattr(self._icon, "showMessage"):
             return False
@@ -224,6 +225,20 @@ class TrayService(QObject):
 
         self._icon.showMessage(title, message, QSystemTrayIcon.MessageIcon.Warning, 15000)
         return True
+
+    def desktopUpdate(self, key: str, title: str, message: str) -> bool:
+        """Newer text for the key's notification, in place and silently. Skipped
+        on desktops that would pop it up again, and after it was dismissed."""
+        notifier = self._notifier
+        if notifier is None or not notifier.available:
+            return False
+        return notifier.update(key, title, message, NOTIFICATION_ACTION)
+
+    def desktopClose(self, key: str) -> None:
+        """Take the key's notification down (the episode has ended)."""
+        notifier = self._notifier
+        if notifier is not None and notifier.available:
+            notifier.close(key)
 
     @Slot()
     def notificationClicked(self) -> None:

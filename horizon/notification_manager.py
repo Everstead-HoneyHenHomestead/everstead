@@ -230,6 +230,32 @@ class NotificationManager(QObject):
 
         return notification_id
 
+    def updateEntry(self, notification_id, message, notification_type=None, touch=False):
+        """Change an entry's words in place, without a popup (Dec 31: one entry per
+        alert episode, refreshed silently, then "… has calmed down"). With touch,
+        its time becomes now; message None keeps its words. Returns False if it's
+        gone (the person deleted it), so a deleted entry never comes back."""
+
+        message = None if message is None else str(message).strip()
+        for notification in self._history:
+            if notification["id"] != notification_id:
+                continue
+            if message == "":
+                return False
+            if message is not None:
+                notification["message"] = message
+            if notification_type in self.VALID_TYPES:
+                notification["type"] = notification_type
+            if touch:
+                notification["timestamp"] = self._now().toString(self.TIME_FORMAT)
+            if message is not None and notification_id in self._popups:
+                self._popups[notification_id] = message
+            self._save_history()
+            self.notificationsChanged.emit()
+            self.unreadCountChanged.emit()
+            return True
+        return False
+
     @Slot(str, str, str, result=int)
     def showActionResult(self, action_id, message, notification_type="info"):
         """Show an action's result. When the action succeeds, its earlier error

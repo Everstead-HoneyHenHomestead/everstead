@@ -5,8 +5,10 @@ GUI thread (Dec 20). Free, like every Health check.
 Each check measures every app's real processor use for 10 seconds, asks the
 desktop how long the keyboard and mouse have been idle, and reads the
 processor's temperature. The rules (horizon/busy_watch.py) decide whether to
-say anything. Nothing is sent anywhere, written to disk or changed; the only
-setting is the sensitivity (Off, Low, Normal, High) in Everstead's settings.
+say anything: one alert per episode, refreshed silently and ended when things
+calm down (horizon/busy_alert_presenter.py shows them). A check that comes
+after the PC slept is skipped, and counting starts again (Dec 31).
+Nothing is sent anywhere, written to disk or changed; the only setting is the sensitivity (Off, Low, Normal, High) in Everstead's settings.
 """
 
 from __future__ import annotations
@@ -31,6 +33,12 @@ from horizon.system.idle_time import IdleTime
 
 SETTINGS_KEY = "health/busyWatch"
 FIRST_CHECK_MS = 15_000
+SLEPT_SECONDS = 30      # this much more boot time than awake time between checks: the PC slept
+
+
+def _boot_time() -> float:
+    """Seconds since boot, counting time asleep (monotonic time doesn't)."""
+    return time.clock_gettime(time.CLOCK_BOOTTIME)
 
 SENSITIVITY_CHOICES = [
     {"id": "off", "title": "Off", "detail": "Don't watch for busy apps."},
@@ -62,13 +70,18 @@ class BusyWatchService(QObject):
     """The background app watch for QML, the tray and Health."""
 
     changed = Signal()
-    # title, message, and the help topic to offer ("" for none)
-    alertRaised = Signal(str, str, str)
+    # title, message, the help topic to offer ("" for none), and the episode's key
+    alertRaised = Signal(str, str, str, str)
+    # key, title, message: the same alert with newer text (show it silently)
+    alertUpdated = Signal(str, str, str)
+    # key, message: the episode has ended ("… has calmed down"; "" when watching stopped)
+    alertEnded = Signal(str, str)
     _measured = Signal(object)
 
     def __init__(self, watch: Optional[BusyWatch] = None, settings: Optional[QSettings] = None,
                  measure: Callable[[], tuple] = default_measure,
                  clock: Callable[[], float] = time.monotonic,
+                 boot_clock: Callable[[], float] = _boot_time,
                  pool: Optional[QThreadPool] = None, interval_ms: int = CHECK_SECONDS * 1000,
                  guard=None, parent: Optional[QObject] = None) -> None:
         super().__init__(parent)
@@ -79,6 +92,8 @@ class BusyWatchService(QObject):
         self.watch.set_sensitivity(saved)
         self._measure = measure
         self._clock = clock
+        self._boot_clock = boot_clock
+        self._last_clocks: Optional[tuple[float, float]] = None
         self._pool = pool or QThreadPool.globalInstance()
         self._running = False
         self._stopped = False
@@ -135,13 +150,38 @@ class BusyWatchService(QObject):
         if self._stopped or not result:
             return
         usage, idle_ms, temperature = result
+        now = self._clock()
+        if self._slept(now):
+            self.watch.woke()       # this check spans the sleep: skip it and count afresh
+            return
         was_alerting = self.watch.alerting
-        alerts = self.watch.feed(usage, idle_ms, self._clock(), temperature)
-        alerts += self.watch.feed_stuck(news, still, self._clock())
+        alerts = self.watch.feed(usage, idle_ms, now, temperature)
+        alerts += self.watch.feed_stuck(news, still, now)
         for alert in alerts:
-            self.alertRaised.emit(alert.title, alert.message, HELP_TOPIC if alert.browser else "")
+            self.alertRaised.emit(alert.title, alert.message, HELP_TOPIC if alert.browser else "",
+                                  alert.key)
+        self._send_changes()
         if alerts or was_alerting != self.watch.alerting:
             self.changed.emit()
+
+    def _slept(self, now: float) -> bool:
+        """Did the PC sleep since the last check? (Boot time counts sleep; the
+        monotonic clock doesn't.)"""
+        try:
+            boot = self._boot_clock()
+        except (OSError, AttributeError, ValueError):
+            return False
+        last, self._last_clocks = self._last_clocks, (now, boot)
+        return last is not None and (boot - last[1]) - (now - last[0]) > SLEPT_SECONDS
+
+    def _send_changes(self) -> None:
+        for change in self.watch.take_changes():
+            if change.kind == "refresh":
+                self.alertUpdated.emit(change.key, change.alert.title, change.alert.message)
+            elif change.kind == "calm":
+                self.alertEnded.emit(change.key, change.alert.message)
+            else:
+                self.alertEnded.emit(change.key, "")
 
     # ------------------------------------------------------------------
     # Settings
@@ -156,6 +196,7 @@ class BusyWatchService(QObject):
             return
         self._settings.setValue(SETTINGS_KEY, value)
         self.watch.set_sensitivity(value)
+        self._send_changes()
         if self.watch.enabled:
             self._stopped = False
             self.start()

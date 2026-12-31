@@ -38,6 +38,7 @@ from horizon.greeting import Greeting
 from horizon.desktop_wallpaper_service import DesktopWallpaper
 from horizon.wallpaper_mode import WallpaperMode
 from horizon.notification_manager import NotificationManager
+from horizon.busy_alert_presenter import BusyAlertPresenter
 from horizon.busy_watch_service import BusyWatchService
 from horizon.temp_monitor import TempMonitor
 from horizon.health.checks import HealthContext
@@ -226,10 +227,11 @@ temp_monitor = TempMonitor()
 app.aboutToQuit.connect(temp_monitor.stop)
 horizon_tray = TrayService(health=health_service, busy=busy_watch_service, temperature=temp_monitor)
 temp_monitor.start()
-busy_watch_service.alertRaised.connect(
-    lambda title, message, topic: notification_manager.show(message, "warning"))
-busy_watch_service.alertRaised.connect(
-    lambda title, message, topic: horizon_tray.desktopMessage(title, message))
+# One panel entry and one desktop notification per busy episode (Dec 31).
+busy_alerts = BusyAlertPresenter(notification_manager, horizon_tray)
+busy_watch_service.alertRaised.connect(busy_alerts.raised)
+busy_watch_service.alertUpdated.connect(busy_alerts.updated)
+busy_watch_service.alertEnded.connect(busy_alerts.ended)
 busy_watch_service.start()
 horizon_tray.notify.connect(notification_manager.show)
 horizon_tray.refreshAutostart()

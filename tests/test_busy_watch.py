@@ -11,7 +11,7 @@ import pytest
 from horizon.busy_watch import (
     HELP_TOPIC,
     IDLE_MS,
-    QUIET_SECONDS,
+    REPEAT_GAP_SECONDS,
     BusyWatch,
     busiest_lines,
 )
@@ -170,11 +170,13 @@ def test_a_short_burst_or_a_light_app_says_nothing():
     assert run(BusyWatch(), 10, {"Firefox": 140}) == []                # under 1½ cores (Normal)
 
 
-def test_quiet_period_after_an_alert():
+def test_one_alert_per_episode_and_a_gap_before_the_next():
+    # Dec 31: one alert while it stays busy, however long (was: again every 15 minutes).
     watch = BusyWatch()
     assert len(run(watch, 3, {"Chrome": 200})) == 1
-    assert run(watch, 10, {"Chrome": 200}, start=180) == []                # still busy, quiet
-    later = run(watch, 3, {"Chrome": 200}, start=QUIET_SECONDS + 200)
+    assert run(watch, 120, {"Chrome": 200}, start=180) == []               # still busy: nothing new
+    run(watch, 5, {}, start=7400)                                           # calm for 5 checks: ended
+    later = run(watch, 3, {"Chrome": 200}, start=REPEAT_GAP_SECONDS + 7800)
     assert len(later) == 1
 
 
@@ -538,9 +540,18 @@ class FakeNotifier:
         self.available = available
         self.sent = []
 
-    def notify(self, title, body, action_label, timeout_ms=15000):
+        self.updates, self.closed = [], []
+
+    def notify(self, title, body, action_label, timeout_ms=15000, key=""):
         self.sent.append((title, body, action_label))
         return True
+
+    def update(self, key, title, body, action_label):
+        self.updates.append((key, title, body))
+        return False
+
+    def close(self, key):
+        self.closed.append(key)
 
 
 def _tray_service(tmp_path, busy, notifiers, available=False, tray_factory=None, notifier_available=True):

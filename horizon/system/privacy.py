@@ -330,8 +330,8 @@ def shield_section(status: dict) -> dict:
         return {"state": "info", "text": "Another blocker was already set up on this PC, so "
                 "Everstead leaves it alone.", "dns": "Your lookups go through that blocker."}
     if not status.get("on"):
-        return {"state": "suggest", "text": "Off. Turning it on blocks ads and trackers in every "
-                "app.", "dns": "Your PC's normal lookups (not encrypted)."}
+        return {"state": "suggest", "text": "Off. Turning it on blocks ads and trackers in your "
+                "apps and browsers.", "dns": "Your PC's normal lookups (not encrypted)."}
     if not status.get("running") or status.get("fellBack"):
         return {"state": "problem", "text": "On, but not working right now. Your internet still "
                 "works; open Tracker Shield to see what's wrong.",
@@ -339,7 +339,10 @@ def shield_section(status: dict) -> dict:
     provider = status.get("provider") or "your chosen service"
     dns = f"Encrypted, sent to {provider}."
     if status.get("vpnLinks"):
+        # Dec 31: not "are blocked" while the VPN answers lookups too.
         dns += " While your VPN is on, it handles lookups for its connection."
+        return {"state": "good", "text": "On. Your VPN also answers lookups, so some ads and "
+                "trackers may get through.", "dns": dns}
     return {"state": "good", "text": "On: ads and trackers are blocked in your apps and browsers.", "dns": dns}
 
 
