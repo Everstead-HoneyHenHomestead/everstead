@@ -4,7 +4,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import "Navigation.js" as Navigation
 
-// Tracker Shield: one switch for ad and tracker blocking for every app.
+// Tracker Shield: one switch for ad and tracker blocking in apps and browsers.
 // Status comes from trackerShield (horizon/tracker_shield_service.py); every
 // change is a registered action with an approval card (actionRunner).
 Page {
@@ -142,7 +142,7 @@ Page {
 
         Label {
             Layout.fillWidth: true
-            text: "Blocks ads and trackers for every app and browser on this PC, before they load."
+            text: "Blocks ads and trackers in your apps and browsers, before they load."
             font.pixelSize: 15
             color: horizonTheme.muted
             wrapMode: Text.WordWrap
@@ -262,10 +262,20 @@ Page {
 
                     Note {
                         visible: !shieldPage.on && shieldPage.st.foreign !== true
-                        text: "Turn it on to block ads and trackers everywhere. Everstead installs a "
+                        text: "Turn it on to block ads and trackers in your apps and browsers. Everstead installs a "
                             + "small blocker the first time and downloads a list of "
                             + "known ad and tracker sites. Turn it off at any time: your PC's DNS goes back "
                             + "to exactly how it was."
+                    }
+
+                    // A browser's own secure DNS skips the shield (Dec 30: the page said
+                    // "every app and browser"). This version never changes browser settings.
+                    Note {
+                        objectName: "shieldBrowserNote"
+                        visible: shieldPage.on
+                        text: "A browser with its own \u201csecure DNS\u201d turned on looks up websites by itself "
+                            + "and goes around the shield. Help \u2192 Tracker Shield shows how to check a "
+                            + "browser, step by step, and how to turn its secure DNS off."
                     }
 
                     Note {

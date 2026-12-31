@@ -53,3 +53,14 @@ def test_health_dismiss_and_bring_back(run):
 def test_privacy_shows_what_everstead_itself_can_see(run):
     from horizon.system import privacy
     assert run["privacy"] == {"card": True, "intro": privacy.SELF_INTRO, "internet": len(privacy.SELF_INTERNET)}
+
+
+def test_help_opens_the_guide_and_the_faq(run):
+    assert run["guide"] == {"open": 1, "markdown": True, "start": "## Words you'll see\n\n- **Linux** is the ",
+                            "search": "getting started with everstead"}
+    assert run["faq"]["open"] == 1 and run["faq"]["markdown"] and run["faq"]["search"] == "everstead faq"
+
+
+def test_the_welcome_ends_with_links_to_them(run):
+    assert run["welcomeGuides"] is True
+    assert run["afterWelcome"] == {"depth": 2, "topic": "Everstead FAQ"}

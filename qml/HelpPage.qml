@@ -40,14 +40,26 @@ Page {
     }
 
     function filterTopics() {
+        // The setup guide and the FAQ come first (Dec 30).
+        var guides = []
         var results = []
 
         for (var i = 0; i < helpTopics.length; i++) {
-            if (topicMatches(helpTopics[i]))
+            if (!topicMatches(helpTopics[i]))
+                continue
+            if (helpTopics[i].format === "markdown")
+                guides.push(helpTopics[i])
+            else
                 results.push(helpTopics[i])
         }
 
-        return results
+        return guides.concat(results)
+    }
+
+    // "Getting started guide" and "FAQ": show that guide, opened.
+    function openGuide(title) {
+        initialTopic = title
+        helpSearchField.text = title
     }
 
     property var visibleTopics: filterTopics()
@@ -106,6 +118,18 @@ Page {
                 ToolTip.text: "Paste an error message and Everstead explains it in plain English"
                 ToolTip.visible: hovered
                 ToolTip.delay: 500
+            }
+
+            ChipButton {
+                objectName: "helpGettingStarted"
+                text: "Getting started guide"
+                onClicked: helpPage.openGuide("Getting started with Everstead")
+            }
+
+            ChipButton {
+                objectName: "helpFaq"
+                text: "FAQ"
+                onClicked: helpPage.openGuide("Everstead FAQ")
             }
 
             ChipButton {
@@ -274,12 +298,24 @@ Page {
                             }
 
                             Label {
+                                objectName: "helpTopicDetails"
                                 Layout.fillWidth: true
                                 visible: topicCard.expanded
                                 text: topicCard.modelData.details
+                                // The guides are Markdown, the same text as docs/*.md (Dec 30).
+                                textFormat: topicCard.modelData.format === "markdown"
+                                    ? Text.MarkdownText : Text.AutoText
                                 font.pixelSize: 14
                                 color: horizonTheme.secondary
                                 wrapMode: Text.WordWrap
+                                // A web address in a guide opens your browser, only when clicked.
+                                onLinkActivated: function(link) {
+                                    if (link.indexOf("https://") === 0)
+                                        Qt.openUrlExternally(link)
+                                }
+                                HoverHandler {
+                                    cursorShape: parent.hoveredLink ? Qt.PointingHandCursor : Qt.ArrowCursor
+                                }
                             }
 
                             // A topic can offer one read-only check (e.g. "Check again" on

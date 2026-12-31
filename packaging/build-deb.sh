@@ -30,12 +30,13 @@ mkdir -p "$APP" "$ROOT/DEBIAN"
 
 echo "1/6 Everstead's own files (tracked by git)…"
 cd "$PROJECT"
-untracked="$(git ls-files --others --exclude-standard -- horizon qml assets tester main.py helper)"
+untracked="$(git ls-files --others --exclude-standard -- horizon qml assets tester main.py helper docs/SETUP_GUIDE.md docs/FAQ.md)"
 if [ -n "$untracked" ]; then
     echo "These files aren't tracked by git, so they would be left out:"
     echo "$untracked"; exit 1
 fi
-git ls-files -z -- main.py horizon qml assets tester | while IFS= read -r -d '' file; do
+# The setup guide and the FAQ: Help reads them from docs/ (Dec 30).
+git ls-files -z -- main.py horizon qml assets tester docs/SETUP_GUIDE.md docs/FAQ.md | while IFS= read -r -d '' file; do
     install -D -m 0644 "$file" "$APP/$file"
 done
 install -D -m 0755 helper/everstead-helper "$ROOT/usr/libexec/everstead/everstead-helper"

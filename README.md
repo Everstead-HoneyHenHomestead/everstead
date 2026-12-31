@@ -1,5 +1,7 @@
 # Everstead
 
+**New here?** Read [Getting started with Everstead](docs/SETUP_GUIDE.md) and the [FAQ](docs/FAQ.md). Both are also in Everstead's Help.
+
 Everstead is a plain-language front end for Ubuntu-based Linux (Zorin OS, Linux Mint,
 Ubuntu, Pop!_OS and other Ubuntu 24.04-family systems). It is made for people who have
 never used Linux, including people coming from Windows: you say what you want in plain
@@ -21,7 +23,7 @@ polkit, Timeshift and others) and explains them in plain English.
 - **Passwords**: an encrypted password vault in the KeePass (KDBX 4) format, so it also
   opens in KeePassXC and KeePass apps on your phone.
 - **Privacy**: what can see and reach your things, and **Tracker Shield**, which blocks
-  ads and trackers for the whole PC.
+  ads and trackers in your apps and browsers.
 - **Explain an error**: paste an error message and get a plain-English explanation.
 
 ## Safety

@@ -842,7 +842,7 @@
         "adblock",
         "shield"
       ],
-      "answer": "Tracker Shield blocks ads and trackers for every app on this PC with one switch. Turning it off puts your DNS back exactly how it was.",
+      "answer": "Tracker Shield blocks ads and trackers in your apps and browsers with one switch. Turning it off puts your DNS back exactly how it was.",
       "page": "trackerShield",
       "help_topic": "Tracker Shield"
     },
@@ -1404,6 +1404,45 @@
         "A music CD: play it, or copy the songs to your computer.",
         "To burn a disc, use Brasero (Everstead can get it for you)."
       ]
+    },
+    {
+      "id": "getting_started",
+      "phrases": [
+        "getting started",
+        "get started",
+        "how do i get started",
+        "get started with everstead",
+        "setup guide",
+        "set up guide",
+        "user guide",
+        "beginners guide",
+        "where do i start",
+        "manual"
+      ],
+      "keywords": [
+        "started",
+        "guide",
+        "manual",
+        "beginner",
+        "instructions"
+      ],
+      "answer": "The getting started guide walks you through Everstead step by step: the first start, restore points, the optional extras, updating, quitting and uninstalling. It's in Help.",
+      "help_topic": "Getting started with Everstead"
+    },
+    {
+      "id": "faq",
+      "phrases": [
+        "faq",
+        "frequently asked questions",
+        "common questions",
+        "everstead faq"
+      ],
+      "keywords": [
+        "faq",
+        "questions"
+      ],
+      "answer": "The FAQ answers the questions people ask most: what Everstead changes, what it reads, Tracker Shield, KeePassXC, drivers, quitting, uninstalling and more. It's in Help.",
+      "help_topic": "Everstead FAQ"
     }
   ]
 }

@@ -340,7 +340,7 @@ def shield_section(status: dict) -> dict:
     dns = f"Encrypted, sent to {provider}."
     if status.get("vpnLinks"):
         dns += " While your VPN is on, it handles lookups for its connection."
-    return {"state": "good", "text": "On: ads and trackers are blocked in every app.", "dns": dns}
+    return {"state": "good", "text": "On: ads and trackers are blocked in your apps and browsers.", "dns": dns}
 
 
 def vault_section(screen: str) -> dict:

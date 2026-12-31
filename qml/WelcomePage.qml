@@ -28,6 +28,13 @@ Page {
         Navigation.goHome(pageStack)
     }
 
+    // Finishes the welcome, then opens Help on one guide.
+    function openHelp(title) {
+        var stack = pageStack
+        done()
+        stack.push(helpComponent, { initialTopic: title })
+    }
+
     function stateColor(state) {
         if (state === "good")
             return horizonTheme.good
@@ -243,6 +250,34 @@ Page {
                     color: horizonTheme.text
                     wrapMode: Text.WordWrap
                 }
+            }
+        }
+
+        // The end of the welcome: the setup guide and the FAQ, in Help (Dec 30).
+        RowLayout {
+            objectName: "welcomeGuides"
+            visible: welcomePage.step === welcomePage.lastStep
+            Layout.fillWidth: true
+            spacing: 10
+
+            Label {
+                Layout.fillWidth: true
+                text: "Want to know more? The getting started guide and the FAQ are in Help any time."
+                font.pixelSize: 15
+                color: horizonTheme.muted
+                wrapMode: Text.WordWrap
+            }
+
+            ChipButton {
+                objectName: "welcomeGettingStarted"
+                text: "Getting started guide"
+                onClicked: welcomePage.openHelp("Getting started with Everstead")
+            }
+
+            ChipButton {
+                objectName: "welcomeFaq"
+                text: "FAQ"
+                onClicked: welcomePage.openHelp("Everstead FAQ")
             }
         }
 

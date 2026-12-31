@@ -123,8 +123,20 @@
    "what does everstead do",
    "how can you help me",
    "what can i ask you",
-   "what is this program for",
-   "help me get started"
+   "what is this program for"
+  ],
+  "intent:getting_started": [
+   "help me get started",
+   "how do i begin using everstead",
+   "is there a manual",
+   "show me the user guide",
+   "step by step instructions"
+  ],
+  "intent:faq": [
+   "frequently asked",
+   "answers to common questions",
+   "questions people often ask",
+   "the faq page"
   ],
   "intent:drive_health": [
    "is my disk healthy",

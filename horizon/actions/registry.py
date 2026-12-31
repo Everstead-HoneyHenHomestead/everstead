@@ -432,12 +432,10 @@ SHIELD_ACTIONS: dict[str, Action] = {
             id="turn_on_tracker_shield",
             title="Turn on Tracker Shield",
             what_it_does=(
-                "Blocks ads and trackers for every app on this PC. The first time, Everstead "
+                "Blocks ads and trackers in your apps and browsers. The first time, Everstead "
                 "installs a small blocker (dnscrypt-proxy) from Ubuntu's own software. It "
                 "downloads a blocklist from GitHub, and the lookups it doesn't block go "
-                "encrypted to your chosen provider. Firefox, Chrome and Brave get their own "
-                "\u201csecure DNS\u201d turned off so they can't skip the shield, so they'll say "
-                "they're \u201cmanaged by your organization\u201d: that's Everstead. If websites stop "
+                "encrypted to your chosen provider. If websites stop "
                 "loading, Everstead puts your normal DNS back by itself."
             ),
             risk=Risk.MEDIUM,

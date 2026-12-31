@@ -54,6 +54,12 @@ from horizon.assistant.provider import AssistantProvider, PhraseLibraryProvider
 from horizon import brand
 
 HELP_TOPICS_FILE = Path(__file__).with_name("help_topics.json")
+# The setup guide and the FAQ (Dec 30): one text each, in docs/, read by Help here
+# and shown as-is on Codeberg. The .deb puts them in /opt/everstead/docs.
+GUIDES_DIR = Path(__file__).resolve().parents[2] / "docs"
+GUIDE_FILES = {"SETUP_GUIDE.md": "guide setup install first start manual",
+               "FAQ.md": "faq frequently asked questions"}
+GUIDE_CATEGORY = "Guides"
 
 MODES = ("simple", "preview", "advanced")
 DEFAULT_MODE = "simple"
@@ -141,6 +147,32 @@ def load_help_topics(path: Path = HELP_TOPICS_FILE) -> list[dict]:
         entry["pageTitle"] = PAGE_TITLES.get(entry["page"], "")
         loaded.append(entry)
     return loaded
+
+
+def load_guide(path: Path, keywords: str = "") -> dict | None:
+    """One guide as a Help topic: its "# " title, its first paragraph as the
+    summary, and the rest (Markdown) as the details. None if it can't be read."""
+    try:
+        text = Path(path).read_text(encoding="utf-8")
+    except OSError:
+        return None
+    lines = text.strip().splitlines()
+    if not lines or not lines[0].startswith("# "):
+        return None
+    title = lines[0][2:].strip()
+    body = "\n".join(lines[1:]).strip()
+    summary, _, rest = body.partition("\n\n")
+    headings = " ".join(line.lstrip("#").strip() for line in body.splitlines() if line.startswith("## "))
+    return {"category": GUIDE_CATEGORY, "title": title, "summary": summary.strip(),
+            "details": rest.strip(), "keywords": (keywords + " " + headings).strip(),
+            "action": "", "page": "", "pageTitle": "", "format": "markdown"}
+
+
+def load_guides(folder: Path = GUIDES_DIR) -> list[dict]:
+    """The setup guide and the FAQ. Missing ones are left out. They go after the
+    other topics, so Home's three help matches prefer the short topics; Help's
+    page lists the guides first."""
+    return [g for g in (load_guide(Path(folder) / name, words) for name, words in GUIDE_FILES.items()) if g]
 
 
 def _words(text: str) -> list[str]:
@@ -722,7 +754,8 @@ class AssistantService(QObject):
         self._distro_name = distro_name
         self._which = which
         self._launch = launch
-        self._help_topics = list(help_topics) if help_topics is not None else load_help_topics()
+        self._help_topics = (list(help_topics) if help_topics is not None
+                             else load_help_topics() + load_guides())
         # Windows app names ("Microsoft Word"): what to use on Linux (0.6.14).
         self._windows_apps = windows_apps if windows_apps is not None else WindowsAppAnswers()
         # Plain task words ("email", "music"): the app this computer uses (0.6.15).

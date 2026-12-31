@@ -101,6 +101,35 @@ def drive(app):
             "intro": text_of("privacySelfIntro"),
             "internet": sum(1 for i in items if i.objectName() == "privacySelfInternet")}
 
+    def shot(name):
+        folder = os.environ.get("BETAFIXES_SHOTS")
+        if folder:
+            window.grabWindow().save(os.path.join(folder, name + ".png"))
+
+    def guide_open(key):
+        def use():
+            page = ev("stack.currentItem")
+            cards = [i for i in items_under(page) if i.objectName() == "helpTopicDetails" and i.isVisible()]
+            report[key] = {"open": len(cards),
+                           "markdown": bool(cards) and QQmlExpression(
+                               QQmlEngine.contextForObject(cards[0]), cards[0],
+                               "textFormat === Text.MarkdownText").evaluate()[0] is True,
+                           "start": (cards[0].property("text") or "")[:40] if cards else "",
+                           "search": ev("stack.currentItem.normalizedSearch")}
+            shot(key)
+        return use
+
+    def welcome_end():
+        ev("stack.currentItem.step = stack.currentItem.lastStep")
+
+    def welcome_links():
+        report["welcomeGuides"] = bool(on_page("welcomeGuides", lambda i: True))
+        shot("welcomeEnd")
+        click("welcomeFaq")
+
+    def after_welcome():
+        report["afterWelcome"] = {"depth": ev("stack.depth"), "topic": ev("stack.currentItem.initialTopic || ''")}
+
     def fake_health():
         health._results = {"updates": CheckResult("updates", "Updates", Status.ATTENTION, "4 updates are waiting."),
                            "drive_health": (CheckResult("drive_health:sda", "Drive health", Status.PROBLEM,
@@ -132,6 +161,11 @@ def drive(app):
         (lambda: (ev("stack.pop(null)"), ev("stack.push(privacyComponent)")), 1200), (privacy_page, 50),
         (lambda: (ev("stack.pop(null)"), ev("stack.push(healthComponent)")), 1500), (fake_health, 600),
         (health_before, 600), (health_after, 600), (health_restored, 50),
+        (lambda: (ev("stack.pop(null)"), ev("stack.push(helpComponent)")), 1200),
+        (lambda: click("helpGettingStarted"), 800), (guide_open("guide"), 50),
+        (lambda: click("helpFaq"), 800), (guide_open("faq"), 50),
+        (lambda: (ev("stack.pop(null)"), ev("stack.push(welcomeComponent, {tourOnly: true})")), 1000),
+        (welcome_end, 500), (welcome_links, 1200), (after_welcome, 50),
     ]
 
     def finish():

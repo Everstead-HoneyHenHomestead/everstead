@@ -66,9 +66,9 @@ def test_every_intent_is_useful(intent):
 
 
 def test_help_topics_named_by_intents_exist():
-    from horizon.assistant.assistant import load_help_topics
+    from horizon.assistant.assistant import load_guides, load_help_topics
 
-    titles = {topic["title"] for topic in load_help_topics()}
+    titles = {topic["title"] for topic in load_help_topics() + load_guides()}
     for intent in INTENTS:
         if intent.help_topic:
             assert intent.help_topic in titles, intent.help_topic
@@ -341,6 +341,16 @@ REWORDINGS = {
         "what does sudo mean",
         "why does it keep asking for my password when I install",
         "what is the sudo admin prompt",
+    ],
+    "getting_started": [
+        "how do I get started with everstead",
+        "is there a guide for beginners",
+        "where's the user manual",
+    ],
+    "faq": [
+        "show me the faq",
+        "frequently asked questions please",
+        "common questions people ask",
     ],
 }
 

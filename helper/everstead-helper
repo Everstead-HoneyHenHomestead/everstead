@@ -956,7 +956,7 @@ def do_shield_turn_on():
     if not dns_works():
         point_dns_back()
         raise Result(False, SHIELD_FALLBACK_MESSAGE, FAILED, extra={"fell_back": True})
-    return Result(True, "Tracker Shield is on. Ads and trackers are blocked for every app on "
+    return Result(True, "Tracker Shield is on. Ads and trackers are blocked in your apps and browsers on "
                         "this PC.", DONE)
 
 

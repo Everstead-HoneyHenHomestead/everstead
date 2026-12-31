@@ -1,5 +1,30 @@
 # Everstead release notes
 
+## 0.6.52 (Dec 30, 2026): setup guide corrections
+
+- **Installing in the Terminal:** the guide gives the full command with the version, ready to copy (the Tab-key way failed on a real PC with "E: Unsupported file"). It says the number must match your file, and what that error means. A test checks that the command names the version being built.
+- The harmless "unsandboxed" note ends in "Permission denied"; the guide now says so.
+- **About** is at Settings → System → About on Zorin OS 18 and Ubuntu 24.04.
+- **Checking Tracker Shield in a browser:** short numbered steps in the guide and in Help (make sure it's on, restart the browser, visit doubleclick.net, get past an ad blocker's own page, then check the shield before the browser's secure DNS). Addresses to type for the secure DNS setting in Firefox, LibreWolf, Chrome and Brave.
+
+## 0.6.51 (Dec 30, 2026): clearer setup guide and FAQ
+
+- **Installing:** the Terminal command works for any version (type `sudo apt install ./everstead`, then press Tab). The guide explains the "[Y/n]" question, the harmless "unsandboxed" note, and how to tell it worked. Double-click install is marked as checked on Zorin OS only.
+- **What you need:** how to check your system's version and processor, and the Ubuntu 26.04 note.
+- **Restore points:** each Timeshift setup screen, with a safe choice for each.
+- **Plain words:** Flathub, Snap, Secure Boot and the Ctrl+Alt+Del change are explained where they first appear. The Quit path is the real one (Settings → Starting and closing → Quit Everstead).
+- **Tracker Shield** stays off after turning itself off, until you turn it back on; the guide and FAQ now say so.
+- **FAQ:** "Safety features stay free."
+- **Tracker Shield no longer claims "every app and browser".** A browser using its own secure DNS goes around it. The guide, the FAQ, Help and the Tracker Shield page now say so and show how to check (type doubleclick.net with the shield on).
+
+## 0.6.50 (Dec 30, 2026): setup guide and FAQ
+
+- **Getting started with Everstead**, a step-by-step guide for people coming from Windows: what you need, downloading, installing, the first start, restore points, the optional extras (Passwords, Brave autofill, Tracker Shield: what each changes and how to undo it), updating, quitting and uninstalling.
+- **Everstead FAQ**: short answers to the questions people ask most.
+- Both are in Help (the new "Getting started guide" and "FAQ" buttons, and searchable), on Home (type "getting started" or "faq"), and at the end of the welcome. They're the same text as docs/SETUP_GUIDE.md and docs/FAQ.md.
+- Help topics brought up to date: the tiles on Home, the one thing that happens by itself, dismissing Health reminders, and skipping restore points.
+- The Tracker Shield approval card no longer says browsers will show "managed by your organization": this version doesn't change browser settings.
+
 ## 0.6.49 (Dec 30, 2026): beta feedback
 
 - **No keyring prompt at start:** Everstead only looks for old Horizon keys when old Horizon files are there, never creates a keyring at start, and remembers when nothing was found.
