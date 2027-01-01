@@ -73,6 +73,10 @@ If Tracker Shield was on, it's turned off as Everstead is removed. Left behind: 
 
 Ubuntu 24.04-family systems on a 64-bit Intel or AMD PC: Zorin OS 18, Linux Mint 22, Ubuntu 24.04 and Pop!_OS. So far only Zorin OS 18 has been tested by hand, including installing by double-clicking the file. The others should work, and reports are welcome. If double-clicking doesn't install it on your system, the guide shows a Terminal way. On Ubuntu 26.04, Everstead runs, but the box on Home understands unusual wording less well.
 
+## Is Everstead available in other languages?
+
+Not yet. Everstead is in English only for now, including what you type in the box on Home. There's no date for other languages, and we can't promise any yet. If you'd like Everstead in your language, tell us which one: see "How do I report a problem?" below.
+
 ## Is it free, and what is Pro?
 
 Everstead is free, open-source software under the GNU General Public License, version 3 or later. You can use it, share it and read its code. There are no ads and no account.

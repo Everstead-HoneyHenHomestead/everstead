@@ -187,7 +187,7 @@ class NotificationManager(QObject):
     @Slot(str, str, result=int)
     def record(self, message, notification_type="info"):
         """Add a notification to history only, without a popup: for results the
-        page already shows itself, such as a cancelled action on Health (0.6.42)."""
+        page already shows itself, such as a canceled action on Health (0.6.42)."""
         return self._post(message, notification_type, popup=False)
 
     def _post(self, message, notification_type, popup):

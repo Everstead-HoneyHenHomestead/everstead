@@ -1,4 +1,4 @@
-"""Linux words in plain English, for "what does sudo mean", "what is a distro",
+"""Linux words in plain language, for "what does sudo mean", "what is a distro",
 "what's flatpak" (0.6.27). A fixed list: a question about one of these words
 gets its answer, and never falls through to "not sure". Nothing is run.
 

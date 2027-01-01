@@ -45,13 +45,13 @@ class HistoryEntry:
         }
 
 
-STATUS_WORDS = {"done": "Done", "failed": "Didn't work", "cancelled": "Cancelled"}
+STATUS_WORDS = {"done": "Done", "failed": "Didn't work", "cancelled": "Canceled"}
 RECENT_CHANGES = 5
 
 
 def recent_changes(entries, limit: int = RECENT_CHANGES) -> list[dict]:
     """The rows "what did Everstead change" shows: newest first, each with its
-    plain-English message (for example "… No answer about whether it came back.")."""
+    plain-language message (for example "… No answer about whether it came back.")."""
     rows = []
     for entry in list(entries)[: max(limit, 0)]:
         rows.append({

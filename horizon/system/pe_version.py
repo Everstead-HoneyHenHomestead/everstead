@@ -3,7 +3,7 @@
 
 A Windows program (.exe) usually carries a "version resource": the product
 name, the company and a description, as shown in Windows' Properties →
-Details. Everstead reads it to recognise the program ("Notepad++, by Don Ho").
+Details. Everstead reads it to recognize the program ("Notepad++, by Don Ho").
 
 This is plain, bounded, read-only parsing of the file's bytes (the PE
 format): the file is opened for reading only, never executed, never loaded
@@ -11,7 +11,7 @@ as a library, and every offset is checked before it's used. A damaged or
 unusual file simply gives no information.
 
 .msi installers are a different format (a compound document). Everstead
-recognises them by their first bytes and their file name only.
+recognizes them by their first bytes and their file name only.
 """
 
 from __future__ import annotations

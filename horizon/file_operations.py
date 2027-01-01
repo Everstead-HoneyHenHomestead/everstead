@@ -46,7 +46,7 @@ CUT = "cut"
 
 
 class Refused(Exception):
-    """An action Everstead won't do, with a plain-English reason."""
+    """An action Everstead won't do, with a plain-language reason."""
 
 
 class Cancelled(Exception):
@@ -221,7 +221,7 @@ def trash(
 ) -> tuple[list[Path], list[str]]:
     """Move items to the Trash with `gio trash`. Never deletes for good.
 
-    Returns (trashed items, problems in plain English).
+    Returns (trashed items, problems in plain language).
     """
     gio = which("gio")
     if not gio:

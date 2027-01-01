@@ -115,7 +115,7 @@ Page {
                 strong: true
                 onClicked: helpPage.pageStack.push(errorExplainerComponent)
 
-                ToolTip.text: "Paste an error message and Everstead explains it in plain English"
+                ToolTip.text: "Paste an error message and Everstead explains it in plain language"
                 ToolTip.visible: hovered
                 ToolTip.delay: 500
             }

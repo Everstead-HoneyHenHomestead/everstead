@@ -5,7 +5,7 @@ import QtQuick.Layouts
 
 // Recent problems (last 24 hours), grouped: used on Health and on the
 // Explain an error page. Data comes from errorExplainer.recent; this only
-// shows it. "Explain" asks the page to show the plain-English reading.
+// shows it. "Explain" asks the page to show the plain-language reading.
 Rectangle {
     id: list
 

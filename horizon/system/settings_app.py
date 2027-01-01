@@ -9,7 +9,7 @@ The running copy switches panel and asks for its window to be brought to
 the front. On Wayland, GNOME only allows that with an "activation token"
 from the app the user clicked in, and Everstead (a Qt app) has no way to
 pass one. So the request is quietly turned down: the window stays hidden
-behind Everstead, minimised or on another workspace, and nothing seems to
+behind Everstead, minimized or on another workspace, and nothing seems to
 happen. A newly started Settings window *is* brought to the front.
 
 So when Settings is already running, Everstead first asks it to quit through

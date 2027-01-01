@@ -70,7 +70,7 @@ class ProcessInfo:
 
 @dataclass(frozen=True)
 class AppIdentity:
-    """How to recognise one app's processes, read from its launcher."""
+    """How to recognize one app's processes, read from its launcher."""
 
     desktop_id: str                       # without ".desktop"
     program: str = ""                     # basename of the Exec program, "" if shared

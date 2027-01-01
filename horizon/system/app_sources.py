@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Where an installed app came from, in plain English.
+"""Where an installed app came from, in plain language.
 
 Worked out from where its desktop file lives (and, for Windows programs,
 how it starts). No package tool is run. These folders are the usual ones on

@@ -417,7 +417,7 @@ def scan(run: Callable = default_run, which: Callable = shutil.which,
 
 @dataclass
 class Finding:
-    """One thing found, in plain English, with the fix (if Everstead has one)."""
+    """One thing found, in plain language, with the fix (if Everstead has one)."""
     id: str
     severity: str                      # "problem", "note" or "ok"
     title: str

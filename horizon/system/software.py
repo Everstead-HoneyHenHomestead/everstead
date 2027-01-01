@@ -58,7 +58,7 @@ REMOTE_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
 
 
 class ToolError(Exception):
-    """A tool is missing, timed out or failed. The message is plain English."""
+    """A tool is missing, timed out or failed. The message is plain language."""
 
 
 @dataclass
@@ -458,7 +458,7 @@ def snapd_remove(name: str, delete_data: bool, socket_path: str = SNAPD_SOCKET,
     """Remove a Snap through snapd (it asks for a password in its own window).
 
     Without delete_data ("purge"), snapd keeps a snapshot of the app's data.
-    Raises ToolError (message "Cancelled" if the password window was closed).
+    Raises ToolError (message "Canceled" if the password window was closed).
     """
     if not SNAP_NAME.match(name or ""):
         raise ToolError("That isn't an app Everstead knows.")
@@ -467,7 +467,7 @@ def snapd_remove(name: str, delete_data: bool, socket_path: str = SNAPD_SOCKET,
     if reply.get("type") == "error":
         result = reply.get("result") or {}
         if result.get("kind") in ("auth-cancelled", "login-required") or reply.get("status-code") in (401, 403):
-            raise ToolError("Cancelled")
+            raise ToolError("Canceled")
         raise ToolError(str(result.get("message") or "The Snap service refused."))
     change = str(reply.get("change", ""))
     if not change.isdigit():

@@ -6,7 +6,7 @@ import QtQuick.Layouts
 // The right-click menu for apps: Open, Add to desktop, Show details, and
 // Uninstall for Flatpak, Snap and apt apps (through the approval card, with
 // "Also remove its settings and data" unticked). Python refuses apps the
-// system needs, with the reason. ("Add to Home favourites" comes later.)
+// system needs, with the reason. ("Add to Home favorites" comes later.)
 // Steam games open through Steam (no Add to desktop). Windows programs'
 // shortcuts can carry a note (app.note): the program is missing, or the
 // launcher "Works best through Steam", with Open Steam and its Steam entry.

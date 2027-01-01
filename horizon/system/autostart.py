@@ -100,7 +100,7 @@ def is_enabled(environ: Mapping[str, str] | None = None) -> bool:
 
 def enable(icon: Path, command: Sequence[str] | None = None,
            environ: Mapping[str, str] | None = None) -> str:
-    """Write the entry. Returns "" or a plain-English problem."""
+    """Write the entry. Returns "" or a plain-language problem."""
     path = entry_path(environ)
     if (path.exists() or path.is_symlink()) and not is_ours(path):
         return ("There's already a start-up entry called everstead.desktop that Everstead didn't make, "

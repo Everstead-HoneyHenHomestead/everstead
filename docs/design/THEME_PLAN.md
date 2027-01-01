@@ -27,42 +27,48 @@ veil colour is the theme's `background` colour.
 
 ## Light colours (`ThemeManager.THEMES["Light"]`)
 
+0.6.54 (Jan 1, 2027): Light follows Zorin OS 18's own theme (ZorinBlue-Light:
+window `#eaf0f6`, cards white, text `#123354`, sidebars `#dae2ea` / `#e2e9f0`, Zorin's
+blue), adjusted for readability: captions, links, the accent and control borders are
+darker shades, so all text is at least 4.5:1 and controls at least 3:1, with the
+picture on and off. `good`, `warning` and `danger` stay as they were. New `chosen` /
+`chosenText`: chosen choice buttons (Settings, Home's strong chips), solid blue with
+white text, apart from `selection` (selected rows, highlighted text), so tick boxes and
+focus rings on a selected row stay visible. Preview: `docs/zorin-colors-preview/`.
+
 | Name | Colour |
 |---|---|
-| `background` | `#b3c3d8` |
+| `background` | `#eaf0f6` |
 | `surface` | `#ffffff` |
-| `surfaceHover` | `#eef3f9` |
-| `text` | `#0f1a29` |
-| `textStrong` | `#14263d` |
-| `muted` | `#2f3c4b` (was `#384859`, darkened for contrast) |
-| `secondary` | `#2e3c4d` (was `#3d4f65`, darkened for contrast) |
-| `accent` | `#1f5793` |
-| `accentStrong` | `#143c69` (was `#17467a`, darkened for contrast) |
-| `border` | `#c3d2e3` |
-| `borderStrong` | `#8099b6` |
-| `focus` | `#5687c0` |
-| `selection` | `#a6c3e6` |
-| `selectionText` | `#0f1a29` |
-| `subtle` | `#cddcee` |
-| `subtleAlt` | `#cfdbeb` |
-| `panel` | `#dde6f1` |
-| `panelBorder` | `#c9d7e8` |
-| `rowHover` | `#e2ebf6` |
-| `rowSelected` | `#cddcef` |
-| `divider` | `#cfdae7` |
-| `input` | `#e3ebf5` |
+| `surfaceHover` | `#f6f7f8` |
+| `text` | `#123354` |
+| `textStrong` | `#123354` |
+| `muted` | `#3d5873` |
+| `secondary` | `#3d5873` |
+| `accent` | `#085c86` |
+| `accentStrong` | `#064564` |
+| `border` | `#dbe0e5` |
+| `borderStrong` | `#94a3b2` |
+| `focus` | `#085c86` |
+| `selection` | `#b9e4fa` |
+| `selectionText` | `#123354` |
+| `subtle` | `#dae2ea` |
+| `subtleAlt` | `#e2e9f0` |
+| `panel` | `#dae2ea` |
+| `panelBorder` | `#dbe0e5` |
+| `rowHover` | `#f6f7f8` |
+| `rowSelected` | `#c4e9fb` |
+| `divider` | `#edf0f2` |
+| `input` | `#eceff1` |
 | `good` | `#24603b` |
 | `warning` | `#7a500c` |
 | `danger` | `#a33636` |
-| `controlBorder` | `#4b607a` (tick boxes, radio buttons, switches: Dec 14) |
-| `controlFill` | `#1f5793` |
+| `controlBorder` | `#3d5873` |
+| `controlFill` | `#085c86` |
 | `controlTick` | `#ffffff` |
-| `focusRing` | `#143c69` |
-
-`muted` and `secondary` were darkened so the small grey text under page titles stays
-readable on the darker page. While building, `muted`, `secondary` and `accentStrong`
-were darkened a little more: with the picture on, the 0.86 veil over the darkest part
-of the picture made them fall just short of 4.5:1.
+| `focusRing` | `#064564` |
+| `chosen` | `#085c86` |
+| `chosenText` | `#ffffff` |
 
 ## Dark colours (`ThemeManager.THEMES["Dark"]`)
 
@@ -97,6 +103,11 @@ of the picture made them fall just short of 4.5:1.
 | `controlFill` | `#8fb4e0` |
 | `controlTick` | `#14263d` |
 | `focusRing` | `#cfe2f8` |
+| `chosen` | `#35527a` |
+| `chosenText` | `#f2f6fb` |
+
+0.6.54: `chosen` / `chosenText` are the same as `selection` / `selectionText`, so Dark
+looks exactly as before.
 
 While building, `muted`, `good`, `warning` and `danger` were lightened a little, same
 hue: on a hovered card on Home, over the brightest part of the picture, they fell just

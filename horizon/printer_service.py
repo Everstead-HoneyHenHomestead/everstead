@@ -93,7 +93,7 @@ CARDS = {
     "clear_jobs": ("low", "Clear the waiting print jobs",
                    "Cancels every print job waiting for {label}, so the printer can start fresh. "
                    "You'll need to print those documents again.",
-                   "Cancelled print jobs can't be brought back: print the documents again.", "A few seconds"),
+                   "Canceled print jobs can't be brought back: print the documents again.", "A few seconds"),
     "setup_driverless": ("medium", "Set up {label} without a separate driver",
                          "Sets up {label} again using the way of printing built into the printer itself "
                          "(no separate driver needed), and makes it your main printer.",

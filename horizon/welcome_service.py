@@ -23,7 +23,7 @@ NOTE_TEXT = ("New in Everstead: a short welcome and a quick tour. Open them any 
 TOUR = (
     {"title": "Ask in plain words", "symbol": "⌕",
      "text": "Type what you want in the bar on Home: “free up space”, “why is my PC slow”, "
-             "“open Downloads”. Everstead answers in plain English and offers what it can do."},
+             "“open Downloads”. Everstead answers in plain language and offers what it can do."},
     {"title": "Your tiles", "symbol": "▦",
      "text": "Health, Applications, My Files, Devices, Passwords, Privacy, Settings and Help are "
              "always one click away on Home, even while an answer is open."},
@@ -36,13 +36,13 @@ TOUR = (
      "text": "Every change Everstead makes is listed under “What Everstead changed” on Health, with "
              "how to undo it where that's possible."},
     {"title": "Help is always here", "symbol": "?",
-     "text": "Everstead Help explains things in plain English, and “Explain an error” turns a "
+     "text": "Everstead Help explains things in plain language, and “Explain an error” turns a "
              "confusing message into what it means and what to do."},
 )
 
 MODES = (
     {"id": "simple", "title": "Explain and ask first",
-     "text": "Plain-English answers and approval cards. Best for most people."},
+     "text": "Plain-language answers and approval cards. Best for most people."},
     {"id": "preview", "title": "Explain, and show me the details",
      "text": "Also shows exactly what each change will run, before you approve it."},
     {"id": "advanced", "title": "I know Linux",

@@ -4,6 +4,7 @@ watch, the processor temperature with context, and the distro-specific parts
 (idle monitors per desktop). Pretend /proc and /sys trees only; no display."""
 
 import os
+import re
 from pathlib import Path
 
 import pytest
@@ -322,7 +323,13 @@ def test_busy_apps_card():
     watch.feed({"Chrome": 20, "blender": 5}, IDLE, 0)
     calm = checks.assess_busy_apps(watch)
     assert calm.status is Status.OK and calm.title == "What's making my PC work hard?"
-    assert calm.summary == "Nothing is keeping your processor busy in the background."
+    # 0.6.54 (Dec 31): never "nothing is keeping it busy" while the details name
+    # a busy app; says when it alerts, and links to Settings → Health.
+    assert calm.summary == ("Nothing is working your PC hard right now. "
+                            "Everstead alerts you when an app stays busy while you're away from the PC, "
+                            "or for 15 minutes in a row while you're using it. "
+                            "To change when it alerts, go to Settings → Health.")
+    assert "Nothing is keeping" not in calm.summary and calm.page == "settings:health"
     assert "Chrome: less than half a processor core" in calm.details and "blender" not in calm.details
     run(watch, 3, {"Chrome": 200}, start=60)
     busy = checks.assess_busy_apps(watch)
@@ -330,7 +337,62 @@ def test_busy_apps_card():
     assert busy.page == "help:Finding a busy browser tab"
     watch.set_sensitivity("off")
     off = checks.assess_busy_apps(watch)
-    assert off.status is Status.OK and "Settings → Health" in off.summary
+    assert off.status is Status.OK and "Settings → Health" in off.summary and off.page == "settings:health"
+
+
+def test_busy_apps_card_with_nothing_busy():
+    watch = BusyWatch()
+    watch.feed({"Chrome": 3}, IDLE, 0)
+    calm = checks.assess_busy_apps(watch)
+    assert calm.summary.startswith("Nothing is working your PC hard right now. Everstead alerts you")
+    assert calm.details == "No app was busy in the last check."
+
+
+@pytest.mark.parametrize("sensitivity, percent, named", [
+    ("normal", 149, False), ("normal", 150, True),      # 1½ cores
+    ("low", 199, False), ("low", 200, True),            # 2 cores
+    ("high", 99, False), ("high", 100, True),           # 1 core
+])
+def test_busy_apps_card_names_only_a_really_busy_app(sensitivity, percent, named):
+    # 0.6.54: a hand test showed "Busiest right now: editors_helper, using less than half
+    # a processor core", which would worry a newcomer. Small users stay in Show details.
+    watch = BusyWatch()
+    watch.set_sensitivity(sensitivity)
+    watch.feed({"editors_helper": percent}, IDLE, 0)
+    card = checks.assess_busy_apps(watch)
+    assert card.status is Status.OK
+    assert card.summary.startswith("Busiest right now: editors_helper") is named
+    assert card.summary.startswith("Nothing is working your PC hard right now.") is not named
+    assert "editors_helper" in card.details                          # always in Show details
+
+
+def test_busy_apps_card_while_off_names_no_app():
+    watch = BusyWatch()
+    watch.feed({"Chrome": 160}, IDLE, 0)
+    watch.set_sensitivity("off")
+    card = checks.assess_busy_apps(watch)
+    assert "turn it on in Settings → Health" in card.summary and "Chrome" not in card.summary
+
+
+def test_settings_health_says_what_the_card_says():
+    # 0.6.54: Settings said "for several minutes while you're not using the PC".
+    from horizon.busy_watch import LONG_CHECKS
+    qml = (Path(__file__).resolve().parents[1] / "qml" / "SettingsPage.qml").read_text(encoding="utf-8")
+    start = qml.index('text: "Background app watch:')
+    text = "".join(re.findall(r'"([^"]*)"', qml[start:qml.index("\n\n", start)]))
+    assert ("stays busy while you're away from the PC, or for "
+            f"{LONG_CHECKS} minutes in a row while you're using it.") in text
+    watch = BusyWatch()
+    watch.feed({}, IDLE, 0)
+    assert ("stays busy while you're away from the PC, or for "
+            f"{LONG_CHECKS} minutes in a row while you're using it.") in checks.assess_busy_apps(watch).summary
+
+
+def test_busy_apps_card_without_idle_time():
+    watch = BusyWatch()
+    watch.feed({"Chrome": 3}, None, 0)
+    calm = checks.assess_busy_apps(watch)
+    assert "away from the PC" not in calm.summary and "stays busy for several minutes" in calm.summary
 
 
 def test_busy_apps_is_a_health_check():

@@ -5,7 +5,7 @@ tests/test_error_explainer_page.py:
 1. Home: paste a multi-line error into the command bar -> the hint, then
    Enter opens "Explain an error" with Everstead's reading (bar cleared).
 2. "Copy for a help forum": the preview dialog, then Copy.
-3. An unknown message: "I don't recognise this one".
+3. An unknown message: "I don't recognize this one".
 4. "what went wrong?" in the command bar: recent problems in the answer,
    and Explain on one of them.
 5. Health shows Recent problems; Help has "Explain an error…".

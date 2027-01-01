@@ -29,37 +29,41 @@ class ThemeManager(QObject):
 
     THEMES = {
         "Light": {
-            "background": "#b3c3d8",
+            "background": "#eaf0f6",
             "surface": "#ffffff",
-            "surfaceHover": "#eef3f9",
-            "text": "#0f1a29",
-            "textStrong": "#14263d",
-            "muted": "#2f3c4b",
-            "secondary": "#2e3c4d",
-            "accent": "#1f5793",
-            "accentStrong": "#143c69",
-            "border": "#c3d2e3",
-            "borderStrong": "#8099b6",
-            "focus": "#5687c0",
-            "selection": "#a6c3e6",
-            "selectionText": "#0f1a29",
-            "subtle": "#cddcee",
-            "subtleAlt": "#cfdbeb",
-            "panel": "#dde6f1",
-            "panelBorder": "#c9d7e8",
-            "rowHover": "#e2ebf6",
-            "rowSelected": "#cddcef",
-            "divider": "#cfdae7",
-            "input": "#e3ebf5",
+            "surfaceHover": "#f6f7f8",
+            "text": "#123354",
+            "textStrong": "#123354",
+            "muted": "#3d5873",
+            "secondary": "#3d5873",
+            "accent": "#085c86",
+            "accentStrong": "#064564",
+            "border": "#dbe0e5",
+            "borderStrong": "#94a3b2",
+            "focus": "#085c86",
+            "selection": "#b9e4fa",
+            "selectionText": "#123354",
+            "subtle": "#dae2ea",
+            "subtleAlt": "#e2e9f0",
+            "panel": "#dae2ea",
+            "panelBorder": "#dbe0e5",
+            "rowHover": "#f6f7f8",
+            "rowSelected": "#c4e9fb",
+            "divider": "#edf0f2",
+            "input": "#eceff1",
             "good": "#24603b",
             "warning": "#7a500c",
             "danger": "#a33636",
             # Tick boxes, radio buttons and switches (qml/HorizonStyle): at least 3:1
             # against every background they sit on (WCAG 1.4.11; tests/test_control_style.py).
-            "controlBorder": "#4b607a",
-            "controlFill": "#1f5793",
+            "controlBorder": "#3d5873",
+            "controlFill": "#085c86",
             "controlTick": "#ffffff",
-            "focusRing": "#143c69",
+            "focusRing": "#064564",
+            # Chosen choice buttons (Settings, Home's strong chips), apart from
+            # selected rows and highlighted text, so tick boxes stay visible (0.6.54).
+            "chosen": "#085c86",
+            "chosenText": "#ffffff",
         },
         "Dark": {
             "background": "#1c2330",
@@ -91,6 +95,9 @@ class ThemeManager(QObject):
             "controlFill": "#8fb4e0",
             "controlTick": "#14263d",
             "focusRing": "#cfe2f8",
+            # Same as "selection": Dark looks exactly as before 0.6.54.
+            "chosen": "#35527a",
+            "chosenText": "#f2f6fb",
         },
     }
 
@@ -271,6 +278,14 @@ class ThemeManager(QObject):
         return self._color("focusRing")
 
     @Property(str, notify=themeChanged)
+    def chosen(self):
+        return self._color("chosen")
+
+    @Property(str, notify=themeChanged)
+    def chosenText(self):
+        return self._color("chosenText")
+
+    @Property(str, notify=themeChanged)
     def selection(self):
         return self._color("selection")
 
@@ -326,7 +341,7 @@ class ThemeManager(QObject):
 
     @Property(bool, notify=sceneryEnabledChanged)
     def sceneryEnabled(self):
-        """The user's choice: show a background picture (On) or plain colours (Off)."""
+        """The user's choice: show a background picture (On) or plain colors (Off)."""
         return self._scenery_enabled
 
     @Property(bool, notify=themeChanged)

@@ -42,7 +42,7 @@ Button {
         font.pixelSize: 14
         font.weight: chip.strong ? Font.DemiBold : Font.Normal
         color: !chip.enabled ? horizonTheme.muted
-            : chip.strong ? horizonTheme.selectionText : horizonTheme.textStrong
+            : chip.strong ? horizonTheme.chosenText : horizonTheme.textStrong
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
         leftPadding: 8
@@ -53,7 +53,7 @@ Button {
     background: Rectangle {
         radius: height / 2
         color: !chip.enabled ? horizonTheme.subtleAlt
-            : chip.strong ? horizonTheme.selection
+            : chip.strong ? horizonTheme.chosen
             : chip.hovered ? horizonTheme.subtle : horizonTheme.surface
         border.color: chip.activeFocus ? horizonTheme.focus
             : chip.strong ? horizonTheme.borderStrong : horizonTheme.border

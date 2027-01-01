@@ -624,5 +624,5 @@ def test_recent_changes_rows():
                for i, r in enumerate(["done", "failed", "cancelled", "odd", "done", "done"])]
     rows = recent_changes(entries)
     assert len(rows) == 5
-    assert [r["status"] for r in rows[:4]] == ["Done", "Didn't work", "Cancelled", "Didn't work"]
+    assert [r["status"] for r in rows[:4]] == ["Done", "Didn't work", "Canceled", "Didn't work"]
     assert rows[0] == {"title": "T0", "status": "Done", "message": "m0", "time": 0.0, "actionId": "a"}

@@ -343,7 +343,7 @@ class FileActions(QObject):
         count = len(result.pasted)
         thing = "item" if count == 1 else "items"
         if result.cancelled:
-            message = f"Stopped. {count} {thing} finished before you cancelled; the unfinished one was removed."
+            message = f"Stopped. {count} {thing} finished before you canceled; the unfinished one was removed."
             ok = True
         elif result.problems:
             message = " ".join(result.problems)

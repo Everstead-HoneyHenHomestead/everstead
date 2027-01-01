@@ -24,7 +24,7 @@ Safety rules (do not loosen them):
 - "Remove software nobody uses any more" makes a Timeshift restore point
   first and changes nothing if that fails.
 
-Output: plain-English lines starting with "progress: ", the commands' own
+Output: plain-language lines starting with "progress: ", the commands' own
 output (indented), and finally ONE JSON line:
   {"ok": true|false, "message": "...", "code": N, "restore_point": true|false}
 
@@ -242,7 +242,7 @@ def apt_lock_error(output):
 
 
 # ----------------------------------------------------------------------
-# Plain-English summaries
+# Plain-language summaries
 # ----------------------------------------------------------------------
 
 

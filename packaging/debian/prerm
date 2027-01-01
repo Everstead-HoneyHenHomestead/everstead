@@ -6,7 +6,7 @@ set -e
 # policies, and dnscrypt-proxy switched off if Everstead installed it.
 # Restore points, the vault and everyone's own files are never touched.
 if [ "$1" = "remove" ] && [ -x /usr/libexec/everstead/everstead-helper ]; then
-    # The helper ends with one JSON line; show its plain-English message.
+    # The helper ends with one JSON line; show its plain-language message.
     env -u PKEXEC_UID /usr/libexec/everstead/everstead-helper package_cleanup \
         | sed -n 's/^{.*"message": "\([^"]*\)".*/Everstead: \1/p' || true
 fi

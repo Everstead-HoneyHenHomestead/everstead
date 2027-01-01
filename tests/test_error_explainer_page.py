@@ -52,7 +52,7 @@ def test_copy_for_a_help_forum_shows_then_copies_the_cleaned_text(run):
 
 
 def test_unknown_message_is_honest(run):
-    assert run["steps"]["unknown"] == {"title": "I don't recognise this one", "seriousness": "Not sure"}
+    assert run["steps"]["unknown"] == {"title": "I don't recognize this one", "seriousness": "Not sure"}
     assert run["steps"]["explainer forgot"]           # leaving the page forgets the text
 
 

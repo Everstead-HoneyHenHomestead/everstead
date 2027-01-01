@@ -227,7 +227,7 @@ def explain_failure(output: str) -> str:
     if "battery" in low:
         return "The battery is too low to update firmware safely. Charge it, then try again."
     if "not authorized" in low or "dismissed" in low or "cancel" in low:
-        return "The update was cancelled, so nothing was changed."
+        return "The update was canceled, so nothing was changed."
     if any(text in low for text in ("resolve", "network", "connection", "timed out", "download")):
         return "Couldn't download the firmware: check your internet connection, then try again."
     return "The firmware update didn't finish. Try again later, or ask the device's maker for help."

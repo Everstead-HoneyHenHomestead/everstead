@@ -11,7 +11,7 @@ there isn't one, it says the maker provides it on its website; Everstead
 never downloads drivers from websites itself.
 
 The package names are the same on Ubuntu, Zorin, Linux Mint and Pop!_OS.
-Nothing here is specific to one printer: makers are recognised from the USB
+Nothing here is specific to one printer: makers are recognized from the USB
 vendor id or the printer's name.
 """
 

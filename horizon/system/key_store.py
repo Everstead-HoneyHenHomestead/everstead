@@ -14,7 +14,7 @@ NO_KEYRING = "This computer's keyring isn't available, so Everstead couldn't use
 
 
 class KeyringError(RuntimeError):
-    """Plain-English reason the keyring couldn't be used."""
+    """Plain-language reason the keyring couldn't be used."""
 
 
 class SecretServiceStore:

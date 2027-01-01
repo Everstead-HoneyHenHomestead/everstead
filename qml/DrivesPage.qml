@@ -994,7 +994,7 @@ Page {
         onCancelled: function(actionId) {
             driveService.cancelFormat(drivesPage.formatToken)
             drivesPage.formatToken = ""
-            notificationManager.show("Cancelled. Nothing was changed.", "info")
+            notificationManager.show("Canceled. Nothing was changed.", "info")
         }
     }
 

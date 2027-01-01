@@ -265,7 +265,7 @@ def test_unknown_errors_get_an_honest_answer(line):
     assert ep.match_line(line, PATTERNS) is None
     result = ep.explain(line, PATTERNS, "zorin")
     assert result["known"] is False and result["id"] == ""
-    assert result["title"] == "I don't recognise this one"
+    assert result["title"] == "I don't recognize this one"
     assert "won't guess" in result["explanation"]
     assert result["seriousnessText"] == "Not sure"
     assert any("restart" in step.lower() or "open it again" in step for step in result["steps"])
@@ -510,7 +510,7 @@ def test_forum_text_has_a_short_header():
     assert lines[2] == "Everstead's reading: A drive had trouble talking to your PC (Needs attention)"
     assert lines[4] == "HOSTNAME kernel: ata3.00: status: { DRDY }"
     unknown = fc.header({"distro": "Linux Mint 22", "desktop": "Cinnamon", "session": "x11"}, ep.unknown("linuxmint"))
-    assert "Everstead's reading: I don't recognise this one" in unknown and "(X11)" in unknown
+    assert "Everstead's reading: I don't recognize this one" in unknown and "(X11)" in unknown
 
 
 def test_personal_details_come_from_this_computer():

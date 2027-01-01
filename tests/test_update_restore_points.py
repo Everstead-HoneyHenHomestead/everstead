@@ -246,7 +246,7 @@ def test_a_failed_restore_point_installs_nothing_and_offers_a_choice(tmp_path):
 
 def test_cancelling_the_password_installs_nothing(tmp_path):
     launched = []
-    ctx = context(tmp_path, lambda a, r: (ActionOutcome("cancelled", "You cancelled."), False),
+    ctx = context(tmp_path, lambda a, r: (ActionOutcome("cancelled", "You canceled."), False),
                   launched=launched)
     outcome = local.install_updates(ctx, print, no_stop())
     assert outcome.status == "cancelled" and outcome.next_action == "" and launched == []

@@ -2,7 +2,7 @@
 Type=Application
 Name=Everstead
 GenericName=Computer helper
-Comment=Look after your computer in plain English
+Comment=Look after your computer in plain language
 Exec=everstead
 Icon=com.honeyhenhomestead.Everstead
 Terminal=false

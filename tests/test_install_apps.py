@@ -324,7 +324,7 @@ def test_installed_from_the_apps_list():
 
 
 # ----------------------------------------------------------------------
-# Permissions in plain English (decision 4a)
+# Permissions in plain language (decision 4a)
 # ----------------------------------------------------------------------
 
 
@@ -582,7 +582,7 @@ def test_snapd_remove_asks_snapd_with_password_window():
 
 def test_snapd_remove_cancelled_and_failed():
     snapd = FakeSnapd([{"type": "error", "status-code": 403, "result": {"kind": "auth-cancelled"}}])
-    with pytest.raises(sw.ToolError, match="Cancelled"):
+    with pytest.raises(sw.ToolError, match="Canceled"):
         sw.snapd_remove("spotify", True, connect=snapd)
     snapd = FakeSnapd([{"type": "async", "change": "7"},
                        {"result": {"ready": True, "status": "Error", "err": "snap is busy"}}])

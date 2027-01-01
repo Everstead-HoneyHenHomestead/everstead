@@ -106,7 +106,7 @@ class SendFileService(QObject):
     @Slot(str, result=str)
     def open(self, key: str) -> str:
         """Start LocalSend, Warp or the phone link by its fixed desktop id (from
-        the last check). Returns "" or a plain-English problem."""
+        the last check). Returns "" or a plain-language problem."""
         allowed = {sa.LOCALSEND.key, sa.WARP.key} | {app.key for app in sa.PHONE_LINKS}
         if key not in allowed:
             return "That app isn't one Everstead can open here."

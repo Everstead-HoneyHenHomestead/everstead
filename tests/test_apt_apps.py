@@ -866,7 +866,7 @@ def test_service_refusals_reach_the_card(qapp, tmp_path):
 
 @pytest.mark.parametrize("lines,code,cancelled,text", [
     ([{"error": {"code": "not-authorized", "details": ""}}, {"finished": "failed"}], 1, True, "password"),
-    ([{"finished": "cancelled"}], 1, True, "Cancelled"),
+    ([{"finished": "cancelled"}], 1, True, "Canceled"),
     ([{"error": {"code": "changed", "details": ""}}, {"finished": "refused"}], 4, False, "changed since"),
     ([{"error": {"code": "cannot-get-lock", "details": ""}}, {"finished": "failed"}], 1, False, "Another program"),
 ])

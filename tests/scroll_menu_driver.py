@@ -136,7 +136,15 @@ def drive(app):
     # in the free strip, never over the page.
     for name in PAGES:
         later(900, lambda name=name: ev(f"stack.push({name})"))
-        later(1400, lambda: scroll("bottom") if ev("root.pageFlickable !== null") else None)
+        # Wait for the page's scrolling area: some pages (Devices) only get one once
+        # their list fills in, found by Main.qml's once-a-second look (0.6.54: the
+        # test used to skip the scroll then, and failed about 4 runs in 10).
+        def scroll_when_ready(tries=10):
+            if ev("root.pageFlickable !== null"):
+                scroll("bottom")
+            elif tries > 0:
+                steps.insert(0, (600, lambda: scroll_when_ready(tries - 1)))
+        later(1400, scroll_when_ready)
 
         def record(name=name):
             report["pages"][name] = state()

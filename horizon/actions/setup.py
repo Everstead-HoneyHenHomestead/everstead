@@ -190,7 +190,7 @@ def read_setup_state(
 
 
 # ----------------------------------------------------------------------
-# Plain-English text for the approval card
+# Plain-language text for the approval card
 # ----------------------------------------------------------------------
 
 HELPER_TEXT = {

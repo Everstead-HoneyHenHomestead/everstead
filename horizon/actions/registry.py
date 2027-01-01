@@ -30,7 +30,7 @@ RISK_TEXT = {
 
 @dataclass(frozen=True)
 class Action:
-    """One change Everstead knows how to make, described in plain English."""
+    """One change Everstead knows how to make, described in plain language."""
 
     id: str
     title: str                 # "Empty the Trash" (also the Fix button label)

@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""ErrorExplainer: turns error messages into plain English (Phase 2).
+"""ErrorExplainer: turns error messages into plain language (Phase 2).
 
 - explain(text): a pasted message -> Everstead's reading (title, how serious,
   what it means, what to do, an action id / page / Settings panel where
-  Everstead can help), or the honest "I don't recognise this one".
+  Everstead can help), or the honest "I don't recognize this one".
 - refreshRecent(): "Recent problems" from the last 24 hours of the PC's
   own records (horizon/system/problem_logs.py), grouped and de-duplicated
   ("Battle.net crashed 3 times"), with known-harmless messages left out.

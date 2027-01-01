@@ -38,7 +38,7 @@ from horizon.system import software as sw
 
 
 def make_restore_point(report: Callable[[str], None]) -> tuple[bool, bool, str]:
-    """A Timeshift restore point through the root helper: (made, cancelled, message)."""
+    """A Timeshift restore point through the root helper: (made, canceled, message)."""
     from horizon.actions.runner import run_admin_via_helper
     outcome, _ = run_admin_via_helper("create_restore_point", report)
     return outcome.status == "done", outcome.status == "cancelled", outcome.message
@@ -533,11 +533,11 @@ class SoftwareService(QObject):
         except sw.ToolError as error:
             return {"ok": False, "message": f"Everstead couldn't install {plan.name}. {error}", "id": plan.app_id}
         if self._cancelled.is_set():
-            return {"ok": False, "cancelled": True, "message": "Cancelled. Nothing was installed.", "id": plan.app_id}
+            return {"ok": False, "cancelled": True, "message": "Canceled. Nothing was installed.", "id": plan.app_id}
         ok, output = self._stream(argv, sw.INSTALL, f"Downloading {plan.name}…")
         if self._cancelled.is_set():
             return {"ok": False, "cancelled": True,
-                    "message": f"Cancelled. {plan.name} wasn't installed.", "id": plan.app_id}
+                    "message": f"Canceled. {plan.name} wasn't installed.", "id": plan.app_id}
         if not ok:
             return {"ok": False, "id": plan.app_id,
                     "message": f"{plan.name} couldn't be installed. The system said: {output or 'no reason given'}"}
@@ -688,7 +688,7 @@ class SoftwareService(QObject):
             except sw.ToolError as error:
                 text = str(error)
                 if any(word in text.lower() for word in ("not authorized", "dismissed", "cancel")):
-                    result = {"ok": False, "message": f"Cancelled. {plan.name} is still installed."}
+                    result = {"ok": False, "message": f"Canceled. {plan.name} is still installed."}
                 else:
                     result = {"ok": False, "message": f"{plan.name} couldn't be uninstalled. The system said: {text}"}
             self._record("app_uninstall", "Uninstall an app", result,
@@ -828,7 +828,7 @@ class SoftwareService(QObject):
         if made:
             return None
         if cancelled:
-            return {"ok": False, "cancelled": True, "message": f"Cancelled. {name} wasn't changed."}
+            return {"ok": False, "cancelled": True, "message": f"Canceled. {name} wasn't changed."}
         return {"ok": False, "message": "Couldn't make a restore point, so nothing was changed. " + message}
 
     def _still_the_same(self, plan) -> dict[str, Any] | None:
@@ -849,7 +849,7 @@ class SoftwareService(QObject):
         return None
 
     def _run_packagekit(self, argv: list[str], verb: str, authorize: str = "unknown") -> dict[str, Any]:
-        """Run the PackageKit client, passing progress on. {"ok", "cancelled", "message"}.
+        """Run the PackageKit client, passing progress on. {"ok", "canceled", "message"}.
 
         The client says when it checks ("Checking everything is still the
         same…") and when it starts the change, which is when PackageKit asks
@@ -888,7 +888,7 @@ class SoftwareService(QObject):
         if finished == "cancelled" or code in ("transaction-cancelled", "not-authorized"):
             return {"ok": False, "cancelled": True,
                     "message": "You didn't give your password, so nothing was changed."
-                    if code == "not-authorized" else "Cancelled. Nothing was changed."}
+                    if code == "not-authorized" else "Canceled. Nothing was changed."}
         if process.returncode == pk.CHANGED:
             return {"ok": False, "message": pk.ERROR_TEXT["changed"]}
         return {"ok": False, "message": text or "Your system's software couldn't finish. Nothing may have changed."}
@@ -946,8 +946,8 @@ class SoftwareService(QObject):
                             result["message"] += " " + " ".join(problems)
                 elif not result.get("cancelled"):
                     result["message"] = f"{plan.name} couldn't be uninstalled. {result['message']}"
-                elif "Cancelled" in result["message"]:
-                    result["message"] = f"Cancelled. {plan.name} is still installed."
+                elif "Canceled" in result["message"]:
+                    result["message"] = f"Canceled. {plan.name} is still installed."
             self._record("app_uninstall", "Uninstall an app", result,
                          f"{plan.name} ({plan.package})"
                          + (", settings folders moved to the Trash." if delete_data and plan.folders

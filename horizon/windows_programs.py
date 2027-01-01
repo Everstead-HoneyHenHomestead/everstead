@@ -270,7 +270,7 @@ def steam_part(status: st.ProgramStatus | None, path: Path, name: str, home: Pat
     elif setup.shortcuts is None:
         reason = f"{which} hasn't been set up with your account yet. Open Steam and sign in, then add it yourself:"
     elif not status.readable:
-        reason = "Everstead didn't recognise Steam's list of games, so it won't change it. You can add it yourself:"
+        reason = "Everstead didn't recognize Steam's list of games, so it won't change it. You can add it yourself:"
     elif status.running:
         reason = ("Steam is open, and it rewrites its list of games when it closes, so Everstead won't change it now. "
                   "Close Steam (Steam menu › Exit) and press “Try again”, or add it yourself:")

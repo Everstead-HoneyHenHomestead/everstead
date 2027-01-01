@@ -3,7 +3,7 @@
 
 - `merge()`: one result per app across apt and Flathub (by AppStream id).
 - `recommend()`: the safest source (decision 2a).
-- `describe_permissions()`: what a Flatpak can access, in plain English, with
+- `describe_permissions()`: what a Flatpak can access, in plain language, with
   a warning for broad access (decision 4a).
 - `install_card()` / `uninstall_card()`: what the approval card says.
 - `uninstall_target()`: which installed apps Everstead may remove, and why not.
@@ -299,7 +299,7 @@ FOLDERS = {
 
 
 def describe_permissions(meta: dict[str, Any]) -> tuple[list[str], list[str]]:
-    """(what it can access, warnings for broad access), in plain English."""
+    """(what it can access, warnings for broad access), in plain language."""
     items: list[str] = []
     warnings: list[str] = []
 
@@ -581,7 +581,7 @@ def uninstall_argv(tools: sw.Tools, plan: UninstallPlan, delete_data: bool) -> l
 
 
 def run_uninstall(tools: sw.Tools, plan: UninstallPlan, delete_data: bool, snapd_remove=sw.snapd_remove) -> None:
-    """Uninstall. Raises sw.ToolError ("Cancelled" if the password window was closed)."""
+    """Uninstall. Raises sw.ToolError ("Canceled" if the password window was closed)."""
     if plan.kind == "snap":
         snapd_remove(plan.target, delete_data)
         return

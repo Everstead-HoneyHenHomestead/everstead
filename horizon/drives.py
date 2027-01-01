@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Drives in plain English, and the safe ways to use them (steps D1 and D2).
+"""Drives in plain language, and the safe ways to use them (steps D1 and D2).
 
 This module has no Qt and changes nothing by itself. It:
 
@@ -373,7 +373,7 @@ SHARED_STORAGE = frozenset({"LVM2_member", "linux_raid_member", "zfs_member", "b
 
 
 def format_refusal(drive: Drive, bases: Sequence[Path]) -> str:
-    """Why this drive can't be formatted, in plain English ("" if it can).
+    """Why this drive can't be formatted, in plain language ("" if it can).
 
     docs/design/DRIVES.md, "Format safety": only USB and other removable
     drives, never one the computer uses. A busy drive is refused when
@@ -589,7 +589,7 @@ def plain_error(error: UDisksError, doing: str) -> str:
     if error.name == "NotAuthorized":
         return f"Your computer didn't allow Everstead to {doing} this drive."
     if error.name == "Cancelled":
-        return "Cancelled. Nothing was changed."
+        return "Canceled. Nothing was changed."
     if error.name == "Gone":
         return "That drive isn't connected any more."
     return f"Everstead couldn't {doing} this drive. The system said: {error}"

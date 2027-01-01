@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Tests for application groups: desktop-file categories -> plain-English groups."""
+"""Tests for application groups: desktop-file categories -> plain-language groups."""
 
 from __future__ import annotations
 

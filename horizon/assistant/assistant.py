@@ -4,7 +4,7 @@
 A question goes to the provider (the phrase library) in the background.
 The answer is plain data for QML:
 - what Everstead says, and any steps to follow,
-- the Health checks to run (through HealthService) and a plain-English
+- the Health checks to run (through HealthService) and a plain-language
   summary of their results,
 - registered actions to offer. Each still opens an approval card through
   the ActionRunner; nothing here runs them,
@@ -265,7 +265,7 @@ def terminal_command(which: Callable[[str], Optional[str]] = shutil.which) -> li
 
 
 def explain(results: Sequence[dict]) -> str:
-    """One plain-English sentence about the checks the answer ran."""
+    """One plain-language sentence about the checks the answer ran."""
     if not results:
         return ""
     if any(r.get("checking") or r.get("status") == "checking" for r in results):
@@ -836,7 +836,7 @@ class AssistantService(QObject):
                 pass   # Everstead is closing.
 
     def _get_closest_status(self) -> str:
-        """For About: whether plain-language search is working, in plain English."""
+        """For About: whether plain-language search is working, in plain language."""
         closest = self._closest
         if closest is None:
             return "Plain-language search is off."
@@ -847,11 +847,11 @@ class AssistantService(QObject):
     closestStatus = Property(str, _get_closest_status, notify=closestChanged)
 
     def _get_closest_credit(self) -> str:
-        """For About and credits: the model, its makers and its licence."""
+        """For About and credits: the model, its makers and its license."""
         manifest = getattr(self._closest, "manifest", None) or closest_module.load_manifest()
         return (f"Plain-language search uses {manifest.get('credit', manifest.get('name', 'a sentence model'))}, "
                 f"under the {('Apache License 2.0' if manifest.get('licence') == 'Apache-2.0' else manifest.get('licence', ''))}, "
-                "run with ONNX Runtime (MIT licence).")
+                "run with ONNX Runtime (MIT license).")
 
     closestCredit = Property(str, _get_closest_credit, constant=True)
 
@@ -1207,7 +1207,8 @@ class AssistantService(QObject):
     def openTerminal(self) -> str:
         """Advanced mode only: open the user's own terminal. Nothing is typed into it."""
         if self._mode != "advanced":
-            return "Open in Terminal is only available in Advanced mode."
+            return ("Open in Terminal is only there when you choose “I know Linux” in "
+                    "Settings → Asking Everstead.")
         command = terminal_command(self._which)
         if command is None:
             return "Couldn't find a Terminal app on this computer."

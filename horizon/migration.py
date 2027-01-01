@@ -52,7 +52,7 @@ HISTORY_MESSAGE = ("Your settings, vault, history and records were copied to Eve
 @dataclass
 class Result:
     copied: list[str] = field(default_factory=list)       # kinds copied this time
-    waiting: list[str] = field(default_factory=list)      # plain-English reasons
+    waiting: list[str] = field(default_factory=list)      # plain-language reasons
     settings: bool = False
     keys: str = ""                                        # "copied", "later" or ""
     autostart: bool = False
@@ -176,7 +176,7 @@ def copy_folder(kind: str, home: Optional[Path] = None,
                 environ: Optional[Mapping[str, str]] = None,
                 mountinfo: Optional[str] = None) -> str:
     """Copy one Horizon folder to its Everstead name. Returns "copied", "" (nothing
-    to do) or a plain-English reason it waits until the next start."""
+    to do) or a plain-language reason it waits until the next start."""
     old = brand.old_dir(kind, home, environ)
     new = brand.new_dir(kind, home, environ)
     try:
@@ -446,7 +446,7 @@ def remove_old_files(home: Optional[Path] = None, environ: Optional[Mapping[str,
                      keys=None, mountinfo: Optional[str] = None,
                      settings: Optional[tuple[Path, Path]] = None) -> tuple[bool, str]:
     """Delete the copied Horizon folders, the old settings file and the old
-    keyring entries. Returns (done, plain-English message)."""
+    keyring entries. Returns (done, plain-language message)."""
     targets = old_files(home, environ, settings)
     busy = open_private_folders(brand.old_dir("data", home, environ) / "private", mountinfo)
     if busy:

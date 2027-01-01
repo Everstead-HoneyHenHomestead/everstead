@@ -352,7 +352,7 @@ def candidate_folders(roots: Iterable[Path], encrypted: Optional[set[str]] = Non
 
 
 def folder_problem(folder: Path) -> str:
-    """"" if Everstead can save there, or a plain-English reason."""
+    """"" if Everstead can save there, or a plain-language reason."""
     try:
         usable = folder.is_dir() and os.access(folder, os.W_OK | os.X_OK)
         present = folder.is_dir()

@@ -1,10 +1,10 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """How Everstead's window opens (Dec 26, 0.6.16).
 
-The first time: maximised (never full screen, so the system's taskbar stays
-visible). After that, as it was left: maximised, or windowed at its last size.
+The first time: maximized (never full screen, so the system's taskbar stays
+visible). After that, as it was left: maximized, or windowed at its last size.
 Settings -> Appearance -> "When Everstead opens" can make it always open
-maximised instead. Only the window's own state and size are kept, in
+maximized instead. Only the window's own state and size are kept, in
 Everstead's settings.
 """
 
@@ -95,7 +95,7 @@ class WindowState(QObject):
 
     @Slot(int, int)
     def rememberSize(self, width: int, height: int) -> None:
-        """The windowed size (never the maximised one)."""
+        """The windowed size (never the maximized one)."""
         if MIN_SIZE[0] <= width <= MAX_SIZE[0] and MIN_SIZE[1] <= height <= MAX_SIZE[1]:
             self._settings.setValue(WIDTH_KEY, int(width))
             self._settings.setValue(HEIGHT_KEY, int(height))

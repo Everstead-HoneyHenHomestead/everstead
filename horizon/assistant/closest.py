@@ -177,7 +177,7 @@ class ClosestAnswers:
         self._encoder = None
         self._vectors = None
         self._ids: list[str] = []
-        self.problem = ""                       # plain English when it couldn't load
+        self.problem = ""                       # plain language when it couldn't load
 
     @property
     def not_sure_below(self) -> float:

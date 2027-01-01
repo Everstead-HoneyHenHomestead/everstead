@@ -10,7 +10,7 @@ For anything bigger than a small fix, please open an issue first to agree on the
 
 ## Rules every change follows
 
-- **Plain English** in everything the user sees. Technical details only behind
+- **Plain language** in everything the user sees. Technical details only behind
   "Show details" or "Advanced".
 - **Privacy by default**: no telemetry, no analytics, no network use the user didn't ask
   for. A feature that uses the internet says so first.
@@ -28,9 +28,9 @@ For anything bigger than a small fix, please open an issue first to agree on the
 ## Code
 
 - Python 3.12 and PySide6. Logic in Python, presentation in QML; QML never runs commands.
-- Type hints on public functions and plain-English docstrings.
+- Type hints on public functions and plain-language docstrings.
 - Subprocesses: argument lists, absolute paths from `shutil.which`, always a timeout,
-  and a plain-English message when the tool is missing.
+  and a plain-language message when the tool is missing.
 - Add or update tests in `tests/`. Run them with
   `QT_QPA_PLATFORM=offscreen .venv/bin/python -m pytest -q`.
 - New source files start with `SPDX-License-Identifier: GPL-3.0-or-later`.

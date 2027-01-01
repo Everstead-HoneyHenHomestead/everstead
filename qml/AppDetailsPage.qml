@@ -249,7 +249,7 @@ Page {
                         visible: text.length > 0
                         text: detailsPage.app ? [
                             detailsPage.app.developer ? "By " + detailsPage.app.developer : "",
-                            detailsPage.app.license ? "Licence: " + detailsPage.app.license : "",
+                            detailsPage.app.license ? "License: " + detailsPage.app.license : "",
                             detailsPage.app.homepage ? detailsPage.app.homepage : ""
                         ].filter(function(t) { return t.length > 0 }).join("  ·  ") : ""
                         font.pixelSize: 12
@@ -538,7 +538,7 @@ Page {
         onCancelled: function(actionId) {
             softwareService.cancelInstallPlan(detailsPage.installToken)
             detailsPage.installToken = ""
-            notificationManager.show("Cancelled. Nothing was installed.", "info")
+            notificationManager.show("Canceled. Nothing was installed.", "info")
         }
         // "Set up restore points" instead of Approve (no restore point, no change).
         onAlternativeChosen: function(actionId) {

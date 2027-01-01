@@ -1,5 +1,18 @@
 # Everstead release notes
 
+## 0.6.54 (Jan 1, 2027): Zorin OS 18 colors for light, and clearer words
+
+- **Light follows Zorin OS 18's own colors:** its light blue-gray window, white cards, dark blue text and Zorin blue, with darker shades where text needs them, so all text is easy to read (at least 4.5:1), with or without a background picture. Dark is unchanged.
+- **Chosen buttons are easy to spot:** in Settings, the option you've chosen (Light or Dark, On or Off, and so on) is solid blue with white text.
+- **The Everstead name on Home** has a soft light glow in light mode, so the gold name and the line under it read over any background picture.
+- **"What's making my PC work hard?"** says when it alerts you (when an app stays busy while you're away from the PC, or for 15 minutes in a row while you're using it). It names an app only when it's really busy, at or above the level you chose in Settings → Health; otherwise it says "Nothing is working your PC hard right now." Smaller users stay in Show details. It has an **Open Settings → Health** button, and Settings → Health describes the watch in the same words.
+- **Processor:** the card counts real cores: "12 cores (24 threads)" instead of "24 cores".
+- **Updates:** the Health card's link now says **Open the update tool**, as the guide and the FAQ do.
+- **Settings → Asking Everstead** uses the same three names as the welcome and the guide: "Explain and ask first", "Explain, and show me the details" and "I know Linux".
+- **FAQ:** "Is Everstead available in other languages?" (English only for now; tell us which language you'd like).
+- **Words:** "plain language" instead of "plain English", and American spelling (color, maximized, license) everywhere you read it. Typing "plain English" or "colour" on Home still works.
+- The Terminal install command in the guide names 0.6.54.
+
 ## 0.6.53 (Dec 31, 2026): one alert per busy episode
 
 - **No more stacks of "working hard" notifications.** When an app keeps the processor busy, Everstead now sends one alert per episode instead of a new one every 15 minutes. While it lasts, the alert's text is refreshed every 30 minutes, silently: on desktops that would pop a refreshed notification up again (such as GNOME, on Zorin OS and Ubuntu), the desktop notification isn't refreshed, only Everstead's own notification panel. Once the app has been calm for 5 minutes, the desktop notification goes away and the panel entry says it has calmed down. The next alert about the same app waits at least 60 minutes after that.

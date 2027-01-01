@@ -90,7 +90,7 @@ def runs(tmp_path_factory):
 def test_window_first_run_is_maximised_never_full_screen(runs):
     first = runs[0]
     assert first["opened"] == "maximised"
-    assert first["settings_row"] is True and first["buttons"] == ["Maximised", "As I left it"]
+    assert first["settings_row"] is True and first["buttons"] == ["Maximized", "As I left it"]
 
 
 def test_window_reopens_as_it_was_left(runs):

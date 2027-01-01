@@ -18,7 +18,7 @@ as ``horizonTray``.
 - With no tray on this desktop, Everstead says so once and closing the window
   quits, as before.
 
-Desktop details (icons, panel colours, the autostart file) live in
+Desktop details (icons, panel colors, the autostart file) live in
 horizon/system/. Nothing here starts background work or uses the network.
 """
 
@@ -165,7 +165,7 @@ class TrayService(QObject):
         self._icon.setToolTip(tip)
 
     def icon_colour_and_tip(self) -> tuple[str, str]:
-        """The icon's colour and its tooltip. The panel's own colour while the
+        """The icon's color and its tooltip. The panel's own color while the
         processor is normal; yellow or red only when it's warm or hot (Dec
         20: green stays on the thermometer inside Everstead)."""
         colour = tray.tray_colour(self._panel, self._scheme())

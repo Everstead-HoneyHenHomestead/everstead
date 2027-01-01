@@ -1300,6 +1300,8 @@ ApplicationWindow {
             onPageRequested: function(page) {
                 if (page === "recentProblems")
                     stack.push(errorExplainerComponent, { showRecent: true })
+                else if (page === "settings:health")
+                    stack.push(settingsComponent, { initialSection: "health" })
                 else if (page.indexOf("help:") === 0)
                     stack.push(helpComponent, { initialTopic: page.substring(5) })
             }
@@ -1811,6 +1813,11 @@ ApplicationWindow {
                             SoftScrim {
                                 objectName: "homeTitleScrim"
                                 z: -1
+                                // Light (0.6.54): always a soft light backing over any
+                                // picture, so the gold name and the line under it read on
+                                // bright and busy pictures alike. Dark: as before.
+                                strength: horizonTheme.isDark ? horizonTheme.textScrim
+                                    : (horizonTheme.sceneryShowing ? Math.max(horizonTheme.textScrim, 0.75) : 0)
                                 x: -48
                                 y: (parent.height - height) / 2
                                 width: homeTitleBlock.width + 96
@@ -1838,6 +1845,7 @@ ApplicationWindow {
                             readonly property color gold: horizonTheme.isDark ? "#ffd76a" : "#a86a00"
                             readonly property color orange: horizonTheme.isDark ? "#f2a93b" : "#93460f"
                             onGoldChanged: requestPaint()
+                            onOrangeChanged: requestPaint()
                             readonly property color taglineColor: horizonTheme.isDark
                                 ? horizonTheme.text : horizonTheme.textStrong
                             // Opposite of the tagline's colour, so it reads on any picture.
@@ -1867,7 +1875,8 @@ ApplicationWindow {
                             onTaglineColorChanged: requestPaint()
                             onWidthChanged: requestPaint()
                             // The tagline's halo twice over a clear wallpaper.
-                            readonly property int passes: Math.max(1, horizonTheme.textHaloPasses)
+                            readonly property int passes: horizonTheme.isDark ? Math.max(1, horizonTheme.textHaloPasses)
+                                                                           : Math.max(2, horizonTheme.textHaloPasses)
                             onPassesChanged: requestPaint()
 
                             onPaint: {
@@ -1881,15 +1890,20 @@ ApplicationWindow {
                                 sun.addColorStop(0, gold)
                                 sun.addColorStop(1, orange)
                                 ctx.fillStyle = sun
-                                // Gold is light: on a light picture it needs a deeper shadow.
-                                ctx.shadowColor = Qt.rgba(0, 0, 0, horizonTheme.isDark ? 0.55 : 0.8)
-                                ctx.shadowBlur = horizonTheme.isDark ? 8 : 10
-                                ctx.shadowOffsetY = 1
-                                // Letter by letter: the Canvas has no letter spacing.
-                                var x = pad
-                                for (var i = 0; i < title.length; i++) {
-                                    ctx.fillText(title[i], x, titleBase)
-                                    x += ctx.measureText(title[i]).width + titleSpacing
+                                // Dark: a dark shadow. Light (0.6.54): a soft light glow
+                                // instead, drawn twice, so the deep gold stands out from any
+                                // picture rather than sinking into a dark smudge.
+                                ctx.shadowColor = horizonTheme.isDark ? Qt.rgba(0, 0, 0, 0.55) : Qt.rgba(1, 1, 1, 0.95)
+                                ctx.shadowBlur = horizonTheme.isDark ? 8 : 9
+                                ctx.shadowOffsetY = horizonTheme.isDark ? 1 : 0
+                                var titlePasses = horizonTheme.isDark ? 1 : 2
+                                for (var p = 0; p < titlePasses; p++) {
+                                    // Letter by letter: the Canvas has no letter spacing.
+                                    var x = pad
+                                    for (var i = 0; i < title.length; i++) {
+                                        ctx.fillText(title[i], x, titleBase)
+                                        x += ctx.measureText(title[i]).width + titleSpacing
+                                    }
                                 }
 
                                 ctx.font = taglineSize + "px '" + family + "'"

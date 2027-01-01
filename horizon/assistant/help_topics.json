@@ -11,7 +11,7 @@
       "category": "Getting Started",
       "title": "Asking Everstead",
       "summary": "Type what you want in your own words, and Everstead checks things and offers fixes.",
-      "details": "Type a question in the box on Home, such as \"why is my PC slow\" or \"free up space\", and press Enter. You can also press one of the buttons under the box. Everstead answers in plain English, runs the right health checks and offers fixes. Nothing changes unless you approve it on a card. Everstead has a fixed set of answers. It understands many ways of asking for them, and if it isn't sure what you mean, it says so and suggests the closest ones. Nothing you type is ever run as a command. In Settings you can switch the box to Preview (shows exactly what each fix will run) or Advanced (adds a button that opens your Terminal).",
+      "details": "Type a question in the box on Home, such as \"why is my PC slow\" or \"free up space\", and press Enter. You can also press one of the buttons under the box. Everstead answers in plain language, runs the right health checks and offers fixes. Nothing changes unless you approve it on a card. Everstead has a fixed set of answers. It understands many ways of asking for them, and if it isn't sure what you mean, it says so and suggests the closest ones. Nothing you type is ever run as a command. In Settings → Asking Everstead you can switch from “Explain and ask first” to “Explain, and show me the details” (shows exactly what each fix will run) or “I know Linux” (adds a button that opens your Terminal).",
       "keywords": "ask question command bar assistant type enter chips suggestions simple preview advanced mode terminal"
     },
     {
@@ -33,7 +33,7 @@
     {
       "category": "Getting Started",
       "title": "Keyboard shortcuts",
-      "summary": "The keys that work in Everstead, in plain English.",
+      "summary": "The keys that work in Everstead, in plain language.",
       "details": "Anywhere:\n• Alt+Left: go back one page.\n• Tab and Shift+Tab: move between buttons and lists. Arrow keys move inside a list.\n• Enter: open the highlighted item or press the highlighted button.\n• Esc: close a menu or box without changing anything.\n• Menu key, or Shift+F10: open the right-click menu for the highlighted item.\n\nIn My Files:\n• Ctrl+C: copy. Ctrl+X: cut. Ctrl+V: paste. These work with your Files app too.\n• Ctrl+A: select everything in the folder. Esc: select nothing.\n• Ctrl+click: add or remove one item. Shift+click: select everything between two items.\n• Shift+Up or Shift+Down: select more items. Ctrl+Up or Ctrl+Down: move without changing the selection, then Space to add or remove the item.\n• F2: rename. Delete: move to the Trash (you can get it back).\n• Backspace: go up to the folder above.",
       "keywords": "keyboard shortcuts keys hotkeys alt left back menu key shift f10 ctrl c x v copy cut paste ctrl a select all ctrl click shift click f2 rename delete esc escape tab arrows enter space"
     },
@@ -64,7 +64,7 @@
       "category": "Health",
       "title": "Checking your computer's health",
       "page": "health",
-      "summary": "See how your computer is doing, in plain English.",
+      "summary": "See how your computer is doing, in plain language.",
       "details": "Open Health from Home to see storage space, memory, the processor, temperatures, updates, background services, restore points, the battery and things that can be cleaned up. Each card says whether it's all good or worth a look, and Show details gives more. Checking never changes anything.\n\nDecided to leave something as it is? Click “Don't remind me about this” on its card. It leaves the count and moves to “Dismissed” on the Health page, where “Show it again” brings it back. It also comes back by itself if the problem changes or gets worse. A failing drive and waiting security updates can't be dismissed.",
       "keywords": "health check status slow space memory processor cpu temperature updates services battery cleanup problems"
     },
@@ -101,8 +101,8 @@
       "category": "Fixing Problems",
       "title": "Explain an error",
       "page": "explainError",
-      "summary": "Paste a scary error message and Everstead explains it in plain English, with what to do.",
-      "details": "Where to find it:\n• Paste an error message into the Home bar and press Enter, or open “Explain an error” from Help or Home.\n• “Recent problems” (on Health, or type “what went wrong?”) lists what went wrong on this PC in the last 24 hours, grouped, with harmless messages left out.\n\nWhat you get:\n• What it means, how serious it is (Nothing to worry about, Worth a look, Needs attention) and what to do, with an Everstead fix where there is one.\n• Everstead knows about 75 common messages. For anything else it says “I don't recognise this one” and gives safe general steps. It never guesses.\n\nAsking for help:\n• “Copy for a help forum” shows you exactly what will be copied first: your username, computer name, home folder, email and network addresses and long ids are replaced.\n\nPrivacy:\n• Nothing you paste is saved or sent anywhere. Pasted text is only read, never run or opened.\n• Everstead reads your PC's records without changing them. If your account can't read system messages, it says so.",
+      "summary": "Paste a scary error message and Everstead explains it in plain language, with what to do.",
+      "details": "Where to find it:\n• Paste an error message into the Home bar and press Enter, or open “Explain an error” from Help or Home.\n• “Recent problems” (on Health, or type “what went wrong?”) lists what went wrong on this PC in the last 24 hours, grouped, with harmless messages left out.\n\nWhat you get:\n• What it means, how serious it is (Nothing to worry about, Worth a look, Needs attention) and what to do, with an Everstead fix where there is one.\n• Everstead knows about 75 common messages. For anything else it says “I don't recognize this one” and gives safe general steps. It never guesses.\n\nAsking for help:\n• “Copy for a help forum” shows you exactly what will be copied first: your username, computer name, home folder, email and network addresses and long ids are replaced.\n\nPrivacy:\n• Nothing you paste is saved or sent anywhere. Pasted text is only read, never run or opened.\n• Everstead reads your PC's records without changing them. If your account can't read system messages, it says so.",
       "keywords": "error message explain crash log journal problem went wrong forum traceback segfault failed recent problems"
     },
     {

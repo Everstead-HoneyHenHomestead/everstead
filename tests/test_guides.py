@@ -85,6 +85,7 @@ def test_the_faq_answers_the_questions():
         "How do I quit, not just close?",
         "How do I uninstall, and what's left behind?",
         "Which systems are supported?",
+        "Is Everstead available in other languages?",
         "Is it free, and what is Pro?",
         "How do I report a problem?",
     ]
@@ -174,3 +175,26 @@ def test_the_vpn_words_the_guides_quote_are_everstead_s():
     assert "VPN answers website lookups itself" in docs or "VPN that answers website lookups" in docs
     for quoted in re.findall(r'"(Your VPN [^"]+)"', docs):
         assert quoted in code_text(), quoted
+
+
+def test_the_update_link_says_what_the_guides_say():
+    # 0.6.54: the card said "Just open the update tool" while the guides said "Open the
+    # update tool". The name test above passed anyway: "Open the update tool" is also the
+    # action's title in the code, so finding it *somewhere* in the code wasn't enough.
+    qml = (ROOT / "qml" / "HealthPage.qml").read_text(encoding="utf-8")
+    label = re.search(r'asLink \? "([^"]+)"', qml).group(1)
+    docs = GUIDE.read_text(encoding="utf-8") + FAQ.read_text(encoding="utf-8")
+    assert f"**{label}**" in docs, label
+
+
+def test_the_comfort_levels_have_one_set_of_names():
+    # 0.6.54: the guide and the welcome said "Explain and ask first"; Settings said Simple,
+    # Preview and Advanced. Now the same three names everywhere.
+    from horizon.welcome_service import MODES
+    names = [mode["title"] for mode in MODES]
+    settings = (ROOT / "qml" / "SettingsPage.qml").read_text(encoding="utf-8")
+    for name in names:
+        assert f'label: "{name}"' in settings, name
+    for old in ('label: "Simple"', 'label: "Preview"', 'label: "Advanced"'):
+        assert old not in settings
+    assert names[0] in GUIDE.read_text(encoding="utf-8")

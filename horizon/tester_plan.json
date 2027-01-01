@@ -38,7 +38,7 @@
         {
           "id": "2.1",
           "do": "If the welcome isn't showing, open Settings and click \"Show the welcome again\". Read the four cards.",
-          "expect": "Four short cards (health, updates, restore points, privacy) in plain English. Nothing is changed yet."
+          "expect": "Four short cards (health, updates, restore points, privacy) in plain language. Nothing is changed yet."
         },
         {
           "id": "2.2",
@@ -65,12 +65,12 @@
         {
           "id": "3.1",
           "do": "Type: free up space. Press Enter.",
-          "expect": "A plain-English answer with what Everstead can do. Any change shows a card with Approve / Cancel first."
+          "expect": "A plain-language answer with what Everstead can do. Any change shows a card with Approve / Cancel first."
         },
         {
           "id": "3.2",
           "do": "Type: why is my pc slow",
-          "expect": "A calm answer with checks, in plain English (no jargon)."
+          "expect": "A calm answer with checks, in plain language (no jargon)."
         },
         {
           "id": "3.3",
@@ -176,7 +176,7 @@
         {
           "id": "6.1",
           "do": "Open Health from Home.",
-          "expect": "Cards for disk space, updates, drives and more, each with a plain-English line."
+          "expect": "Cards for disk space, updates, drives and more, each with a plain-language line."
         },
         {
           "id": "6.2",
@@ -201,7 +201,7 @@
         {
           "id": "6.6",
           "do": "Start the same fix again and click Cancel in the password window.",
-          "expect": "A warning: \"Not done: Remove downloaded update files. You cancelled the password prompt, so nothing was changed.\" Health isn't stuck busy."
+          "expect": "A warning: \"Not done: Remove downloaded update files. You canceled the password prompt, so nothing was changed.\" Health isn't stuck busy."
         }
       ]
     },
@@ -213,7 +213,7 @@
         {
           "id": "7.1",
           "do": "Click \"Notifications\" at the top of Everstead's window.",
-          "expect": "The fixes from group 6 are listed, with the cancelled-password warning first. The number on the button counts only warnings and failures."
+          "expect": "The fixes from group 6 are listed, with the canceled-password warning first. The number on the button counts only warnings and failures."
         },
         {
           "id": "7.2",
@@ -235,7 +235,7 @@
         {
           "id": "8.1",
           "do": "On Home, type: what did Everstead change",
-          "expect": "The fixes from group 4 are listed, newest first, with Done / Cancelled."
+          "expect": "The fixes from group 4 are listed, newest first, with Done / Canceled."
         },
         {
           "id": "8.2",
@@ -245,7 +245,7 @@
         {
           "id": "8.3",
           "do": "Check the times and wording of the entries.",
-          "expect": "Times are right, and the text is plain English."
+          "expect": "Times are right, and the text is plain language."
         }
       ]
     },
@@ -360,7 +360,7 @@
     {
       "id": "explain",
       "title": "12. Explain an error",
-      "intro": "Paste an error message and Everstead explains it in plain English. Nothing is sent anywhere.",
+      "intro": "Paste an error message and Everstead explains it in plain language. Nothing is sent anywhere.",
       "steps": [
         {
           "id": "12.1",
@@ -370,7 +370,7 @@
         {
           "id": "12.2",
           "do": "Paste: frobnicator[2211]: quux failed for yourname (use your own username)",
-          "expect": "An honest \"Everstead doesn't recognise this\". The program name is kept, and your username is replaced by USER in \"Copy for a help forum\"."
+          "expect": "An honest \"Everstead doesn't recognize this\". The program name is kept, and your username is replaced by USER in \"Copy for a help forum\"."
         },
         {
           "id": "12.3",
@@ -387,11 +387,11 @@
         {
           "id": "13.1",
           "do": "Open Health and find Updates.",
-          "expect": "It says whether updates are waiting, with \"Make a restore point, then install updates\" and a small \"Just open the update tool\" link."
+          "expect": "It says whether updates are waiting, with \"Make a restore point, then install updates\" and a small \"Open the update tool\" link."
         },
         {
           "id": "13.2",
-          "do": "Click \"Just open the update tool\", then close the update tool.",
+          "do": "Click \"Open the update tool\", then close the update tool.",
           "expect": "Software Updater opens straight away, with no card or password."
         },
         {
@@ -409,7 +409,7 @@
         {
           "id": "14.1",
           "do": "Open Passwords and create a vault with a made-up master password. Follow the Recovery Kit steps.",
-          "expect": "The Recovery Kit is explained in plain English and can be saved or printed."
+          "expect": "The Recovery Kit is explained in plain language and can be saved or printed."
         },
         {
           "id": "14.2",

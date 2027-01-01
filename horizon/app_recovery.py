@@ -294,7 +294,7 @@ class AppRecoveryService(QObject):
         # Only a Force close the user asked for counts as cancelled. The warning
         # offered after "No, still nothing" was never asked for.
         if self._card.get("state") == "confirmForce" and self._card.get("forceAsked"):
-            self._record("force_restart_app", "cancelled", "You cancelled. Nothing was closed.")
+            self._record("force_restart_app", "cancelled", "You canceled. Nothing was closed.")
         # Leaving the card is not an answer: a Restore waiting for one stays "No answer".
         self._pending = None
         self._wait.stop()

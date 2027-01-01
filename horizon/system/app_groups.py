@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Application groups: plain-English groups built from desktop-file categories.
+"""Application groups: plain-language groups built from desktop-file categories.
 
 Every app's desktop file lists Categories (freedesktop.org "main" categories
 such as Network, Office, Game, plus more specific "additional" ones such as
-WebBrowser or Email). Everstead turns them into one plain-English group per app.
+WebBrowser or Email). Everstead turns them into one plain-language group per app.
 
 How the best group is picked
 ----------------------------

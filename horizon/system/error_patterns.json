@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "about": "Plain-English explanations for common error messages. Checked in order: the first pattern that matches a line wins, so specific ones come first. Regexes are case-insensitive, kept short and simple (no nested repeats), and tested in tests/test_error_explainer.py against real sample lines. Seriousness: fine = Nothing to worry about, look = Worth a look, attention = Needs attention. hide_in_recent: known-harmless messages left out of Recent problems. Placeholders: {thing} (from the match), {forum}, {drivers_tool}, {distro}.",
+  "about": "Plain-language explanations for common error messages. Checked in order: the first pattern that matches a line wins, so specific ones come first. Regexes are case-insensitive, kept short and simple (no nested repeats), and tested in tests/test_error_explainer.py against real sample lines. Seriousness: fine = Nothing to worry about, look = Worth a look, attention = Needs attention. hide_in_recent: known-harmless messages left out of Recent problems. Placeholders: {thing} (from the match), {forum}, {drivers_tool}, {distro}.",
   "patterns": [
     {
       "id": "bluetooth_sap",
@@ -119,7 +119,7 @@
     },
     {
       "id": "input_keycode",
-      "title": "A keyboard key wasn't recognised",
+      "title": "A keyboard key wasn't recognized",
       "explanation": "Your keyboard or laptop sent a special key code (often a media or function key) that Linux doesn't know. Normal keys aren't affected.",
       "seriousness": "fine",
       "steps": [
@@ -208,8 +208,8 @@
     },
     {
       "id": "polkit_cancelled",
-      "title": "A password request was cancelled",
-      "explanation": "Something asked for your password to make a change, and the request was cancelled or refused. Nothing was changed.",
+      "title": "A password request was canceled",
+      "explanation": "Something asked for your password to make a change, and the request was canceled or refused. Nothing was changed.",
       "seriousness": "fine",
       "steps": [
         "If you meant to make the change, try again and type your password when asked."
@@ -755,7 +755,7 @@
     {
       "id": "fs_needs_check",
       "title": "A drive needs to be checked",
-      "explanation": "Linux found mistakes in how files are organised on a drive (often after a power cut or unplugging without removing safely).",
+      "explanation": "Linux found mistakes in how files are organized on a drive (often after a power cut or unplugging without removing safely).",
       "seriousness": "attention",
       "steps": [
         "Back up important files from that drive.",

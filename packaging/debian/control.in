@@ -11,7 +11,7 @@ Section: utils
 Priority: optional
 Homepage: https://honeyhenhomestead.com/everstead
 Description: plain-language helper for Ubuntu-based Linux
- Everstead lets anyone look after their computer in plain English: health
+ Everstead lets anyone look after their computer in plain language: health
  checks and fixes, files, apps, an encrypted password vault, tracker
  blocking and restore points. Every change is
  shown on a card to approve first. It runs on top of the existing desktop

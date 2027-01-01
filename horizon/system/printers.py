@@ -43,7 +43,7 @@ class Printer:
 
 
 class PrintFailed(Exception):
-    """lp refused the job. The message is plain English."""
+    """lp refused the job. The message is plain language."""
 
 
 class Unavailable(Exception):

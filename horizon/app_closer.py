@@ -289,7 +289,7 @@ class AppCloseService(QObject):
         """Cancel / close the card. Nothing is closed unless it was approved."""
         if self._card.get("state") in ("confirm", "stillRunning"):
             action = "close_app" if self._card.get("state") == "confirm" else "force_close_app"
-            self._record(action, "cancelled", "You cancelled. Nothing was closed.", self._card.get("name", ""))
+            self._record(action, "cancelled", "You canceled. Nothing was closed.", self._card.get("name", ""))
         self._generation += 1
         self._left = []
         self._set_card({})

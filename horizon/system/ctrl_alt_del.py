@@ -69,7 +69,7 @@ class Status:
     available: bool          # this desktop's Ctrl+Alt+Del can be changed
     on: bool                 # Everstead's shortcut is set up
     before: str = ""         # what Ctrl+Alt+Del did before ("open the Log Out window")
-    problem: str = ""        # why it isn't available, in plain English
+    problem: str = ""        # why it isn't available, in plain language
 
 
 def _run(argv: Sequence[str]) -> "tuple[int, str] | None":

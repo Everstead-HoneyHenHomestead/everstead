@@ -41,10 +41,10 @@ UNREACHABLE_TEXT = ("Everstead can't reach your system's install service (Packag
                     "install or remove software from your system's software here. Your Software "
                     "app can still do it.")
 
-# PackageKit's error codes, in plain English.
+# PackageKit's error codes, in plain language.
 ERROR_TEXT = {
     "not-authorized": "The password wasn't accepted, so nothing was changed.",
-    "transaction-cancelled": "Cancelled. Nothing was changed.",
+    "transaction-cancelled": "Canceled. Nothing was changed.",
     "no-network": "Your computer isn't connected to the internet. Connect and try again.",
     "package-download-failed": "The download didn't finish. Check your internet connection and try again.",
     "cannot-get-lock": "Another program is installing or updating software right now. Try again in a few minutes.",
@@ -61,7 +61,7 @@ ERROR_TEXT = {
 
 
 class PackageKitError(Exception):
-    """PackageKit couldn't be asked, or said no. The message is plain English."""
+    """PackageKit couldn't be asked, or said no. The message is plain language."""
 
 
 @dataclass(frozen=True)
@@ -118,7 +118,7 @@ def packages_of(lines: Iterable[dict]) -> list[Package]:
 
 
 def error_of(lines: Iterable[dict]) -> tuple[str, str]:
-    """(code, plain-English message) of the last error, or ("", "")."""
+    """(code, plain-language message) of the last error, or ("", "")."""
     code, details = "", ""
     for line in lines:
         error = line.get("error")

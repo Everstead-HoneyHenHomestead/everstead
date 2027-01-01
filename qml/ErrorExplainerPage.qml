@@ -5,7 +5,7 @@ import QtQuick.Layouts
 import "Navigation.js" as Navigation
 
 // Explain an error: paste a message, or pick one of the PC's recent
-// problems, and Everstead explains it in plain English. Everything comes from
+// problems, and Everstead explains it in plain language. Everything comes from
 // errorExplainer (horizon/error_explainer.py). Pasted text is only matched
 // against Everstead's built-in list: it is never run, opened or sent anywhere,
 // and it's forgotten when you leave this page.
@@ -243,7 +243,7 @@ Page {
         Label {
             Layout.fillWidth: true
             objectName: "explainerPrivacyNote"
-            text: "Paste an error message and Everstead explains it in plain English. "
+            text: "Paste an error message and Everstead explains it in plain language. "
                 + "Nothing is sent anywhere, and nothing you paste is saved."
             font.pixelSize: 15
             color: horizonTheme.muted
@@ -520,7 +520,7 @@ Page {
                             Layout.fillWidth: true
                             visible: detailsChip.open && detailsChip.visible
                             text: explainerPage.hasResult
-                                ? (explainerPage.result.known ? "The line Everstead recognised:\n" : "The message:\n")
+                                ? (explainerPage.result.known ? "The line Everstead recognized:\n" : "The message:\n")
                                     + explainerPage.result.line
                                 : ""
                             textFormat: Text.PlainText

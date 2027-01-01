@@ -372,7 +372,8 @@ def test_terminal_only_in_advanced_mode_and_with_nothing_typed(app):
         launch=lambda argv, cwd: launched.append((list(argv), cwd)) or True,
     )
     assert service.terminalAvailable is True
-    assert service.openTerminal() == "Open in Terminal is only available in Advanced mode."
+    assert service.openTerminal() == ("Open in Terminal is only there when you choose “I know Linux” in "
+                                      "Settings → Asking Everstead.")
     service.setMode("preview")
     service.openTerminal()
     assert launched == []

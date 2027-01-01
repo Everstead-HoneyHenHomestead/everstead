@@ -54,7 +54,7 @@ MOUNT_FOLDERS = ("/media", "/run/media", "/mnt")
 
 
 class BottlesError(Exception):
-    """Something about Bottles didn't work. The message is plain English."""
+    """Something about Bottles didn't work. The message is plain language."""
 
 
 def valid_bottle_name(name: str) -> bool:

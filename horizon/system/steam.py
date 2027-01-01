@@ -69,7 +69,7 @@ GAME_ID = re.compile(r"^[0-9]{1,20}$")
 
 
 class SteamError(Exception):
-    """Something about Steam didn't work. The message is plain English."""
+    """Something about Steam didn't work. The message is plain language."""
 
 
 # ----------------------------------------------------------------------
@@ -558,7 +558,7 @@ def add_shortcut(file: Path, name: str, program: Path, running: Callable[[], boo
             parsed = vdf.parse_binary(data)
             entries = _shortcut_list(parsed)
         except vdf.VdfError:
-            raise SteamError("Everstead didn't recognise Steam's list of non-Steam games, so it changed nothing.")
+            raise SteamError("Everstead didn't recognize Steam's list of non-Steam games, so it changed nothing.")
         if vdf.dump_binary(parsed) != data:
             raise SteamError("Everstead couldn't read Steam's list exactly, so it changed nothing.")
     else:

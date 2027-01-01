@@ -38,7 +38,7 @@ class FolderMissing(Exception):
 
 
 class BackupFailed(Exception):
-    """The copy couldn't be written or didn't check out. The message is plain English."""
+    """The copy couldn't be written or didn't check out. The message is plain language."""
 
 
 @dataclass
@@ -63,7 +63,7 @@ def stamp_of(name: str) -> str | None:
 
 def check_folder(folder: str | os.PathLike, vault_folder: Path,
                  roots: Sequence[Path] | None = None) -> Path:
-    """The real backup folder, or a plain-English refusal (file_operations.Refused)."""
+    """The real backup folder, or a plain-language refusal (file_operations.Refused)."""
     roots = file_operations.allowed_roots() if roots is None else roots
     real = file_operations.safe_folder(folder, roots)
     vault_real = Path(vault_folder).resolve()

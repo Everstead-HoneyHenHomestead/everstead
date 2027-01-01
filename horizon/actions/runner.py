@@ -6,7 +6,7 @@ The flow is always the same:
 2. If the action needs approval, the runner waits for approve(id) for
    that same id. Nothing runs before that.
 3. The action runs in the background, one at a time, reporting progress
-   in plain English.
+   in plain language.
 4. The result is written to the history and reported back.
 
 Admin actions go through the root helper with pkexec. Until the helper
@@ -59,13 +59,13 @@ PROGRESS_PREFIX = "progress: "
 
 # pkexec's own exit codes when no command ran at all.
 def not_done_notice(title: str, message: str) -> str:
-    """What Notifications says when an action was cancelled (0.6.42): it names
+    """What Notifications says when an action was canceled (0.6.42): it names
     the action and says plainly it didn't happen, e.g. "Tracker Shield wasn't
-    turned on: you cancelled the password prompt, so nothing was changed."."""
+    turned on: you canceled the password prompt, so nothing was changed."."""
     title = (title or "").strip().rstrip(".")
     message = (message or "").strip() or "Nothing was changed."
     first = message.split(" ", 1)[0]
-    # "You cancelled…" reads on after a colon as "you cancelled…"; names stay.
+    # "You canceled…" reads on after a colon as "you canceled…"; names stay.
     reason = message[0].lower() + message[1:] if first in ("You", "The", "Nothing") else message
     for verb, done in (("Turn on ", "turned on"), ("Turn off ", "turned off")):
         if title.startswith(verb) and len(title) > len(verb):
@@ -106,12 +106,12 @@ def blockers(action: Action, setup: SetupState) -> dict:
 
 
 def interpret_admin_result(code: int, output: str) -> tuple[ActionOutcome, bool]:
-    """Turn the helper's exit code and output into a plain-English outcome.
+    """Turn the helper's exit code and output into a plain-language outcome.
 
     Returns (outcome, restore_point_made).
     """
     if code == PKEXEC_DISMISSED:
-        return ActionOutcome("cancelled", "You cancelled the password prompt, so nothing was changed."), False
+        return ActionOutcome("cancelled", "You canceled the password prompt, so nothing was changed."), False
     if code == PKEXEC_NOT_AUTHORIZED:
         return ActionOutcome("cancelled", "The password wasn't accepted, so nothing was changed."), False
 
@@ -207,7 +207,7 @@ def run_admin_via_helper(
     assert process.stdout is not None
     for line in _lines_until_exit(process):
         if line.startswith(PROGRESS_PREFIX):
-            # The helper's own plain-English progress, shown under the card.
+            # The helper's own plain-language progress, shown under the card.
             text = line[len(PROGRESS_PREFIX):].strip()
             if text:
                 report(text)

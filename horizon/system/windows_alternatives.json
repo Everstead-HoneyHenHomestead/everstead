@@ -342,7 +342,7 @@
         "itunes*"
       ],
       "kind": "alternative",
-      "reason": "Rhythmbox and Strawberry play and organise your music.",
+      "reason": "Rhythmbox and Strawberry play and organize your music.",
       "alternatives": [
         {
           "id": "org.gnome.Rhythmbox3",
@@ -1527,7 +1527,7 @@
         "amazon kindle"
       ],
       "kind": "alternative",
-      "reason": "Foliate and calibre read and organise e-books. Books bought on Kindle can be read in your browser at Amazon's Kindle website.",
+      "reason": "Foliate and calibre read and organize e-books. Books bought on Kindle can be read in your browser at Amazon's Kindle website.",
       "alternatives": [
         {
           "id": "com.github.johnfactotum.Foliate",

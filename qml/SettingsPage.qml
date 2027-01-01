@@ -9,6 +9,24 @@ Page {
     objectName: "settingsPage"
 
     property var pageStack
+    // Open at a section (0.6.54): "health" from the Health page's "What's making my
+    // PC work hard?" card. Scrolled there once the page has laid itself out.
+    property string initialSection: ""
+
+    function showInitialSection() {
+        if (initialSection !== "health")
+            return
+        var flick = settingsScroll.contentItem
+        var y = busyWatchCard.mapToItem(flick.contentItem, 0, 0).y - 16
+        flick.contentY = Math.max(0, Math.min(y, flick.contentHeight - flick.height))
+    }
+
+    Timer {
+        id: initialSectionTimer
+        interval: 150
+        onTriggered: settingsPage.showInitialSection()
+    }
+
     property string normalizedSearch: settingsSearchField.text.trim().toLowerCase()
 
     property var nativeSettings: [
@@ -116,6 +134,8 @@ Page {
     }
 
     Component.onCompleted: {
+        if (initialSection !== "")
+            initialSectionTimer.start()
         if (typeof autofill !== "undefined")
             autofill.refresh()
         if (typeof ctrlAltDel !== "undefined")
@@ -240,7 +260,7 @@ Page {
                     id: appearanceCard
 
                     visible: settingsPage.matchesSearch(
-                        "appearance theme light dark color colour look wallpaper desktop background picture scenery photo show off fade tiles idle clarity clear blur blurry soft dim window open opens maximised maximized size start"
+                        "appearance theme light dark color color look wallpaper desktop background picture scenery photo show off fade tiles idle clarity clear blur blurry soft dim window open opens maximized maximized size start"
                     )
 
                     Layout.fillWidth: true
@@ -287,7 +307,7 @@ Page {
                                 background: Rectangle {
                                     radius: 9
                                     color: horizonTheme.themeName === "Light"
-                                        ? horizonTheme.selection
+                                        ? horizonTheme.chosen
                                         : horizonTheme.subtleAlt
                                     border.width: 1
                                     border.color: horizonTheme.borderStrong
@@ -300,7 +320,7 @@ Page {
                                     font.pixelSize: 15
                                     font.weight: Font.DemiBold
                                     color: horizonTheme.themeName === "Light"
-                                        ? horizonTheme.selectionText
+                                        ? horizonTheme.chosenText
                                         : horizonTheme.textStrong
                                 }
                             }
@@ -319,7 +339,7 @@ Page {
                                 background: Rectangle {
                                     radius: 9
                                     color: horizonTheme.themeName === "Dark"
-                                        ? horizonTheme.selection
+                                        ? horizonTheme.chosen
                                         : horizonTheme.subtleAlt
                                     border.width: 1
                                     border.color: horizonTheme.borderStrong
@@ -332,7 +352,7 @@ Page {
                                     font.pixelSize: 15
                                     font.weight: Font.DemiBold
                                     color: horizonTheme.themeName === "Dark"
-                                        ? horizonTheme.selectionText
+                                        ? horizonTheme.chosenText
                                         : horizonTheme.textStrong
                                 }
                             }
@@ -380,7 +400,7 @@ Page {
 
                                 Label {
                                     Layout.fillWidth: true
-                                    text: "Show a picture behind Everstead. It changes with the light or dark theme. Off uses plain colours."
+                                    text: "Show a picture behind Everstead. It changes with the light or dark theme. Off uses plain colors."
                                     font.pixelSize: 13
                                     color: horizonTheme.muted
                                     wrapMode: Text.WordWrap
@@ -401,7 +421,7 @@ Page {
                                 background: Rectangle {
                                     radius: 9
                                     color: horizonTheme.sceneryEnabled
-                                        ? horizonTheme.selection
+                                        ? horizonTheme.chosen
                                         : horizonTheme.subtleAlt
                                     border.width: 1
                                     border.color: horizonTheme.borderStrong
@@ -414,7 +434,7 @@ Page {
                                     font.pixelSize: 15
                                     font.weight: Font.DemiBold
                                     color: horizonTheme.sceneryEnabled
-                                        ? horizonTheme.selectionText
+                                        ? horizonTheme.chosenText
                                         : horizonTheme.textStrong
                                 }
                             }
@@ -424,7 +444,7 @@ Page {
                                 Layout.preferredWidth: 90
                                 Layout.preferredHeight: 44
 
-                                ToolTip.text: "Use plain colours instead of a picture."
+                                ToolTip.text: "Use plain colors instead of a picture."
                                 ToolTip.visible: hovered
                                 ToolTip.delay: 700
 
@@ -433,7 +453,7 @@ Page {
                                 background: Rectangle {
                                     radius: 9
                                     color: !horizonTheme.sceneryEnabled
-                                        ? horizonTheme.selection
+                                        ? horizonTheme.chosen
                                         : horizonTheme.subtleAlt
                                     border.width: 1
                                     border.color: horizonTheme.borderStrong
@@ -446,7 +466,7 @@ Page {
                                     font.pixelSize: 15
                                     font.weight: Font.DemiBold
                                     color: !horizonTheme.sceneryEnabled
-                                        ? horizonTheme.selectionText
+                                        ? horizonTheme.chosenText
                                         : horizonTheme.textStrong
                                 }
                             }
@@ -512,7 +532,7 @@ Page {
                                 background: Rectangle {
                                     radius: 9
                                     color: horizonTheme.backgroundSource === "wallpaper"
-                                        ? horizonTheme.selection
+                                        ? horizonTheme.chosen
                                         : horizonTheme.subtleAlt
                                     border.width: 1
                                     border.color: horizonTheme.borderStrong
@@ -525,7 +545,7 @@ Page {
                                     font.pixelSize: 15
                                     font.weight: Font.DemiBold
                                     color: horizonTheme.backgroundSource === "wallpaper"
-                                        ? horizonTheme.selectionText
+                                        ? horizonTheme.chosenText
                                         : horizonTheme.textStrong
                                 }
                             }
@@ -545,7 +565,7 @@ Page {
                                 background: Rectangle {
                                     radius: 9
                                     color: horizonTheme.backgroundSource === "scenery"
-                                        ? horizonTheme.selection
+                                        ? horizonTheme.chosen
                                         : horizonTheme.subtleAlt
                                     border.width: 1
                                     border.color: horizonTheme.borderStrong
@@ -558,7 +578,7 @@ Page {
                                     font.pixelSize: 15
                                     font.weight: Font.DemiBold
                                     color: horizonTheme.backgroundSource === "scenery"
-                                        ? horizonTheme.selectionText
+                                        ? horizonTheme.chosenText
                                         : horizonTheme.textStrong
                                 }
                             }
@@ -620,7 +640,7 @@ Page {
 
                                     background: Rectangle {
                                         radius: 9
-                                        color: parent.chosen ? horizonTheme.selection : horizonTheme.subtleAlt
+                                        color: parent.chosen ? horizonTheme.chosen : horizonTheme.subtleAlt
                                         border.width: 1
                                         border.color: horizonTheme.borderStrong
                                     }
@@ -631,7 +651,7 @@ Page {
                                         verticalAlignment: Text.AlignVCenter
                                         font.pixelSize: 15
                                         font.weight: Font.DemiBold
-                                        color: parent.chosen ? horizonTheme.selectionText : horizonTheme.textStrong
+                                        color: parent.chosen ? horizonTheme.chosenText : horizonTheme.textStrong
                                     }
                                 }
                             }
@@ -683,7 +703,7 @@ Page {
                                 background: Rectangle {
                                     radius: 9
                                     color: wallpaperMode.enabled
-                                        ? horizonTheme.selection
+                                        ? horizonTheme.chosen
                                         : horizonTheme.subtleAlt
                                     border.width: 1
                                     border.color: horizonTheme.borderStrong
@@ -696,7 +716,7 @@ Page {
                                     font.pixelSize: 15
                                     font.weight: Font.DemiBold
                                     color: wallpaperMode.enabled
-                                        ? horizonTheme.selectionText
+                                        ? horizonTheme.chosenText
                                         : horizonTheme.textStrong
                                 }
                             }
@@ -716,7 +736,7 @@ Page {
                                 background: Rectangle {
                                     radius: 9
                                     color: !wallpaperMode.enabled
-                                        ? horizonTheme.selection
+                                        ? horizonTheme.chosen
                                         : horizonTheme.subtleAlt
                                     border.width: 1
                                     border.color: horizonTheme.borderStrong
@@ -729,7 +749,7 @@ Page {
                                     font.pixelSize: 15
                                     font.weight: Font.DemiBold
                                     color: !wallpaperMode.enabled
-                                        ? horizonTheme.selectionText
+                                        ? horizonTheme.chosenText
                                         : horizonTheme.textStrong
                                 }
                             }
@@ -761,7 +781,7 @@ Page {
 
                                 Label {
                                     Layout.fillWidth: true
-                                    text: "Open the window maximised every time, or the way you left it: maximised, "
+                                    text: "Open the window maximized every time, or the way you left it: maximized, "
                                         + "or at the size you made it. Your taskbar always stays visible."
                                     font.pixelSize: 13
                                     color: horizonTheme.muted
@@ -771,10 +791,10 @@ Page {
 
                             Repeater {
                                 model: [
-                                    { mode: "maximised", label: "Maximised", width: 130,
+                                    { mode: "maximised", label: "Maximized", width: 130,
                                       tip: "Always open filling the screen, with your taskbar still showing." },
                                     { mode: "asLeft", label: "As I left it", width: 130,
-                                      tip: "Open maximised or at the size you last used." }
+                                      tip: "Open maximized or at the size you last used." }
                                 ]
 
                                 delegate: Button {
@@ -795,7 +815,7 @@ Page {
 
                                     background: Rectangle {
                                         radius: 9
-                                        color: parent.chosen ? horizonTheme.selection : horizonTheme.subtleAlt
+                                        color: parent.chosen ? horizonTheme.chosen : horizonTheme.subtleAlt
                                         border.width: 1
                                         border.color: horizonTheme.borderStrong
                                     }
@@ -806,7 +826,7 @@ Page {
                                         verticalAlignment: Text.AlignVCenter
                                         font.pixelSize: 15
                                         font.weight: Font.DemiBold
-                                        color: parent.chosen ? horizonTheme.selectionText : horizonTheme.textStrong
+                                        color: parent.chosen ? horizonTheme.chosenText : horizonTheme.textStrong
                                     }
                                 }
                             }
@@ -1126,9 +1146,10 @@ Page {
 
                         Label {
                             Layout.fillWidth: true
+                            // The same words as Health's "What's making my PC work hard?" (0.6.54).
                             text: "Background app watch: Everstead tells you when an app, often a "
-                                + "browser tab, keeps your processor busy for several minutes while "
-                                + "you're not using the PC. Everything stays on this PC."
+                                + "browser tab, stays busy while you're away from the PC, or for "
+                                + "15 minutes in a row while you're using it. Everything stays on this PC."
                             font.pixelSize: 14
                             color: horizonTheme.muted
                             wrapMode: Text.WordWrap
@@ -1365,11 +1386,12 @@ Page {
 
                             Repeater {
                                 model: [
-                                    { mode: "simple", label: "Simple",
-                                      tip: "Plain-English answers and approval cards." },
-                                    { mode: "preview", label: "Preview",
+                                    // The same names as the welcome and the guide (0.6.54).
+                                    { mode: "simple", label: "Explain and ask first",
+                                      tip: "Plain-language answers and approval cards." },
+                                    { mode: "preview", label: "Explain, and show me the details",
                                       tip: "Also show exactly what each fix will run." },
-                                    { mode: "advanced", label: "Advanced",
+                                    { mode: "advanced", label: "I know Linux",
                                       tip: "Also offer a button that opens your Terminal." }
                                 ]
 
@@ -1378,7 +1400,7 @@ Page {
                                     property bool chosen: assistant.mode === modelData.mode
 
                                     text: modelData.label
-                                    Layout.preferredWidth: 120
+                                    Layout.preferredWidth: contentItem.implicitWidth + 36
                                     Layout.preferredHeight: 44
 
                                     ToolTip.text: modelData.tip
@@ -1390,7 +1412,7 @@ Page {
                                     background: Rectangle {
                                         radius: 9
                                         color: parent.chosen
-                                            ? horizonTheme.selection
+                                            ? horizonTheme.chosen
                                             : horizonTheme.subtleAlt
                                         border.width: 1
                                         border.color: horizonTheme.borderStrong
@@ -1403,7 +1425,7 @@ Page {
                                         font.pixelSize: 15
                                         font.weight: Font.DemiBold
                                         color: parent.chosen
-                                            ? horizonTheme.selectionText
+                                            ? horizonTheme.chosenText
                                             : horizonTheme.textStrong
                                     }
                                 }
@@ -1413,13 +1435,13 @@ Page {
                         Label {
                             Layout.fillWidth: true
                             text: assistant.mode === "advanced"
-                                ? "Advanced: answers also show what each fix will run, and an "
+                                ? "I know Linux: answers also show what each fix will run, and an "
                                     + "\"Open in Terminal\" button opens your own Terminal. "
                                     + "Everstead never types or runs anything in it."
                                 : assistant.mode === "preview"
-                                ? "Preview: answers and approval cards also show exactly "
+                                ? "Explain, and show me the details: answers and approval cards also show exactly "
                                     + "what each fix will run."
-                                : "Simple: plain-English answers and approval cards only."
+                                : "Explain and ask first: plain-language answers and approval cards only."
                             font.pixelSize: 13
                             color: horizonTheme.secondary
                             wrapMode: Text.WordWrap
@@ -1502,7 +1524,7 @@ Page {
 
                                     background: Rectangle {
                                         radius: 9
-                                        color: parent.chosen ? horizonTheme.selection : horizonTheme.subtleAlt
+                                        color: parent.chosen ? horizonTheme.chosen : horizonTheme.subtleAlt
                                         border.width: 1
                                         border.color: horizonTheme.borderStrong
                                     }
@@ -1513,7 +1535,7 @@ Page {
                                         verticalAlignment: Text.AlignVCenter
                                         font.pixelSize: 15
                                         font.weight: Font.DemiBold
-                                        color: parent.chosen ? horizonTheme.selectionText : horizonTheme.textStrong
+                                        color: parent.chosen ? horizonTheme.chosenText : horizonTheme.textStrong
                                     }
                                 }
                             }

@@ -138,7 +138,7 @@ def test_on_battery(tmp_path):
 @pytest.mark.parametrize("output, words", [
     ("Error: Cannot install update when not on AC power", "plugged in"),
     ("Cannot install update when system battery is not at least 25%", "battery is too low"),
-    ("Not authorized: Request dismissed", "cancelled"),
+    ("Not authorized: Request dismissed", "canceled"),
     ("Failed to download: Could not resolve host", "internet connection"),
     ("something odd", "didn't finish"),
 ])

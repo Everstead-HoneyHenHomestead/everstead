@@ -29,7 +29,7 @@ STATUS_RANK = {
 
 @dataclass(frozen=True)
 class CheckResult:
-    """The plain-English outcome of one health check."""
+    """The plain-language outcome of one health check."""
 
     id: str
     title: str
@@ -73,7 +73,7 @@ def overall_status(results: Iterable[CheckResult]) -> Status:
 
 
 def headline(results: Iterable[CheckResult]) -> str:
-    """One plain-English sentence describing the computer's overall health."""
+    """One plain-language sentence describing the computer's overall health."""
     results = list(results)
     problems = sum(1 for r in results if r.status is Status.PROBLEM)
     attention = sum(1 for r in results if r.status is Status.ATTENTION)

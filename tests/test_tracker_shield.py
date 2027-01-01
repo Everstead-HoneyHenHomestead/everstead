@@ -964,7 +964,7 @@ def test_only_password_free_actions_say_no_password_and_only_turn_off_explains()
 @pytest.mark.parametrize("status", ["cancelled", "failed"])
 def test_turn_on_stops_at_a_cancel_or_failure(tmp_path, status):
     paths = make_paths(tmp_path, on=False)
-    admin = FakeAdmin({"turn_on_tracker_shield": (status, "You cancelled the password prompt, so nothing was changed.")})
+    admin = FakeAdmin({"turn_on_tracker_shield": (status, "You canceled the password prompt, so nothing was changed.")})
     ctx = ActionContext(admin=admin, fetch=lambda url: BIG_LIST, shield_paths=paths)
     outcome = local.turn_on_tracker_shield(ctx, lambda t: None, threading.Event())
     assert outcome.status == status
@@ -973,7 +973,7 @@ def test_turn_on_stops_at_a_cancel_or_failure(tmp_path, status):
 
 def test_blocklist_update_stops_at_a_cancel(tmp_path):
     paths = make_paths(tmp_path)
-    cancelled = {"reload_tracker_shield": ("cancelled", "You cancelled the password prompt, so nothing was changed.")}
+    cancelled = {"reload_tracker_shield": ("cancelled", "You canceled the password prompt, so nothing was changed.")}
     admin = FakeAdmin(cancelled)
     outcome = local.update_tracker_blocklist(ActionContext(admin=admin, fetch=lambda url: BIG_LIST, shield_paths=paths),
                                              lambda t: None, threading.Event())
@@ -984,7 +984,7 @@ def test_the_automatic_fallback_does_nothing_if_turning_off_is_cancelled(app, tm
     paths = make_paths(tmp_path)
     history = ActionHistory(tmp_path / "history.jsonl")
     service, calls = make_service(app, paths, Net(lookups=[False]), history=history,
-                                  admin_results={"turn_off_tracker_shield": ("cancelled", "You cancelled.")})
+                                  admin_results={"turn_off_tracker_shield": ("cancelled", "You canceled.")})
     assert service._check_once() == ""
     assert calls == ["turn_off_tracker_shield"]
     assert not shield.load_state(paths).fell_back

@@ -2,7 +2,7 @@
 """The Privacy dashboard's facts (Dec 14). Read-only.
 
 - Flatpak apps' file and device access, read from their metadata and
-  override files (the same files `flatpak` merges), flagged in plain English
+  override files (the same files `flatpak` merges), flagged in plain language
   only for the risky kinds: the whole computer, the whole home folder, all
   devices. Network, sound and display are normal and not flagged.
 - Expected access is "Normal for this kind of app" (by its desktop
@@ -31,7 +31,7 @@ APP_ID = re.compile(r"^[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+){2,}$")
 @dataclass(frozen=True)
 class Flag:
     key: str
-    text: str             # what the app can do, in plain English
+    text: str             # what the app can do, in plain language
     normal_for: frozenset   # desktop categories for which this is expected
     kind: str               # how to name those apps
 

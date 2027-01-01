@@ -1,6 +1,6 @@
 # Getting started with Everstead
 
-Everstead is an app that helps you use your Linux PC in plain English. This guide takes you from downloading it to using it every day, and covers how to remove it again. You don't need to know anything about Linux.
+Everstead is an app that helps you use your Linux PC in plain language. This guide takes you from downloading it to using it every day, and covers how to remove it again. You don't need to know anything about Linux.
 
 ## Words you'll see
 
@@ -22,7 +22,7 @@ Everstead is an app that helps you use your Linux PC in plain English. This guid
 ## Downloading
 
 1. Open the Everstead releases page: https://codeberg.org/Everstead/everstead/releases
-2. Under the newest version, download the file whose name starts with `everstead` and ends in `_amd64.deb`, for example `everstead_0.6.53_amd64.deb`. The numbers change with each version. It goes to your Downloads folder.
+2. Under the newest version, download the file whose name starts with `everstead` and ends in `_amd64.deb`, for example `everstead_0.6.54_amd64.deb`. The numbers change with each version. It goes to your Downloads folder.
 3. Optional: also download the file with the same name ending in `.sha256`. It lets you check that the download wasn't damaged (see the release notes for how).
 
 ## Installing
@@ -42,17 +42,17 @@ This has only been checked on Zorin OS so far. If double-clicking doesn't open a
 2. Type this command, or copy it from here and paste it into the Terminal with **Ctrl+Shift+V** (in the Terminal, Ctrl+V alone doesn't paste):
 
    ```
-   sudo apt install ./everstead_0.6.53_amd64.deb
+   sudo apt install ./everstead_0.6.54_amd64.deb
    ```
 
-   The number in the command (0.6.53) must match the file you downloaded. If your file has a different number, change it in the command to match. Then press Enter.
+   The number in the command (0.6.54) must match the file you downloaded. If your file has a different number, change it in the command to match. Then press Enter.
 3. Type your password and press Enter. Nothing shows while you type it; that's normal.
 4. If it asks `Do you want to continue? [Y/n]`, type `y` and press Enter. It asks when Everstead needs a few other packages from your system too.
 5. You may see a note that starts with `N: Download is performed unsandboxed as root` and ends with `Permission denied`. Despite those words, it's harmless: it only means apt read the file straight from your Downloads folder.
 
 **If you see `E: Unsupported file`:** the file name in the command is incomplete or doesn't match the file in your Downloads folder. Check the exact name in Downloads and type it in full, ending in `_amd64.deb`.
 
-**How to tell it worked:** near the end you'll see a line like `Setting up everstead (0.6.53) ...`, and no lines starting with `E:` (an error). Then open **Everstead** from your app menu.
+**How to tell it worked:** near the end you'll see a line like `Setting up everstead (0.6.54) ...`, and no lines starting with `E:` (an error). Then open **Everstead** from your app menu.
 
 ## The first start
 

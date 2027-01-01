@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Everstead's bundled title font: Mulish ExtraBold, the static file (SIL Open
-Font License 1.1; assets/fonts/, licence in Mulish-OFL.txt). Static, not the
+Font License 1.1; assets/fonts/, license in Mulish-OFL.txt). Static, not the
 variable font: Qt's Canvas can't pick a weight from a variable font. Used only
 for the "Everstead" title on Home. If the file is missing or can't be loaded,
 the system font is used instead.

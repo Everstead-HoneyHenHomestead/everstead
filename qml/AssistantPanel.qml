@@ -815,7 +815,7 @@ Rectangle {
                 }
 
                 // Rows come ready-made from Python (horizon/actions/history.py
-                // recent_changes), each with its plain-English message.
+                // recent_changes), each with its plain-language message.
                 Repeater {
                     model: panel.confident && panel.answer.showHistory
                         ? actionRunner.recentChanges : []

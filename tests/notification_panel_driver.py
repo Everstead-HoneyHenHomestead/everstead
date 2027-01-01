@@ -43,7 +43,7 @@ def drive(app):
     engine = next(o for o in gc.get_objects() if isinstance(o, QQmlApplicationEngine))
     window = engine.rootObjects()[0]
     notifications = engine.rootContext().contextProperty("notificationManager")
-    notifications.record("Not done: Make a restore point. You cancelled the password prompt, so nothing "
+    notifications.record("Not done: Make a restore point. You canceled the password prompt, so nothing "
                          "was changed.", "warning")
     for _ in range(4):
         notifications.record(LONG, "success")

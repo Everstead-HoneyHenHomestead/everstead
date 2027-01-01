@@ -6,7 +6,7 @@ already collects SMART data on its own schedule, so Everstead never wakes a
 sleeping drive and never starts a self-test. Link resets come from the
 kernel's messages since start-up, when this account may read them.
 
-The plain English separates two different things:
+The plain language separates two different things:
 - a connection problem (UDMA CRC errors, link resets): usually a loose or
   faulty cable; the drive itself may be fine;
 - a drive wearing out (reallocated, pending or unreadable sectors, NVMe media

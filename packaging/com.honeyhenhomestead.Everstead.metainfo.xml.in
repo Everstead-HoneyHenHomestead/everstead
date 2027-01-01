@@ -5,7 +5,7 @@
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>GPL-3.0-or-later</project_license>
   <name>Everstead</name>
-  <summary>Look after your computer in plain English</summary>
+  <summary>Look after your computer in plain language</summary>
   <developer id="com.honeyhenhomestead">
     <name>Michael L. Moore</name>
   </developer>
@@ -20,7 +20,7 @@
       <li>Updates with a restore point made first</li>
       <li>A password vault that works with KeePassXC and phone apps</li>
       <li>Tracker Shield: blocks ads and trackers for every app</li>
-      <li>Plain-English answers to error messages</li>
+      <li>Plain-language answers to error messages</li>
     </ul>
     <p>
       Everstead sends nothing anywhere unless you ask it to, and it never changes your system
@@ -34,7 +34,7 @@
     <id>com.honeyhenhomestead.Horizon</id>
   </replaces>
   <!-- The .deb's package name. Everstead is installed from a local file, not from a
-       repository catalogue, so this is how the Software app finds the package to
+       repository catalog, so this is how the Software app finds the package to
        uninstall (GNOME Software 46: gs-appstream.c adds <pkgname> as the app's
        package; its PackageKit plugin then resolves and removes it). Dec 14. -->
   <pkgname>everstead</pkgname>

@@ -418,7 +418,7 @@ def test_add_shortcut_already_there_or_unreadable(tmp_path):
     assert not result.added and result.name == "Battle.net-Setup.exe" and not result.backup
     assert file.read_bytes() == SAMPLE
     file.write_bytes(SAMPLE[:-4])
-    with pytest.raises(st.SteamError, match="didn't recognise"):
+    with pytest.raises(st.SteamError, match="didn't recognize"):
         st.add_shortcut(file, "EA app", home / "x.exe", running=lambda: False)
     assert file.read_bytes() == SAMPLE[:-4]
 
@@ -650,7 +650,7 @@ def test_steam_part_states(tmp_path):
     assert "“Battle.net-Setup.exe” (in “Downloads”)" in open_part["steps"][1]
     assert "Add a Non-Steam Game" in open_part["steps"][0]
     for kwargs, words in (({"reachable": False, "kind": "flatpak"}, "isn't allowed to see"),
-                          ({"account": False}, "sign in"), ({"readable": False}, "didn't recognise")):
+                          ({"account": False}, "sign in"), ({"readable": False}, "didn't recognize")):
         part = wp.steam_part(status_for(home, **kwargs), path, "Battle.net", home)
         assert part["state"] == "explain" and words in part["text"] and not part["canRetry"]
     added = wp.steam_part(status_for(home, existing="Battle.net-Setup.exe"), path, "Battle.net", home)

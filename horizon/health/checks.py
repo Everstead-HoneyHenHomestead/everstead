@@ -569,22 +569,45 @@ def busiest_processes(
     return [name for name, _ticks in ranked[:limit]]
 
 
-def assess_cpu(load: float | None, cores: int | None, busiest: list[str]) -> CheckResult:
-    """Judge processor load: busy if the 1-minute load is above the core count."""
-    if load is None or not cores or cores < 1:
+def physical_cores(cpuinfo: str) -> int | None:
+    """Real cores from /proc/cpuinfo (one per physical id + core id pair), or None
+    where it doesn't say (some ARM systems). os.cpu_count() counts threads instead:
+    a 12-core, 24-thread processor is 24 there (0.6.54)."""
+    pairs = set()
+    physical = "0"
+    for line in cpuinfo.splitlines():
+        key, _, value = line.partition(":")
+        key, value = key.strip(), value.strip()
+        if key == "processor":
+            physical = "0"
+        elif key == "physical id":
+            physical = value
+        elif key == "core id":
+            pairs.add((physical, value))
+    return len(pairs) or None
+
+
+def assess_cpu(load: float | None, threads: int | None, busiest: list[str],
+               cores: int | None = None) -> CheckResult:
+    """Judge processor load: busy if the 1-minute load is above the number of threads
+    (what the processor can run at once). ``cores`` (real cores) only changes the words."""
+    if load is None or not threads or threads < 1:
         return _unknown("cpu_load", "Couldn't read how busy your processor is.")
 
-    if load > cores:
+    if load > threads:
         status = Status.ATTENTION
         summary = "Your processor is very busy right now, so things may feel slow."
     else:
         status = Status.OK
         summary = "Your processor is keeping up fine."
 
-    lines = [
-        f"Load over the last minute: {load:.1f}. This processor has "
-        f"{_plural(cores, 'core')}, so up to {cores} is normal."
-    ]
+    if cores and cores < threads:
+        has = f"{_plural(cores, 'core')} ({threads} threads)"
+    elif cores:
+        has = _plural(cores, "core")
+    else:
+        has = f"room for {threads} tasks at once"
+    lines = [f"Load over the last minute: {load:.1f}. This processor has {has}, so up to {threads} is normal."]
     if busiest:
         lines.append("Busiest right now: " + ", ".join(busiest))
     return _result("cpu_load", status, summary, "\n".join(lines))
@@ -593,16 +616,17 @@ def assess_cpu(load: float | None, cores: int | None, busiest: list[str]) -> Che
 def check_cpu_load(ctx: HealthContext) -> CheckResult:
     load = parse_loadavg(_read(ctx.proc_dir / "loadavg"))
     try:
-        cores = ctx.cpu_count()
+        threads = ctx.cpu_count()
     except Exception:
-        cores = None
+        threads = None
+    cores = physical_cores(_read(ctx.proc_dir / "cpuinfo") or "")
     busiest: list[str] = []
     if load is not None:
         before = read_process_times(ctx.proc_dir)
         ctx.sleep(ctx.cpu_sample_seconds)
         after = read_process_times(ctx.proc_dir)
         busiest = busiest_processes(before, after)
-    return assess_cpu(load, cores, busiest)
+    return assess_cpu(load, threads, busiest, cores)
 
 
 # ----------------------------------------------------------------------
@@ -794,16 +818,21 @@ def check_temperatures(ctx: HealthContext) -> CheckResult:
 # What's making my PC work hard? (the background app watch, Dec 20)
 # ----------------------------------------------------------------------
 
+# The card's link to the watch's own settings (0.6.54).
+SETTINGS_HEALTH_PAGE = "settings:health"
+
 
 def assess_busy_apps(watch) -> CheckResult | None:
     """The background app watch's card. None (hidden) without a watch."""
-    from horizon.busy_watch import HELP_TOPIC, busiest_lines
+    from horizon.busy_watch import HELP_TOPIC, LIMITS, LONG_CHECKS, NORMAL, busiest_lines
+    from horizon.system import cpu_activity
 
     if watch is None:
         return None
     if not watch.enabled:
-        return _result("busy_apps", Status.OK,
-                       "The background app watch is off. You can turn it on in Settings → Health.")
+        return CheckResult("busy_apps", TITLES["busy_apps"], Status.OK,
+                           "The background app watch is off. You can turn it on in Settings → Health.",
+                           "", (), SETTINGS_HEALTH_PAGE)
     lines = busiest_lines(watch.last_usage)
     details = ("Busiest in the last check (100% = one processor core):\n" + "\n".join(lines)
                if lines else "No app was busy in the last check.")
@@ -813,11 +842,28 @@ def assess_busy_apps(watch) -> CheckResult | None:
     alerts = watch.busy_alerts()
     if alerts:
         summary = " ".join(a.message for a in alerts)
-        page = "help:" + HELP_TOPIC if any(a.browser for a in alerts) else ""
+        page = "help:" + HELP_TOPIC if any(a.browser for a in alerts) else SETTINGS_HEALTH_PAGE
         return CheckResult("busy_apps", TITLES["busy_apps"], Status.ATTENTION, summary, details, (), page,
                            facts={"items": sorted({a.app or a.kind for a in alerts})})
-    return _result("busy_apps", Status.OK,
-                   "Nothing is keeping your processor busy in the background.", details)
+    # 0.6.54 (Dec 31): say when it alerts, point to its settings, and never say
+    # "nothing is keeping your processor busy" while the details name a busy app.
+    if watch.idle_known:
+        when = ("Everstead alerts you when an app stays busy while you're away from the PC, "
+                f"or for {LONG_CHECKS} minutes in a row while you're using it.")
+    else:
+        when = "Everstead alerts you when an app stays busy for several minutes."
+    # Only a really busy app is named on the main line: at or above the level chosen in
+    # Settings → Health (Normal's while the watch is off). Smaller ones stay in Show
+    # details: "editors_helper, using less than half a core" would only worry people.
+    limit = LIMITS[watch.sensitivity if watch.sensitivity in LIMITS else NORMAL].percent
+    ranked = cpu_activity.ranked(watch.last_usage)
+    if ranked and ranked[0][1] >= limit:
+        app, percent = ranked[0]
+        now = f"Busiest right now: {app}, using {cpu_activity.describe_cores(percent)}."
+    else:
+        now = "Nothing is working your PC hard right now."
+    summary = f"{now} {when} To change when it alerts, go to Settings → Health."
+    return CheckResult("busy_apps", TITLES["busy_apps"], Status.OK, summary, details, (), SETTINGS_HEALTH_PAGE)
 
 
 def check_busy_apps(ctx: HealthContext) -> CheckResult | None:
@@ -970,7 +1016,7 @@ def assess_updates(
             "Everstead first noticed the security updates "
             + ("today." if days == 0 else f"{_plural(days, 'day')} ago.")
         )
-    # "Just open the update tool" is always there, so people can check by
+    # "Open the update tool" is always there, so people can check by
     # hand even when Everstead counts none (Dec 14).
     actions = ["open_software_updater", "refresh_software_lists"]
     if updates:
@@ -1513,7 +1559,7 @@ def journal_item(ctx: HealthContext) -> CleanupItem:
 
 
 def parse_autoremove(text: str) -> list[str] | None:
-    """Package names `apt-get -s autoremove` would remove. None if unrecognised."""
+    """Package names `apt-get -s autoremove` would remove. None if unrecognized."""
     if not re.search(r"\d+ upgraded, \d+ newly installed, \d+ to remove", text):
         return None
     packages = []
@@ -1711,7 +1757,7 @@ def network_details(state: "net.NetworkState") -> str:
 
 
 def assess_network(state: "net.NetworkState") -> CheckResult:
-    """Turn the network state into one plain-English result."""
+    """Turn the network state into one plain-language result."""
     details = network_details(state)
     has_route = bool(state.default4 or state.default6)
     has_dns = bool(state.dns or state.local_dns)

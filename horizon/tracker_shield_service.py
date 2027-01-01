@@ -40,7 +40,7 @@ class TrackerShieldService(QObject):
     changed = Signal()
     # Once per run, when the blocklist is a month old (Home shows it too).
     reminderDue = Signal(str, arguments=["message"])
-    # Emitted when Everstead turned the shield off by itself (plain-English text).
+    # Emitted when Everstead turned the shield off by itself (plain-language text).
     fellBack = Signal(str, arguments=["message"])
 
     _statusRead = Signal(object)

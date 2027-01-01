@@ -365,7 +365,7 @@ def test_history_missing_or_unwritable(tmp_path):
 def test_password_prompt_cancelled_or_refused():
     outcome, made = interpret_admin_result(126, "")
     assert outcome.status == "cancelled"
-    assert outcome.message == "You cancelled the password prompt, so nothing was changed."
+    assert outcome.message == "You canceled the password prompt, so nothing was changed."
     outcome, made = interpret_admin_result(127, "")
     assert outcome.status == "cancelled"
     assert outcome.message == "The password wasn't accepted, so nothing was changed."
@@ -555,7 +555,7 @@ def test_cancelled_password_is_logged_as_cancelled(app, tmp_path):   # gap G2
     assert wait_until(app, lambda: not runner.busy)
     pool.waitForDone()
     assert history.entries()[0].result == "cancelled"
-    assert runner.lastResult["message"] == "You cancelled the password prompt, so nothing was changed."
+    assert runner.lastResult["message"] == "You canceled the password prompt, so nothing was changed."
 
 
 def test_closing_waits_for_admin_actions(app, tmp_path):   # gap G4

@@ -57,7 +57,7 @@ def test_every_quoted_label_exists(step_id, label):
 
 
 @pytest.mark.parametrize("step_id, label", [
-    ("4.1", "Look up … in the dictionary"), ("6.6", "You cancelled the password prompt, so nothing was changed."),
+    ("4.1", "Look up … in the dictionary"), ("6.6", "You canceled the password prompt, so nothing was changed."),
     ("6.6", "Remove downloaded update files"), ("7.2", "What Everstead changed"),
     ("9.5", "Make Ctrl+Alt+Del open the close-an-app list…"), ("11.1", "Safely remove"),
     ("16.3", "Start Everstead when I log in"), ("3.8", "Include the questions Everstead didn't understand"),

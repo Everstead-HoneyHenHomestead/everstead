@@ -6,7 +6,7 @@ Read-only: the setting is read with `gsettings get`, followed with
 `gsettings monitor` and a file watch (Zorin keeps the picture at one path and
 replaces the file), and never changed. The picture is checked off the GUI
 thread: it must exist and be a still image. A missing file, a slideshow or a
-moving picture gives a plain-English reason, and Everstead shows its own
+moving picture gives a plain-language reason, and Everstead shows its own
 scenery instead.
 """
 
@@ -126,7 +126,7 @@ class DesktopWallpaper(QObject):
 
     @Property(str, notify=changed)
     def reason(self) -> str:
-        """Why the wallpaper can't be shown, in plain English ("" when it can)."""
+        """Why the wallpaper can't be shown, in plain language ("" when it can)."""
         return REASONS.get(self._reason, "")
 
     def url(self, dark: bool) -> str:

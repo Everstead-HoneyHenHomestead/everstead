@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """TempMonitor: the processor temperature for the small thermometer in
-Everstead's header and the tray icon's colour (Dec 20).
+Everstead's header and the tray icon's color (Dec 20).
 
 Reads the same sensor as the Health card (horizon/system/cpu_temperature.py)
 every 3 seconds, off the GUI thread. The levels are relative to this
@@ -37,7 +37,7 @@ class _Task(QRunnable):
 
 
 class TempMonitor(QObject):
-    """temp (°C), level ("ok"/"warm"/"hot"), available, colour and tooltip for QML."""
+    """temp (°C), level ("ok"/"warm"/"hot"), available, color and tooltip for QML."""
 
     changed = Signal()
     enteredHot = Signal()

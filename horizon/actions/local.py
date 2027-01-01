@@ -21,7 +21,7 @@ from horizon.health.checks import dir_size, format_size
 
 @dataclass(frozen=True)
 class ActionOutcome:
-    """How an action ended, in plain English."""
+    """How an action ended, in plain language."""
 
     status: str        # "done", "failed" or "cancelled"
     message: str       # one or two sentences for the user

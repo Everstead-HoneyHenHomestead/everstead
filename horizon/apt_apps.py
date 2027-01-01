@@ -76,8 +76,8 @@ class AptInstallPlan:
     package: str
     package_id: str
     changes: tuple[str, ...]                # what the client must see again (--expect)
-    extras: tuple[str, ...] = ()            # also installed, in plain English
-    removals: tuple[str, ...] = ()          # removed or replaced to make room, in plain English
+    extras: tuple[str, ...] = ()            # also installed, in plain language
+    removals: tuple[str, ...] = ()          # removed or replaced to make room, in plain language
     download: str = ""
     authorize: str = "unknown"
     tool: str = ""                          # set for "Install missing tools"

@@ -114,7 +114,7 @@ def default_folder() -> Path:
 
 
 def password_problem(password: str, repeat: str) -> str:
-    """What's wrong with a new everyday password, in plain English ("" if fine)."""
+    """What's wrong with a new everyday password, in plain language ("" if fine)."""
     if len(password) < MIN_PASSWORD:
         return f"Use at least {MIN_PASSWORD} characters. A short sentence is easy to remember."
     if len(set(password)) < 3:
@@ -141,7 +141,7 @@ class VaultService(QObject):
     settingsChanged = Signal()
     # A finished background job: (generation, callback, result).
     _done = Signal(int, object, object)
-    # Something to tell the person (plain English, never a secret).
+    # Something to tell the person (plain language, never a secret).
     notify = Signal(str, str)
     printChanged = Signal()
     # A finished printer job: (token, callback, result).
@@ -1455,7 +1455,7 @@ class _Opened:
 
 class _Saved:
     """A finished change: the vault now open, what the change returned, the
-    saved file's fingerprint, and a plain-English problem if there was one."""
+    saved file's fingerprint, and a plain-language problem if there was one."""
 
     def __init__(self, database, outcome, digest: str, saved: bool, problem: str = "") -> None:
         self.database = database
@@ -1469,7 +1469,7 @@ _UNCHANGED = object()
 
 
 class _Refused(Exception):
-    """A change that can't go ahead, with a plain-English reason."""
+    """A change that can't go ahead, with a plain-language reason."""
 
     def __init__(self, message: str) -> None:
         super().__init__(message)

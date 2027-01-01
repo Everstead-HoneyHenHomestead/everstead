@@ -3,7 +3,7 @@
 
 Paths are worked out from Everstead's own folder, never from the folder
 Everstead was started in. If a picture is missing or can't be read, the
-caller gets an empty answer and Everstead quietly uses its plain colours.
+caller gets an empty answer and Everstead quietly uses its plain colors.
 """
 
 from __future__ import annotations
@@ -25,9 +25,9 @@ BACKGROUNDS = {
 
 @dataclass(frozen=True)
 class Veil:
-    """How a theme lays its colour over the picture (0 = none, 1 = solid).
+    """How a theme lays its color over the picture (0 = none, 1 = solid).
 
-    The veil colour is the theme's own `background` colour.
+    The veil color is the theme's own `background` color.
     """
 
     home: float     # Home shows the picture clearly

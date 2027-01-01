@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Plain-English explanations for error messages (the Error explainer).
+"""Plain-language explanations for error messages (the Error explainer).
 
 The explanations live in error_patterns.json next to this file: about 75
 common messages, each with a title, an explanation, how serious it is,
 what to do and, where Everstead can help, an action id, a page or a
 Settings panel. Anything not on the list gets an honest "I don't
-recognise this one" with safe general steps: never a guess.
+recognize this one" with safe general steps: never a guess.
 
 Safety:
 - Only analysed, never run or opened: nothing here executes, opens files
@@ -71,9 +71,9 @@ DISTRO_WORDS: Mapping[str, Mapping[str, str]] = {
 DEFAULT_WORDS = {"forum": "your Linux system's help forum",
                  "drivers_tool": "your system's driver settings"}
 
-UNKNOWN_TITLE = "I don't recognise this one"
+UNKNOWN_TITLE = "I don't recognize this one"
 UNKNOWN_EXPLANATION = (
-    "Everstead has plain-English explanations for common messages, and this isn't one of "
+    "Everstead has plain-language explanations for common messages, and this isn't one of "
     "them. It won't guess what it means."
 )
 
@@ -343,7 +343,7 @@ def unknown(distro_id: str = "") -> dict:
 def explain(text: str, patterns: Sequence[Pattern] | None = None,
             distro_id: str = "", distro_name: str = "Linux") -> dict:
     """Everstead's reading of a pasted message: the best match (plus up to 3 others),
-    or the honest "I don't recognise this one"."""
+    or the honest "I don't recognize this one"."""
     patterns = patterns if patterns is not None else load_patterns()
     hits = find_all(text, patterns)
     if not hits:

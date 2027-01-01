@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Everstead's icons and the system tray, adapted to the desktop.
 
-- The full-colour app icon (``assets/icons/everstead.svg`` and its PNG sizes)
+- The full-color app icon (``assets/icons/everstead.svg`` and its PNG sizes)
   is the window, taskbar and About icon.
-- The tray uses the one-colour icon (``everstead-symbolic*``). Its grey is
-  recoloured to the panel's text colour where Everstead knows the panel's
-  colour (see ``PANELS``); elsewhere the designed grey, which reads on both
+- The tray uses the one-color icon (``everstead-symbolic*``). Its gray is
+  recoloured to the panel's text color where Everstead knows the panel's
+  color (see ``PANELS``); elsewhere the designed gray, which reads on both
   dark and light bars, is kept.
 - When Health has something marked "Needs attention", a small dot is drawn
   over the tray icon (the icon files themselves are never changed).
@@ -39,7 +39,7 @@ DESKTOP_FILE_NAME = "com.honeyhenhomestead.Everstead"
 
 @dataclass(frozen=True)
 class Panel:
-    """How a desktop's panel (where tray icons sit) is coloured."""
+    """How a desktop's panel (where tray icons sit) is colored."""
 
     name: str
     colour: str          # "dark", "light", "scheme" (follows light/dark) or "unknown"
@@ -70,7 +70,7 @@ def panel_for(environ: Mapping[str, str]) -> Panel:
 
 
 def tray_colour(panel: Panel, scheme: str) -> str:
-    """The tray icon's colour. ``scheme`` is "dark", "light" or "unknown"."""
+    """The tray icon's color. ``scheme`` is "dark", "light" or "unknown"."""
     if panel.colour == "dark":
         return LIGHT_TEXT
     if panel.colour == "light":
@@ -83,13 +83,13 @@ def tray_colour(panel: Panel, scheme: str) -> str:
 
 
 def scheme_name(color_scheme) -> str:
-    """Qt's colour scheme as "dark", "light" or "unknown"."""
+    """Qt's color scheme as "dark", "light" or "unknown"."""
     name = getattr(color_scheme, "name", str(color_scheme)).lower()
     return name if name in ("dark", "light") else "unknown"
 
 
 def app_icon():
-    """The full-colour icon: the SVG plus every PNG size."""
+    """The full-color icon: the SVG plus every PNG size."""
     from PySide6.QtGui import QIcon
 
     icon = QIcon()
@@ -103,7 +103,7 @@ def app_icon():
 
 
 def tray_icon(colour: str = DESIGN_GREY, dot: bool = False):
-    """The one-colour tray icon in ``colour``, with the attention dot if asked."""
+    """The one-color tray icon in ``color``, with the attention dot if asked."""
     from PySide6.QtCore import QRectF, Qt
     from PySide6.QtGui import QColor, QIcon, QImage, QPainter, QPixmap
 

@@ -346,6 +346,32 @@ def test_cpu_ok_and_edge():
     assert "Busiest right now: firefox" in outcome.details
 
 
+def test_cpu_counts_real_cores_not_threads():
+    # 0.6.54 (Dec 31): "24 cores" on a 12-core, 24-thread processor.
+    info = "".join(f"processor\t: {n}\nphysical id\t: 0\ncore id\t\t: {n % 12}\n\n" for n in range(24))
+    assert checks.physical_cores(info) == 12
+    outcome = checks.assess_cpu(3.0, 24, [], 12)
+    assert "This processor has 12 cores (24 threads), so up to 24 is normal." in outcome.details
+    assert "24 cores" not in outcome.details
+    assert "has 4 cores, so up to 4" in checks.assess_cpu(1.0, 4, [], 4).details
+    # Two processors: core ids repeat, physical ids tell them apart.
+    two = "".join(f"processor\t: {n}\nphysical id\t: {n // 4}\ncore id\t\t: {n % 4}\n\n" for n in range(8))
+    assert checks.physical_cores(two) == 8
+
+
+def test_cpu_without_core_ids_never_says_cores():
+    assert checks.physical_cores("processor\t: 0\nBogoMIPS\t: 50.00\n") is None
+    details = checks.assess_cpu(1.0, 4, []).details
+    assert "room for 4 tasks at once" in details and "core" not in details
+
+
+def test_cpu_reads_cpuinfo(ctx):
+    write(ctx.proc_dir / "loadavg", "1.00 1.00 1.00 2/500 1234\n")
+    write(ctx.proc_dir / "cpuinfo", "".join(f"processor\t: {n}\nphysical id\t: 0\ncore id\t\t: {n // 2}\n\n" for n in range(8)))
+    ctx.cpu_count = lambda: 8
+    assert "4 cores (8 threads)" in checks.check_cpu_load(ctx).details
+
+
 def test_cpu_attention():
     outcome = checks.assess_cpu(4.01, 4, [])
     assert outcome.status is Status.ATTENTION

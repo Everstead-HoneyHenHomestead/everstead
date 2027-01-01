@@ -129,12 +129,12 @@ def clean(text: str, details: PersonalDetails) -> str:
 
 
 def header(system: Mapping[str, str], reading: Mapping[str, str]) -> str:
-    """The short header: which system, and Everstead's plain-English reading."""
+    """The short header: which system, and Everstead's plain-language reading."""
     distro = system.get("distro") or "Linux"
     desktop = system.get("desktop") or "unknown desktop"
     session = system.get("session") or ""
     desktop_text = f"{desktop} ({session.capitalize()})" if session and session != "unknown" else desktop
-    title = reading.get("title") or "not recognised"
+    title = reading.get("title") or "not recognized"
     serious = reading.get("seriousnessText") or ""
     reading_text = f"{title} ({serious})" if serious and reading.get("known") else title
     return "\n".join([

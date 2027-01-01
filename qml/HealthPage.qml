@@ -100,7 +100,7 @@ Page {
             return "Done"
         if (status === "failed")
             return "Didn't work"
-        return "Cancelled"
+        return "Canceled"
     }
 
     function historyTime(seconds) {
@@ -195,7 +195,7 @@ Page {
 
         Label {
             Layout.fillWidth: true
-            text: "How your computer is doing, in plain English. Nothing changes unless you approve it."
+            text: "How your computer is doing, in plain language. Nothing changes unless you approve it."
             font.pixelSize: 15
             color: horizonTheme.muted
             wrapMode: Text.WordWrap
@@ -518,7 +518,7 @@ Page {
 
                                         objectName: "fix_" + modelData
                                         text: running ? "Working…"
-                                            : asLink ? "Just open the update tool"
+                                            : asLink ? "Open the update tool"
                                             : (fixInfo.title || modelData)
                                         enabled: !actionRunner.busy
                                         height: 36
@@ -565,8 +565,10 @@ Page {
                                 id: pageLink
                                 objectName: "pageLink_" + checkCard.modelData.id
                                 readonly property string page: checkCard.modelData.page || ""
-                                visible: page === "recentProblems" || page.indexOf("help:") === 0
-                                text: page.indexOf("help:") === 0 ? busyWatch.helpButton : "See recent problems"
+                                visible: page === "recentProblems" || page === "settings:health"
+                                         || page.indexOf("help:") === 0
+                                text: page.indexOf("help:") === 0 ? busyWatch.helpButton
+                                    : page === "settings:health" ? "Open Settings → Health" : "See recent problems"
                                 height: 36
                                 onClicked: healthPage.pageRequested(checkCard.modelData.page)
 
